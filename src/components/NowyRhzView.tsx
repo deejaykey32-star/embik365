@@ -1040,7 +1040,21 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
             </button>
           </div>
 
-          {/* Lista 10 paciorków */}
+          {/* Lista 10 paciorków lub Kontemplacja Ciszy */}
+          {m.cl.length === 0 ? (
+            <div className="p-6 sm:p-7 rounded-2xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-500/35 text-center space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-600/15 text-amber-900 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Kontemplacja Ciszy • 30 minut</span>
+              </div>
+              <p className={`font-serif-book text-[#2e2319] dark:text-[#f3e8d2] leading-relaxed max-w-2xl mx-auto ${fontClass}`}>
+                {m.med}
+              </p>
+              <p className="text-xs italic text-amber-900/80 dark:text-amber-300/80">
+                Pozostań w modlitewnym wyciszeniu przed Panem, otwierając serce na Jego obecność i pokój.
+              </p>
+            </div>
+          ) : (
           <div className="space-y-3.5 pt-2">
             {m.cl.map((cl, idx) => {
               const beadNum = idx + 1;
@@ -1123,6 +1137,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
               );
             })}
           </div>
+          )}
         </div>
 
         {/* ========================================================= */}

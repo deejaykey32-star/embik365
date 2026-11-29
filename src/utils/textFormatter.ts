@@ -87,12 +87,12 @@ export function formatContentForReaderHtml(rawContent: string): string {
     }
     if (trimmed.startsWith('### ')) {
       const title = trimmed.replace(/^###\s+/, '').trim();
-      htmlParts.push(`<h3 class="font-heading-cinzel font-bold text-base sm:text-lg mt-4 mb-1.5 text-stone-800 dark:text-stone-200 text-left">${escapeHtml(title)}</h3>`);
+      htmlParts.push(`<h3 class="font-heading-cinzel font-bold text-base sm:text-lg mt-5 mb-2 text-amber-900 dark:text-amber-300 text-left border-b border-amber-600/20 pb-1">${formatInlineMarkdown(title)}</h3>`);
       continue;
     }
     if (trimmed.startsWith('#### ')) {
       const title = trimmed.replace(/^####\s+/, '').trim();
-      htmlParts.push(`<h4 class="font-heading-cinzel font-bold text-sm sm:text-base mt-3 mb-1 text-stone-700 dark:text-stone-300 text-left">${escapeHtml(title)}</h4>`);
+      htmlParts.push(`<h4 class="font-heading-cinzel font-bold text-sm sm:text-base mt-3.5 mb-1.5 text-amber-800 dark:text-amber-400 text-left uppercase tracking-wide">${formatInlineMarkdown(title)}</h4>`);
       continue;
     }
     if (trimmed === '---') {
@@ -104,7 +104,7 @@ export function formatContentForReaderHtml(rawContent: string): string {
     if (trimmed.startsWith('> ')) {
       const quoteText = trimmed.replace(/^>\s*/gm, ' ').replace(/\n+/g, ' ').trim();
       const formattedQuote = formatInlineMarkdown(quoteText);
-      htmlParts.push(`<blockquote class="border-l-4 border-amber-600/40 pl-4 my-3 italic text-stone-700 dark:text-stone-300 font-serif-book" style="font-family: 'Times New Roman', Times, Georgia, serif; line-height: 1.15; text-align: justify; text-justify: inter-word;">${formattedQuote}</blockquote>`);
+      htmlParts.push(`<blockquote class="border-l-4 border-amber-600/50 bg-amber-50/50 dark:bg-amber-950/25 rounded-r-xl pl-4 pr-3 py-2.5 my-3 italic text-stone-800 dark:text-stone-200 font-serif-book" style="font-family: 'Times New Roman', Times, Georgia, serif; line-height: 1.25; text-align: justify; text-justify: inter-word;">${formattedQuote}</blockquote>`);
       continue;
     }
 
@@ -136,6 +136,12 @@ export function formatContentForReaderHtml(rawContent: string): string {
 
     // Przetwarzanie formatowania Markdown: **pogrubienie** oraz *kursywa* (z obsługą zagnieżdżenia)
     const formattedHtml = formatInlineMarkdown(cleanedText);
+
+    // Estetyczne wyróżnienie poszczególnych paciorków Zdrowaś Maryjo w czytnikach i e-bookach
+    if (/^\*\*\d{1,2}\.\*\*\s+Zdrowaś Maryjo/i.test(cleanedText)) {
+      htmlParts.push(`<div class="my-2.5 p-3 sm:p-3.5 rounded-xl bg-amber-50/45 dark:bg-amber-950/20 border border-amber-600/25 dark:border-amber-500/20 shadow-xs"><p class="app-reading-para m-0" style="font-family: 'Times New Roman', Times, Georgia, serif; line-height: 1.25; text-align: justify; text-justify: inter-word;">${formattedHtml}</p></div>`);
+      continue;
+    }
 
     htmlParts.push(`<p class="app-reading-para" style="font-family: 'Times New Roman', Times, Georgia, serif; line-height: 1.15; text-align: justify; text-justify: inter-word;">${formattedHtml}</p>`);
   }

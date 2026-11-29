@@ -153,28 +153,43 @@ function generateThematicEntry(sectionId: SectionId, cycleDate: CycleDate): Sect
         .replace(/10 Osobnych Modlitw.*$/i, '')
         .trim();
 
-      const beadsFormatted = (rhz?.smallBeads || []).map((b) => {
-        const text = (b.text || '').trim();
-        if (text.toLowerCase().startsWith('zdrowaś maryjo') && text.toLowerCase().includes('święta maryjo')) {
-          return text;
+      const hasBeads = (rhz?.smallBeads || []).length > 0;
+      const beadsFormatted = (rhz?.smallBeads || []).map((b, idx) => {
+        const dop = (b.dopowiedzenie || '').trim();
+        if (dop) {
+          const cleanDop = /[.!?…”»"]$/.test(dop) ? dop : `${dop}.`;
+          return `**${b.beadNumber || idx + 1}.** Zdrowaś Maryjo, łaski pełna, Pan z Tobą, błogosławionaś Ty między niewiastami i błogosławiony owoc żywota Twojego, Jezus, **${cleanDop}** Święta Maryjo, Matko Boża, módl się za nami grzesznymi teraz i w godzinę śmierci naszej. Amen.`;
         }
-        return buildFullHailMary(b.dopowiedzenie || text);
+        return `**${b.beadNumber || idx + 1}.** ${buildFullHailMary(b.text || '')}`;
       }).join('\n\n');
 
-      const fullRhzContent = `${rhz?.stageTitle || ''}
+      const fullRhzContent = `### ${rhz?.stageTitle || `Różaniec Historii Zbawienia: Dzień ${dayNumber}`}
 
-Pismo Święte:
-${rhz?.passage || ''}
+#### Pismo Święte
 
-Słowo Wyjaśnienia:
-${rhz?.explanation || ''}
-${callsFormatted ? `\n\nTrzy Wezwania do Działania:\n${callsFormatted}` : ''}
+> ${(rhz?.passage || '').replace(/\n\n/g, '\n> ')}
+
+${rhz?.explanation ? `#### Słowo Wyjaśnienia\n\n${rhz.explanation}` : ''}
+${callsFormatted ? `\n\n---\n\n### Trzy Wezwania do Działania\n\n${callsFormatted}` : ''}
+
+---
+
+### Modlitwa Pańska (Ojcze nasz)
 
 ${cleanOurFather || OJCZE_NASZ_PELNY}
 
-${beadsFormatted}
+---
+
+${hasBeads ? `### 10 Modlitw Zdrowaś Maryjo (w pełnym brzmieniu)\n\n${beadsFormatted}` : `### Kontemplacja Ciszy (30 minut)\n\n*Pozostań w modlitewnym wyciszeniu przed Panem przez pół godziny, otwierając serce na Jego obecność i pokój.*`}
+
+---
+
+### Modlitwa Uwielbienia (Chwała Ojcu)
 
 ${rhz?.gloryBe || CHWALA_OJCU_PELNE}
+
+### Modlitwa Fatimska (O mój Jezu)
+
 ${rhz?.fatimaPrayer || MODLITWA_FATIMSKA_PELNA}`.trim();
 
       return {
@@ -188,7 +203,7 @@ ${rhz?.fatimaPrayer || MODLITWA_FATIMSKA_PELNA}`.trim();
         intention: `Tajemnica ${rhz?.mysteryIndex || 1} Różańca Historii Zbawienia`,
         passage: rhz?.passage,
         content: fullRhzContent,
-        prayer: `${rhz?.gloryBe || CHWALA_OJCU_PELNE}\n\n${rhz?.fatimaPrayer || MODLITWA_FATIMSKA_PELNA}`.trim(),
+        prayer: `#### Modlitwa Uwielbienia (Chwała Ojcu)\n\n${rhz?.gloryBe || CHWALA_OJCU_PELNE}\n\n#### Modlitwa Fatimska (O mój Jezu)\n\n${rhz?.fatimaPrayer || MODLITWA_FATIMSKA_PELNA}`.trim(),
         qrBadges: rhz?.qrBadges
       };
     }
@@ -208,32 +223,48 @@ ${rhz?.fatimaPrayer || MODLITWA_FATIMSKA_PELNA}`.trim();
           mystery: breakInfo.title,
           intention: breakInfo.subtitle,
           passage: `Przerwa modlitewna • Kolejny cykl rozpocznie się: ${breakInfo.nextCycleDate}`,
-          content: `${breakInfo.title}\n${breakInfo.subtitle}\n\n${breakInfo.description}\n\nW dniach przerwy zapraszamy do odmówienia Modlitw Wstępnych Różańca (Tajemnica 0), rozważenia dowolnej tajemnicy z Cyklu 1 lub Cyklu 2, bądź cichej adoracji Najświętszego Sakramentu.`,
-          prayer: `${CHWALA_OJCU_PELNE}\n\n${MODLITWA_FATIMSKA_PELNA}`
+          content: `### ${breakInfo.title}\n#### ${breakInfo.subtitle}\n\n${breakInfo.description}\n\nW dniach przerwy zapraszamy do odmówienia Modlitw Wstępnych Różańca (Tajemnica 0), rozważenia dowolnej tajemnicy z Cyklu 1 lub Cyklu 2, bądź cichej adoracji Najświętszego Sakramentu.`,
+          prayer: `#### Modlitwa Uwielbienia (Chwała Ojcu)\n\n${CHWALA_OJCU_PELNE}\n\n#### Modlitwa Fatimska (O mój Jezu)\n\n${MODLITWA_FATIMSKA_PELNA}`
         };
       }
 
       const mystery = status.mystery;
-      const beadsFormatted = mystery.cl.map(cl => buildFullHailMary(cl)).join('\n\n');
+      const hasClauses = mystery.cl && mystery.cl.length > 0;
+      const beadsFormatted = (mystery.cl || []).map((cl, idx) => {
+        const cleanDop = /[.!?…”»"]$/.test(cl.trim()) ? cl.trim() : `${cl.trim()}.`;
+        return `**${idx + 1}.** Zdrowaś Maryjo, łaski pełna, Pan z Tobą, błogosławionaś Ty między niewiastami i błogosławiony owoc żywota Twojego, Jezus, **${cleanDop}** Święta Maryjo, Matko Boża, módl się za nami grzesznymi teraz i w godzinę śmierci naszej. Amen.`;
+      }).join('\n\n');
 
-      const fullNowyRhzContent = `Cykl ${status.cycle}
-Etap ${mystery.stage}: ${mystery.stageTitle}
-Część ${mystery.part}: ${mystery.partTitle}
-Tajemnica: ${mystery.t} – ${mystery.sub}
+      const fullNowyRhzContent = `### Cykl ${status.cycle} • Etap ${mystery.stage}: ${mystery.stageTitle}
+#### Część ${mystery.part}: ${mystery.partTitle} — ${mystery.t} (${mystery.sub})
 
-Pismo Święte:
-${mystery.ref}
+#### Pismo Święte (${mystery.ref})
 
-Rozważanie:
+${mystery.passage ? `> ${mystery.passage.replace(/\n\n/g, '\n> ')}` : `> ${mystery.ref}`}
+
+#### Rozważanie Tajemnicy
+
 ${mystery.med}
+
+---
+
+### Modlitwa Pańska (Ojcze nasz)
 
 ${OJCZE_NASZ_PELNY}
 
-${beadsFormatted}
+---
+
+${hasClauses ? `### 10 Modlitw Zdrowaś Maryjo (w pełnym brzmieniu)\n\n${beadsFormatted}` : `### Kontemplacja Ciszy (30 minut)\n\n*Pozostań w modlitewnym wyciszeniu przed Panem przez pół godziny, otwierając serce na Jego obecność i pokój.*`}
+
+---
+
+### Modlitwa Uwielbienia (Chwała Ojcu)
 
 ${CHWALA_OJCU_PELNE}
-${MODLITWA_FATIMSKA_PELNA}
-${mystery.prayer ? `\n\n${mystery.prayer}` : ''}`.trim();
+
+### Modlitwa Fatimska (O mój Jezu)
+
+${MODLITWA_FATIMSKA_PELNA}${mystery.prayer ? `\n\n---\n\n### Modlitwa Owocu Tajemnicy\n\n${mystery.prayer}` : ''}`.trim();
 
       return {
         id: `${sectionId}-${cycleDate.dateKey}`,

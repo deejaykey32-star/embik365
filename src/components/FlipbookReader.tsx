@@ -226,35 +226,54 @@ function getPdfPageData(
     let chunk = '';
     let prayer = m.prayer || '';
 
+    const fullHailMaryMd = (idx: number, clause: string) => {
+      let c = (clause || '').trim();
+      if (c && !/[.!?…”»"]$/.test(c)) c += '.';
+      return `**${idx}.** Zdrowaś Maryjo, łaski pełna, Pan z Tobą, błogosławionaś Ty między niewiastami i błogosławiony owoc żywota Twojego, Jezus, **${c}** Święta Maryjo, Matko Boża, módl się za nami grzesznymi teraz i w godzinę śmierci naszej. Amen.`;
+    };
+
     if (details.isBreak) {
+      const breakClauses = [
+        'który uczy nas odpoczynku w Bogu.',
+        'który odnawia nasze siły duchowe.',
+        'który obdarza nas pokojem serca.',
+        'który prowadzi nas drogami łaski.',
+        'który uczy nas wdzięczności za wszelkie dobro.',
+        'który czuwa nad naszymi rodzinami.',
+        'który uzdrawia nasze zranienia.',
+        'który rozświetla mroki codzienności.',
+        'który jest naszą jedyną nadzieją.',
+        'który króluje w naszych sercach na wieki.'
+      ];
       if (subPage === 1) {
-        chunk = `### ${details.breakTitle || 'Przerwa Modlitewna'}\n**${details.displayShort} • ${details.dateFormatted}**\n\nCzas modlitewnego wytchnienia, kontemplacji i wdzięczności za miniony etap drogi wiary w Nowym Różańcu Historii Zbawienia.\n\n*„Odpocznijcie nieco na miejscu pustynnym...” (Mk 6,31)*\n\nZatrzymaj się w obecności Pana, podziękuj za otrzymane łaski i przygotuj serce na kolejne dni wspólnej modlitwy.`;
+        chunk = `### ${details.breakTitle || 'Przerwa Modlitewna'}\n#### ${details.displayShort} • ${details.dateFormatted}\n\nCzas modlitewnego wytchnienia, kontemplacji i wdzięczności za miniony etap drogi wiary w Nowym Różańcu Historii Zbawienia.\n\n> „Odpocznijcie nieco na miejscu pustynnym...” (Mk 6,31)\n\nZatrzymaj się w obecności Pana, podziękuj za otrzymane łaski i przygotuj serce na kolejne dni wspólnej modlitwy.`;
       } else if (subPage === 2) {
-        chunk = `### Rozważanie na czas przerwy\n\n${details.breakTitle === 'Adwentowa Przerwa Przedświąteczna' ? 'Czas Adwentu przypomina nam o tęsknocie za przyjściem Zbawiciela. Niech te dni będą czasem wewnętrznej ciszy, otwarcia serca na dar Bożego Narodzenia i radosnego oczekiwania.' : 'Dni letniego odpoczynku to okazja, by wpatrywać się w dzieła Bożej Opatrzności. Z wdzięcznością wspominamy 175 tajemnic Cyklu Pierwszego i umacniamy wiarę na drugą część roku.'}\n\n**Modlitwa Pańska (przed dziesiątkiem różańca):**\n\nOjcze nasz, któryś jest w niebie, święć się imię Twoje; przyjdź królestwo Twoje; bądź wola Twoja jako w niebie tak i na ziemi. Chleba naszego powszedniego daj nam dzisiaj; i odpuść nam nasze winy, jako i my odpuszczamy naszym winowajcom; i nie wódź nas na pokuszenie, ale nas zbaw ode złego. Amen.`;
+        chunk = `### Rozważanie na czas przerwy\n\n${details.breakTitle === 'Adwentowa Przerwa Przedświąteczna' ? 'Czas Adwentu przypomina nam o tęsknocie za przyjściem Zbawiciela. Niech te dni będą czasem wewnętrznej ciszy, otwarcia serca na dar Bożego Narodzenia i radosnego oczekiwania.' : 'Dni letniego odpoczynku to okazja, by wpatrywać się w dzieła Bożej Opatrzności. Z wdzięcznością wspominamy 175 tajemnic Cyklu Pierwszego i umacniamy wiarę na drugą część roku.'}\n\n---\n\n### Modlitwa Pańska (Ojcze nasz)\n\nOjcze nasz, któryś jest w niebie, święć się imię Twoje; przyjdź królestwo Twoje; bądź wola Twoja jako w niebie, tak i na ziemi. Chleba naszego powszedniego daj nam dzisiaj; i odpuść nam nasze winy, jako i my odpuszczamy naszym winowajcom; i nie wódź nas na pokuszenie, ale nas zbaw ode złego. Amen.`;
       } else if (subPage === 3) {
-        chunk = `### Pozdrowienia Anielskie (Zdrowaś Maryjo)\n\nOdmawiając dziesiątek różańca w czasie przerwy, prosimy Matkę Najświętszą o dar stałości, głębokiej wiary i pokoju serca:\n\n1. ...Jezus, *który uczy nas odpoczynku w Bogu*. Święta Maryjo...\n2. ...Jezus, *który odnawia nasze siły duchowe*. Święta Maryjo...\n3. ...Jezus, *który obdarza nas pokojem serca*. Święta Maryjo...\n4. ...Jezus, *który prowadzi nas drogami łaski*. Święta Maryjo...\n5. ...Jezus, *który uczy nas wdzięczności za wszelkie dobro*. Święta Maryjo...\n6. ...Jezus, *który czuwa nad naszymi rodzinami*. Święta Maryjo...\n7. ...Jezus, *który uzdrawia nasze zranienia*. Święta Maryjo...\n8. ...Jezus, *który rozświetla mroki codzienności*. Święta Maryjo...\n9. ...Jezus, *który jest naszą jedyną nadzieją*. Święta Maryjo...\n10. ...Jezus, *który króluje w naszych sercach na wieki*. Święta Maryjo...`;
+        chunk = `### 10 Modlitw Zdrowaś Maryjo (w pełnym brzmieniu)\n\n*Odmawiając dziesiątek różańca w czasie przerwy, prosimy Matkę Najświętszą o dar stałości, głębokiej wiary i pokoju serca:*\n\n${breakClauses.map((c, idx) => fullHailMaryMd(idx + 1, c)).join('\n\n')}`;
       } else {
-        chunk = `### Modlitwa Końcowa i Uwielbienie\n\n**Chwała Ojcu:**\nChwała Ojcu i Synowi, i Duchowi Świętemu, jak była na początku, teraz i zawsze, i na wieki wieków. Amen.\n\n**Modlitwa Fatimska:**\nO mój Jezu, przebacz nam nasze grzechy, zachowaj nas od ognia piekielnego, zaprowadź wszystkie dusze do nieba i dopomóż szczególnie tym, którzy najbardziej potrzebują Twojego miłosierdzia.\n\n**Modlitwa Dziękczynna:**\nBoże Wszechmogący, dziękujemy Ci za ten czas wytchnienia i modlitwy. Umacniaj naszą wierność w codziennym rozważaniu tajemnic Historii Zbawienia i uczyń nasze serca świątynią Twojego Ducha. Przez Chrystusa, Pana naszego. Amen.`;
+        chunk = `### Zakończenie Dziesiątka i Uwielbienie\n\n#### Modlitwa Uwielbienia (Chwała Ojcu)\n\nChwała Ojcu i Synowi, i Duchowi Świętemu, jak była na początku, teraz i zawsze, i na wieki wieków. Amen.\n\n---\n\n#### Modlitwa Fatimska (O mój Jezu)\n\nO mój Jezu, przebacz nam nasze grzechy, zachowaj nas od ognia piekielnego, zaprowadź wszystkie dusze do nieba i dopomóż szczególnie tym, którzy najbardziej potrzebują Twojego miłosierdzia. Amen.\n\n---\n\n#### Modlitwa Dziękczynna\n\nBoże Wszechmogący, dziękujemy Ci za ten czas wytchnienia i modlitwy. Umacniaj naszą wierność w codziennym rozważaniu tajemnic Historii Zbawienia i uczyń nasze serca świątynią Twojego Ducha. Przez Chrystusa, Pana naszego. Amen.`;
       }
     } else {
       // Dzień tajemnicy
+      const isSilenceMystery = !m.cl || m.cl.length === 0;
       if (subPage === 1) {
-        chunk = `### ${m.stageTitle}\n#### ${m.partTitle}\n\n**${m.t}** — *${m.sub}*\n\n**Sigla biblijne:** ${m.ref}\n\n${m.passage ? `> „${m.passage}”\n\n` : ''}Wycisz swoje serce, aby wejść w tę tajemnicę z wiarą i miłością. Wsłuchaj się w Słowo Boże, które przemawia do Ciebie dzisiaj.`;
+        chunk = `### ${m.stageTitle}\n#### ${m.partTitle}\n\n**${m.t}** — *${m.sub}*\n\n**Sigla biblijne:** ${m.ref}\n\n${m.passage ? `> ${m.passage.replace(/\n\n/g, '\n> ')}\n\n` : ''}Wycisz swoje serce, aby wejść w tę tajemnicę z wiarą i miłością. Wsłuchaj się w Słowo Boże, które przemawia do Ciebie dzisiaj.`;
       } else if (subPage === 2) {
-        chunk = `### Rozważanie Tajemnicy\n\n${m.med}\n\n---\n\n**Modlitwa Pańska (przed dziesiątkiem różańca):**\n\nOjcze nasz, któryś jest w niebie, święć się imię Twoje; przyjdź królestwo Twoje; bądź wola Twoja jako w niebie tak i na ziemi. Chleba naszego powszedniego daj nam dzisiaj; i odpuść nam nasze winy, jako i my odpuszczamy naszym winowajcom; i nie wódź nas na pokuszenie, ale nas zbaw ode złego. Amen.`;
+        chunk = `### Rozważanie Tajemnicy\n\n${m.med}\n\n---\n\n### Modlitwa Pańska (Ojcze nasz)\n\nOjcze nasz, któryś jest w niebie, święć się imię Twoje; przyjdź królestwo Twoje; bądź wola Twoja jako w niebie, tak i na ziemi. Chleba naszego powszedniego daj nam dzisiaj; i odpuść nam nasze winy, jako i my odpuszczamy naszym winowajcom; i nie wódź nas na pokuszenie, ale nas zbaw ode złego. Amen.`;
       } else if (subPage === 3) {
-        const clausulaeList = m.cl && m.cl.length > 0
-          ? m.cl.map((c, idx) => `${idx + 1}. Zdrowaś Maryjo... Jezus, **${c.trim()}** Święta Maryjo...`).join('\n\n')
-          : '1-10. Zdrowaś Maryjo, łaski pełna...';
-        chunk = `### 10 Dopowiedzeń po imieniu „Jezus”\n\n*Po słowie „Jezus” w każdym Pozdrowieniu Anielskim dodajemy odpowiednie dopowiedzenie:*
-
-${clausulaeList}`;
+        if (isSilenceMystery) {
+          chunk = `### Kontemplacja Ciszy (30 minut)\n\n> ${m.med}\n\n*Pozostań w modlitewnym wyciszeniu przez pół godziny, trwając w obecności Jezusa Chrystusa i powierzając Mu swoje serce.*`;
+        } else {
+          const clausulaeList = m.cl.map((c, idx) => fullHailMaryMd(idx + 1, c)).join('\n\n');
+          chunk = `### 10 Modlitw Zdrowaś Maryjo (z dopowiedzeniami po słowie „Jezus”)\n\n${clausulaeList}`;
+        }
       } else {
-        chunk = `### Zakończenie Dziesiątka\n\n**Chwała Ojcu:**\nChwała Ojcu i Synowi, i Duchowi Świętemu, jak była na początku, teraz i zawsze, i na wieki wieków. Amen.\n\n**Modlitwa Fatimska:**\nO mój Jezu, przebacz nam nasze grzechy, zachowaj nas od ognia piekielnego, zaprowadź wszystkie dusze do nieba i dopomóż szczególnie tym, którzy najbardziej potrzebują Twojego miłosierdzia.\n\n---\n\n**Modlitwa Owocu Tajemnicy:**\n\n${m.prayer || 'Panie Jezu Chryste, prosimy Cię, aby owoce tej tajemnicy przenikały całe nasze życie i prowadziły nas do świętości. Amen.'}`;
+        chunk = `### Zakończenie Dziesiątka\n\n#### Modlitwa Uwielbienia (Chwała Ojcu)\n\nChwała Ojcu i Synowi, i Duchowi Świętemu, jak była na początku, teraz i zawsze, i na wieki wieków. Amen.\n\n---\n\n#### Modlitwa Fatimska (O mój Jezu)\n\nO mój Jezu, przebacz nam nasze grzechy, zachowaj nas od ognia piekielnego, zaprowadź wszystkie dusze do nieba i dopomóż szczególnie tym, którzy najbardziej potrzebują Twojego miłosierdzia. Amen.\n\n---\n\n#### Modlitwa Owocu Tajemnicy\n\n${m.prayer || 'Panie Jezu Chryste, prosimy Cię, aby owoce tej tajemnicy przenikały całe nasze życie i prowadziły nas do świętości. Amen.'}`;
       }
     }
 
-    const fullContent = `${m.stageTitle} • ${m.partTitle}\n\n${m.t} — ${m.sub}\nSigla: ${m.ref}\n\n${m.passage || ''}\n\n${m.med}\n\n${(m.cl || []).map((c, i) => `${i + 1}. Jezus, ${c}`).join('\n')}\n\n${prayer}`;
+    const fullContent = `${m.stageTitle} • ${m.partTitle}\n\n${m.t} — ${m.sub}\nSigla: ${m.ref}\n\n${m.passage || ''}\n\n${m.med}\n\nOjcze nasz, któryś jest w niebie, święć się imię Twoje; przyjdź królestwo Twoje; bądź wola Twoja jako w niebie, tak i na ziemi. Chleba naszego powszedniego daj nam dzisiaj; i odpuść nam nasze winy, jako i my odpuszczamy naszym winowajcom; i nie wódź nas na pokuszenie, ale nas zbaw ode złego. Amen.\n\n${(m.cl || []).map((c, i) => fullHailMaryMd(i + 1, c)).join('\n\n')}\n\nChwała Ojcu i Synowi, i Duchowi Świętemu, jak była na początku, teraz i zawsze, i na wieki wieków. Amen.\n\nO mój Jezu, przebacz nam nasze grzechy, zachowaj nas od ognia piekielnego, zaprowadź wszystkie dusze do nieba i dopomóż szczególnie tym, którzy najbardziej potrzebują Twojego miłosierdzia. Amen.\n\n${prayer}`;
 
     return {
       pdfPageNumber: safeP,
