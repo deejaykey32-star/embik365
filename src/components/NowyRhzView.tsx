@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { 
   Sparkles, 
   ExternalLink, 
@@ -31,7 +31,8 @@ import {
   SkipForward,
   SkipBack
 } from 'lucide-react';
-import { SectionMeta } from '../types';
+import { SectionMeta, CycleDate } from '../types';
+import { getCycleDateByDayNumber } from '../utils/dateCycle';
 import { generateAndDownloadQrBadgePng } from '../utils/qrCodeService';
 import { NOWY_RHZ_MYSTERIES, NowyRhzMystery } from '../data/nowyRhzData';
 import { NOWY_RHZ_CYCLE_2_MYSTERIES } from '../data/nowyRhzCycle2Data';
@@ -61,29 +62,47 @@ import { SectionGuidePlayerBar } from './SectionGuidePlayerBar';
 
 interface Props {
   section?: SectionMeta;
+  currentDate?: CycleDate;
+  onSelectDate?: (date: CycleDate) => void;
   currentLang?: string;
   theme?: 'light' | 'dark';
 }
 
-export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'light' }) => {
+export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, currentLang = 'pl', theme = 'light' }) => {
   // Tryb widoku: okno z tekstem modlitwy, aplikacja PWA, lub katalog 7 etapów
   const [activeTab, setActiveTab] = useState<'text_reader' | 'pwa_app' | 'stages'>('text_reader');
 
-  // Obliczenie aktualnego statusu kalendarzowego wg daty (dzień i miesiąc, niezależnie od roku)
+  // Obliczenie aktualnego statusu kalendarzowego wg wybranej daty w kalendarzu (dzień i miesiąc)
   const todayCalendarStatus = useMemo<NowyRhzCalendarStatus>(() => {
+    if (currentDate) {
+      return getNowyRhzCalendarStatus(currentDate.month, currentDate.day);
+    }
     const now = new Date();
     return getNowyRhzCalendarStatus(now.getMonth() + 1, now.getDate());
-  }, []);
+  }, [currentDate?.month, currentDate?.day]);
 
   // Wybrany cykl: 1 (25 XII – 17 VI) lub 2 (25 VI – 16 XII)
   const [selectedCycle, setSelectedCycle] = useState<1 | 2>(() => {
     return todayCalendarStatus.cycle || 1;
   });
 
-  // Bieżący dzień tajemnicy (1..175)
+  // Bieżący dzień tajemnicy (0 = Tajemnica 0 w czasie przerwy, 1..175 = tajemnica dnia)
   const [currentDay, setCurrentDay] = useState<number>(() => {
-    return todayCalendarStatus.dayInCycle || 1;
+    return todayCalendarStatus.isBreak ? 0 : (todayCalendarStatus.dayInCycle || 1);
   });
+
+  // Helper do synchronizacji wewnętrznej zmiany dnia/cyklu z globalnym kalendarzem w nagłówku
+  const updateCycleAndDay = (cycle: 1 | 2, day: number) => {
+    setSelectedCycle(cycle);
+    setCurrentDay(day);
+    if (onSelectDate && day >= 1 && day <= 175) {
+      const spiritualDay = cycle === 2 ? (182 + day) : day;
+      const targetDate = getCycleDateByDayNumber(spiritualDay);
+      if (!currentDate || targetDate.dayNumber !== currentDate.dayNumber) {
+        onSelectDate(targetDate);
+      }
+    }
+  };
 
   // Stany odznaczeń modlitwy w oknie z tekstem
   const [completedSteps, setCompletedSteps] = useState<Record<string, boolean>>({});
@@ -129,6 +148,18 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
   const [selectedPartNum, setSelectedPartNum] = useState<number>(() => (mystery.part > 0 ? mystery.part : 1));
   const [activeMysteryTabInPart, setActiveMysteryTabInPart] = useState<number>(0); // 0 = wszystkie, 1..5 = konkretna tajemnica, -1 = Tajemnica 0
   const [activePartTabInStage, setActivePartTabInStage] = useState<number>(0); // 0 = wszystkie 5 części, 1..5 = konkretna część
+
+  // Synchronizacja widoku z wybraną datą w kalendarzu (nagłówek / modal kalendarza / przyciski Poprzedni-Następny)
+  useEffect(() => {
+    if (!currentDate) return;
+    const status = getNowyRhzCalendarStatus(currentDate.month, currentDate.day);
+    setSelectedCycle(status.cycle);
+    const nextDay = status.isBreak ? 0 : (status.dayInCycle || 1);
+    setCurrentDay(nextDay);
+    const nextMystery = getNowyRhzMystery(status.cycle, nextDay);
+    if (nextMystery.stage > 0) setSelectedStageNum(nextMystery.stage);
+    if (nextMystery.part > 0) setSelectedPartNum(nextMystery.part);
+  }, [currentDate?.dayNumber, currentDate?.month, currentDate?.day]);
 
   // Kolejka sekwencyjnego odmawiania z lektorem
   interface SequenceItem {
@@ -1346,10 +1377,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
               <div className="inline-flex rounded-2xl bg-[#efe6d8] dark:bg-[#141e2e] p-1 border border-[#dfceb9] dark:border-[#22314a]">
                 <button
                   onClick={() => {
-                    setSelectedCycle(1);
-                    if (todayCalendarStatus.cycle === 1 && todayCalendarStatus.dayInCycle) {
-                      setCurrentDay(todayCalendarStatus.dayInCycle);
-                    }
+                    const targetDay = (todayCalendarStatus.cycle === 1 && !todayCalendarStatus.isBreak && todayCalendarStatus.dayInCycle)
+                      ? todayCalendarStatus.dayInCycle
+                      : Math.max(1, safeDay || 1);
+                    updateCycleAndDay(1, targetDay);
                   }}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                     selectedCycle === 1
@@ -1360,15 +1391,15 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
                   <span>Cykl 1</span>
                   <span className="text-[10px] opacity-80 font-normal hidden sm:inline">(25 XII – 17 VI)</span>
                   {todayCalendarStatus.cycle === 1 && (
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" title="Bieżący cykl wg kalendarza" />
+                    <span className="w-2 h-2 rounded-full bg-emerald-400" title="Bieżący cykl wg wybranej daty" />
                   )}
                 </button>
                 <button
                   onClick={() => {
-                    setSelectedCycle(2);
-                    if (todayCalendarStatus.cycle === 2 && todayCalendarStatus.dayInCycle) {
-                      setCurrentDay(todayCalendarStatus.dayInCycle);
-                    }
+                    const targetDay = (todayCalendarStatus.cycle === 2 && !todayCalendarStatus.isBreak && todayCalendarStatus.dayInCycle)
+                      ? todayCalendarStatus.dayInCycle
+                      : Math.max(1, safeDay || 1);
+                    updateCycleAndDay(2, targetDay);
                   }}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                     selectedCycle === 2
@@ -1379,18 +1410,18 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
                   <span>Cykl 2</span>
                   <span className="text-[10px] opacity-80 font-normal hidden sm:inline">(25 VI – 16 XII)</span>
                   {todayCalendarStatus.cycle === 2 && (
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" title="Bieżący cykl wg kalendarza" />
+                    <span className="w-2 h-2 rounded-full bg-emerald-400" title="Bieżący cykl wg wybranej daty" />
                   )}
                 </button>
               </div>
             </div>
 
-            {/* Status kalendarza dzisiejszego dnia */}
+            {/* Status kalendarza wybranego dnia */}
             <div className="flex items-center gap-2 self-start sm:self-auto text-xs px-3 py-1.5 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/30 text-amber-900 dark:text-amber-200">
               <Calendar className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
               <span>
-                <strong>Dziś:</strong> {todayCalendarStatus.displayLabel} – {todayCalendarStatus.cycleName}
-                {todayCalendarStatus.dayInCycle ? ` (Dzień ${todayCalendarStatus.dayInCycle}/175)` : ''}
+                <strong>{currentDate ? `${currentDate.displayDate}:` : 'Dziś:'}</strong> {todayCalendarStatus.displayLabel} – {todayCalendarStatus.cycleName}
+                {!todayCalendarStatus.isBreak && todayCalendarStatus.dayInCycle ? ` (Dzień ${todayCalendarStatus.dayInCycle}/175)` : ''}
               </span>
             </div>
           </div>
@@ -1455,21 +1486,21 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
           
           {/* Pływający pasek odtwarzacza sekwencyjnego z lektorem */}
           {isSequencePlaying && sequenceQueue[currentQueueIndex] && (
-            <div className="fixed bottom-4 left-3 right-3 sm:left-6 sm:right-6 md:max-w-3xl md:mx-auto z-50 bg-[#141e2e]/95 backdrop-blur-md text-white border-2 border-amber-500/70 rounded-2xl p-3.5 sm:p-4 shadow-2xl flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom duration-300">
+            <div className="fixed bottom-4 left-3 right-3 sm:left-6 sm:right-6 md:max-w-3xl md:mx-auto z-50 bg-[#faf6ef]/95 dark:bg-[#141e2e]/95 backdrop-blur-md text-[#2a2016] dark:text-white border-2 border-amber-600/60 dark:border-amber-500/70 rounded-2xl p-3.5 sm:p-4 shadow-2xl flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom duration-300">
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-10 h-10 rounded-xl bg-amber-600/30 border border-amber-500/50 flex items-center justify-center text-amber-300 shrink-0 animate-pulse">
+                <div className="w-10 h-10 rounded-xl bg-amber-600/15 dark:bg-amber-600/30 border border-amber-600/40 dark:border-amber-500/50 flex items-center justify-center text-amber-800 dark:text-amber-300 shrink-0 animate-pulse">
                   <Volume2 className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping" />
                     <span>Lektor w toku • Krok {currentQueueIndex + 1} z {sequenceQueue.length}</span>
                   </div>
-                  <div className="text-sm font-bold truncate text-white">
+                  <div className="text-sm font-bold truncate text-[#1f1710] dark:text-white">
                     {sequenceQueue[currentQueueIndex].title}
                   </div>
                   {sequenceQueue[currentQueueIndex].subtitle && (
-                    <div className="text-xs text-amber-200/80 truncate">
+                    <div className="text-xs text-amber-900/80 dark:text-amber-200/80 truncate">
                       {sequenceQueue[currentQueueIndex].subtitle}
                     </div>
                   )}
@@ -1480,7 +1511,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
                 <button
                   onClick={skipPrevSequence}
                   disabled={currentQueueIndex <= 0}
-                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white transition cursor-pointer"
+                  className="p-2 rounded-xl bg-amber-600/10 dark:bg-white/10 hover:bg-amber-600/20 dark:hover:bg-white/20 disabled:opacity-30 text-[#2a2016] dark:text-white transition cursor-pointer"
                   title="Poprzednia modlitwa"
                 >
                   <SkipBack className="w-4 h-4" />
@@ -1496,7 +1527,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
                 <button
                   onClick={skipNextSequence}
                   disabled={currentQueueIndex >= sequenceQueue.length - 1}
-                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white transition cursor-pointer"
+                  className="p-2 rounded-xl bg-amber-600/10 dark:bg-white/10 hover:bg-amber-600/20 dark:hover:bg-white/20 disabled:opacity-30 text-[#2a2016] dark:text-white transition cursor-pointer"
                   title="Następna modlitwa"
                 >
                   <SkipForward className="w-4 h-4" />
@@ -1557,7 +1588,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
                       className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
                         fontSize === sz
                           ? 'bg-amber-600 text-white shadow-xs'
-                          : 'text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-750'
+                          : 'text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-[#233147]'
                       }`}
                     >
                       {sz === 'normal' ? '12 pt' : sz === 'large' ? '14 pt' : '16 pt'}
@@ -1572,9 +1603,9 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
               <div className="pt-2 border-t border-amber-500/15 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => setCurrentDay(d => Math.max(0, d - 1))}
+                    onClick={() => updateCycleAndDay(selectedCycle, Math.max(0, safeDay - 1))}
                     disabled={safeDay <= 0}
-                    className="p-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-amber-100 disabled:opacity-40 transition cursor-pointer"
+                    className="p-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-amber-100 dark:hover:bg-amber-950/50 text-stone-700 dark:text-stone-200 disabled:opacity-40 transition cursor-pointer"
                     title="Poprzedni dzień"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -1591,7 +1622,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
                       value={safeDay}
                       onChange={(e) => {
                         const val = parseInt(e.target.value, 10);
-                        if (!isNaN(val) && val >= 0 && val <= 175) setCurrentDay(val);
+                        if (!isNaN(val) && val >= 0 && val <= 175) updateCycleAndDay(selectedCycle, val);
                       }}
                       className="w-16 px-2.5 py-1 text-center font-bold text-sm rounded-lg border border-amber-500/40 bg-white dark:bg-[#162132] text-amber-900 dark:text-amber-200"
                     />
@@ -1601,9 +1632,9 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
                   </div>
 
                   <button
-                    onClick={() => setCurrentDay(d => Math.min(175, d + 1))}
+                    onClick={() => updateCycleAndDay(selectedCycle, Math.min(175, safeDay + 1))}
                     disabled={safeDay >= 175}
-                    className="p-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-amber-100 disabled:opacity-40 transition cursor-pointer"
+                    className="p-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-amber-100 dark:hover:bg-amber-950/50 text-stone-700 dark:text-stone-200 disabled:opacity-40 transition cursor-pointer"
                     title="Następny dzień"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -2010,12 +2041,12 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
                     return (
                       <div key={prtNum} className="space-y-6 pt-6 border-t-4 border-amber-600/30">
                         {/* Nagłówek części */}
-                        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#22354c] via-[#1a293c] to-[#142030] text-white flex flex-wrap items-center justify-between gap-3 shadow-md">
+                        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#f3e7d4] via-[#f7efe2] to-[#efe2ce] dark:from-[#22354c] dark:via-[#1a293c] dark:to-[#142030] text-[#2a2016] dark:text-white border border-amber-600/30 dark:border-amber-500/20 flex flex-wrap items-center justify-between gap-3 shadow-md">
                           <div>
-                            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400">
                               Etap {stages[selectedStageNum - 1].num} • Część {prtNum} z 5
                             </div>
-                            <h3 className="font-heading-cinzel text-lg sm:text-xl font-bold text-white">
+                            <h3 className="font-heading-cinzel text-lg sm:text-xl font-bold text-[#2a2016] dark:text-white">
                               {partTitle}
                             </h3>
                           </div>
@@ -2035,11 +2066,11 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
                         {/* 5 tajemnic w ramach tej części */}
                         {mysteriesInPart.map((m, idx) => (
                           <div key={m.day} className="space-y-4">
-                            <div className="px-4 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-850 border border-stone-200 dark:border-stone-700 flex items-center justify-between">
+                            <div className="px-4 py-2.5 rounded-xl bg-stone-100 dark:bg-[#162033] border border-stone-200 dark:border-[#24334c] flex items-center justify-between">
                               <span className="text-xs font-bold text-amber-900 dark:text-amber-300">
                                 Tajemnica {idx + 1} z 5 • Dzień {m.day} ({m.t})
                               </span>
-                              <span className="text-xs text-stone-500">
+                              <span className="text-xs text-stone-600 dark:text-stone-400">
                                 {m.sub}
                               </span>
                             </div>
@@ -2086,19 +2117,19 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
           }`}>
             
             {/* Frame Toolbar */}
-            <div className="px-4 py-3 bg-gradient-to-r from-[#1f3a5f] via-[#1a2d48] to-[#142337] text-white flex items-center justify-between gap-3 border-b border-amber-500/20">
+            <div className="px-4 py-3 bg-gradient-to-r from-[#f3e7d4] via-[#f7efe2] to-[#efe2ce] dark:from-[#1f3a5f] dark:via-[#1a2d48] dark:to-[#142337] text-[#2a2016] dark:text-white flex items-center justify-between gap-3 border-b border-amber-600/25 dark:border-amber-500/20">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 border border-amber-400/30">
+                <div className="w-8 h-8 rounded-lg bg-amber-600/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 flex items-center justify-center shrink-0 border border-amber-600/30 dark:border-amber-400/30">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-bold text-white flex items-center gap-2 truncate">
+                  <div className="text-xs sm:text-sm font-bold text-[#2a2016] dark:text-white flex items-center gap-2 truncate">
                     <span>Aplikacja Nowy RHZ</span>
-                    <span className="hidden sm:inline-block px-2 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <span className="hidden sm:inline-block px-2 py-0.2 rounded-full text-[10px] bg-emerald-600/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-600/30 dark:border-emerald-500/30">
                       Offline & Lektor Audio
                     </span>
                   </div>
-                  <div className="text-[11px] text-amber-200/80 font-mono truncate">
+                  <div className="text-[11px] text-amber-900/80 dark:text-amber-200/80 font-mono truncate">
                     Dziś • Tajemnice • Auto • Ustawienia • PWA
                   </div>
                 </div>
@@ -2107,7 +2138,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   onClick={handleReload}
-                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                  className="p-2 rounded-xl bg-amber-600/10 dark:bg-white/10 hover:bg-amber-600/20 dark:hover:bg-white/20 text-[#2a2016] dark:text-white transition-colors cursor-pointer"
                   title="Odśwież aplikację"
                 >
                   <RefreshCw className="w-4 h-4" />
@@ -2115,7 +2146,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
 
                 <button
                   onClick={() => setIsFullscreen(f => !f)}
-                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                  className="p-2 rounded-xl bg-amber-600/10 dark:bg-white/10 hover:bg-amber-600/20 dark:hover:bg-white/20 text-[#2a2016] dark:text-white transition-colors cursor-pointer"
                   title={isFullscreen ? 'Zmniejsz okno' : 'Powiększ na pełny ekran'}
                 >
                   {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -2163,7 +2194,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
               >
                 <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-[#f0e6d8] dark:border-[#182335] pb-3 mb-3">
                   <div className="flex items-center gap-3">
-                    <span className="w-8 h-8 rounded-lg bg-[#1f3a5f] text-amber-300 flex items-center justify-center font-bold text-sm shrink-0">
+                    <span className="w-8 h-8 rounded-lg bg-amber-600/15 dark:bg-[#1f3a5f] text-amber-900 dark:text-amber-300 border border-amber-600/30 dark:border-amber-500/20 flex items-center justify-center font-bold text-sm shrink-0">
                       {st.num}
                     </span>
                     <h3 className="text-base sm:text-lg font-bold text-[#1f3a5f] dark:text-amber-300">

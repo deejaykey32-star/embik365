@@ -675,6 +675,8 @@ export default function App() {
           <NowyRhzView
             key={`nowyrhz-${currentLang}`}
             section={activeSection}
+            currentDate={currentDate}
+            onSelectDate={setCurrentDate}
             currentLang={currentLang}
             theme={theme}
           />
@@ -715,7 +717,7 @@ export default function App() {
             currentDate={currentDate}
             entry={displayedEntry}
             onSelectDate={setCurrentDate}
-            onOpenCalendar={() => setIsCalendarOpen(false)}
+            onOpenCalendar={() => setIsCalendarOpen(true)}
             onOpenPdf={setViewingPdf}
             sectionPdfs={uploads}
             onOpenDownloadModal={() => setIsDownloadModalOpen(true)}

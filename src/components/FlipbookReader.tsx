@@ -557,7 +557,7 @@ export const FlipbookReader: React.FC<Props> = ({
   const isWnrSection = section.id === 'ebook_wnr' || section.id === 'wnr365' || section.id === 'wnr366';
   const maxBookPages = isBibliaSection ? 365 : (isWnrSection ? 1172 : 1460);
 
-  // Sync reading position when currentDate changes from outside (calendar, navigation)
+  // Sync reading position when currentDate or section changes from outside (calendar, navigation)
   useEffect(() => {
     if (isWnrSection) {
       const currentDayOfPage = getWnrDayForPdfPage(currentPageNum);
@@ -574,7 +574,7 @@ export const FlipbookReader: React.FC<Props> = ({
         setCurrentPageNum((currentDate.dayNumber - 1) * 4 + 1);
       }
     }
-  }, [currentDate.dayNumber, isWnrSection, isBibliaSection]);
+  }, [currentDate.dayNumber, section.id, isWnrSection, isBibliaSection]);
 
   // Ensure reading position doesn't exceed book bounds when switching sections
   useEffect(() => {
