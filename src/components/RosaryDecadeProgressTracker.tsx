@@ -85,11 +85,7 @@ export const RosaryDecadeProgressTracker: React.FC<RosaryDecadeProgressTrackerPr
   );
 
   return (
-    <div className={`p-5 sm:p-7 rounded-3xl border transition-all duration-300 shadow-sm ${
-      theme === 'dark'
-        ? 'bg-gradient-to-b from-[#131b29] via-[#0f1622] to-[#0a0f18] border-[#24334a] text-[#f1f5f9]'
-        : 'bg-gradient-to-b from-[#fdfbf7] via-[#faf6ee] to-[#f4eee1] border-[#e2d5c3] text-[#2c2217]'
-    } ${className}`}>
+    <div className={`p-5 sm:p-7 rounded-3xl border transition-all duration-300 shadow-sm bg-gradient-to-b from-[#fdfbf7] via-[#faf6ee] to-[#f4eee1] dark:from-[#131b29] dark:via-[#0f1622] dark:to-[#0a0f18] border-[#e2d5c3] dark:border-[#24334a] text-[#2c2217] dark:text-[#f1f5f9] ${className}`}>
       
       {/* 1. Górny nagłówek z etykietą, tytułem i przyciskami narzędziowymi */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-amber-500/20">
@@ -314,11 +310,11 @@ export const RosaryDecadeProgressTracker: React.FC<RosaryDecadeProgressTrackerPr
                 </span>
               </div>
               <div className="font-serif-book text-xs sm:text-sm text-[#2e2318] dark:text-[#f1f5f9] mt-1 leading-relaxed">
-                <span className="text-stone-500 dark:text-stone-400">…owoc żywota Twojego, Jezus, </span>
+                <span className="text-stone-600 dark:text-stone-300">Zdrowaś Maryjo, łaski pełna, Pan z Tobą, błogosławionaś Ty między niewiastami i błogosławiony owoc żywota Twojego, Jezus, </span>
                 <span className="font-bold text-amber-900 dark:text-amber-300 bg-amber-500/15 dark:bg-amber-500/25 px-2 py-0.5 rounded-lg border border-amber-500/30">
                   „{dopowiedzenia[currentDisplayStep - 1] || 'wstawka po słowie Jezus'}”
                 </span>
-                <span className="text-stone-500 dark:text-stone-400"> …Święta Maryjo, Matko Boża…</span>
+                <span className="text-stone-600 dark:text-stone-300"> Święta Maryjo, Matko Boża, módl się za nami grzesznymi teraz i w godzinę śmierci naszej. Amen.</span>
               </div>
             </div>
           </div>
@@ -341,8 +337,8 @@ export const RosaryDecadeProgressTracker: React.FC<RosaryDecadeProgressTrackerPr
               <h4 className="font-heading-cinzel font-bold text-sm sm:text-base text-[#2e2318] dark:text-white mt-0.5">
                 Modlitwa Uwielbienia (Chwała Ojcu) & Modlitwa Fatimska (O mój Jezu)
               </h4>
-              <p className="text-xs text-[#6e5d4e] dark:text-[#94a3b8] font-serif-book mt-0.5">
-                Chwała Ojcu i Synowi, i Duchowi Świętemu… oraz O mój Jezu, przebacz nam nasze grzechy…
+              <p className="text-xs text-[#6e5d4e] dark:text-[#cbd5e1] font-serif-book mt-0.5 leading-relaxed">
+                Chwała Ojcu i Synowi, i Duchowi Świętemu, jak była na początku, teraz i zawsze, i na wieki wieków. Amen. O mój Jezu, przebacz nam nasze grzechy, zachowaj nas od ognia piekielnego, zaprowadź wszystkie dusze do nieba i dopomóż szczególnie tym, którzy najbardziej potrzebują Twojego miłosierdzia. Amen.
               </p>
             </div>
           </div>

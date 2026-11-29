@@ -1926,6 +1926,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
               ) : (
                 <>
                   <RosaryDecadeProgressTracker
+                    theme={theme}
                     isIntroDone={isIntroDone}
                     completedBeads={completedBeadsMap}
                     isConclusionDone={isConclusionDone}
