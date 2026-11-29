@@ -17,6 +17,7 @@ import { ViaAirView } from './components/ViaAirView';
 import { WwTrinityView } from './components/WwTrinityView';
 import { PeligrimNavView } from './components/PeligrimNavView';
 import { MszaView } from './components/MszaView';
+import { PiekloNieboView } from './components/PiekloNieboView';
 import { KsiazkiAmazonView } from './components/KsiazkiAmazonView';
 import { NowyRhzView } from './components/NowyRhzView';
 import { RadioView } from './components/RadioView';
@@ -652,6 +653,13 @@ export default function App() {
         ) : activeSectionId === 'msza' ? (
           <MszaView
             key={`msza-${currentLang}`}
+            section={activeSection}
+            currentLang={currentLang}
+            theme={theme}
+          />
+        ) : activeSectionId === 'pieklo_niebo' ? (
+          <PiekloNieboView
+            key={`pieklo_niebo-${currentLang}`}
             section={activeSection}
             currentLang={currentLang}
             theme={theme}

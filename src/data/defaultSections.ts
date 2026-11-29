@@ -147,6 +147,18 @@ export const SECTIONS: SectionMeta[] = [
     bgGradient: 'from-rose-950/20 via-amber-900/10 to-transparent'
   },
   {
+    id: 'pieklo_niebo',
+    name: 'Piekło – Niebo',
+    shortTitle: 'Kreator Origami A4',
+    subtitle: 'Składana wizytówka origami 3D • CMYK & RGBA (pieklo-niebo.pages.dev)',
+    type: 'info',
+    description: 'Interaktywny projektant składanej karty origami typu piekło–niebo z arkusza A4 do formatu wizytówki 85×55 mm, z animacją składania 3D, optyką CMYK/RGBA i gotowym wydrukiem PDF (pieklo-niebo.pages.dev).',
+    badge: 'Origami 3D • pieklo-niebo.pages.dev',
+    icon: 'Layers',
+    accentColor: '#6366f1', // indigo-500
+    bgGradient: 'from-indigo-950/20 via-amber-900/10 to-transparent'
+  },
+  {
     id: 'histada',
     name: 'Histada',
     shortTitle: 'Gra: Histada',

@@ -1,5 +1,5 @@
 import { HomePageConfig, SectionShowcaseConfig, SectionId } from '../types';
-import { Feather, Cross, BookOpen, Book, Compass, Library, HeartHandshake, Image as ImageIcon, Map, Gamepad2, Sparkles, Radio, Video, Smartphone, Headphones, Globe, Navigation, ShoppingBag, Church } from 'lucide-react';
+import { Feather, Cross, BookOpen, Book, Compass, Library, HeartHandshake, Image as ImageIcon, Map, Gamepad2, Sparkles, Radio, Video, Smartphone, Headphones, Globe, Navigation, ShoppingBag, Church, Layers } from 'lucide-react';
 import rhzMainImg from '../pliki/rhz-main.jpg';
 import wnrMainImg from '../pliki/wnr-main.jpg';
 import bibliaMainImg from '../pliki/biblia-main.jpg';
@@ -11,6 +11,7 @@ import jezusMainImg from '../pliki/jezus-main.jpg';
 import wwTrinityImg from '../pliki/ww-trinity-main.jpg';
 import peligrimNavImg from '../pliki/peligrim-nav-main.jpg';
 import mszaMainImg from '../pliki/msza-main.jpg';
+import piekloNieboMainImg from '../pliki/pieklo-niebo-main.jpg';
 import widokiMisjaImg from '../pliki/widoki-misja-main.png';
 import okladkiKompletImg from '../pliki/okładki-komplet.png';
 
@@ -26,6 +27,7 @@ export const SECTION_ICONS_MAP: Record<string, any> = {
   ww_trinity: Globe,
   peligrim_nav: Navigation,
   msza: Church,
+  pieklo_niebo: Layers,
   ksiazki_amazon: ShoppingBag,
   mapa: Map,
   histada: Gamepad2,
@@ -209,6 +211,21 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       bgGradient: 'from-rose-950/20 via-amber-900/10 to-transparent',
       qrId: 'qr_msza',
       externalUrl: 'https://msza.pages.dev',
+      openInNewTab: true,
+      hidden: false
+    },
+    {
+      id: 'pieklo_niebo',
+      name: 'Piekło – Niebo',
+      badge: 'Kreator Origami A4 • pieklo-niebo.pages.dev',
+      shortDesc: 'Interaktywny projektant składanej karty origami typu piekło–niebo z arkusza A4 do wizytówki 85×55 mm z animacją 3D i wydrukiem PDF.',
+      fullDesc: 'Składana wizytówka origami A4 → 85×55 mm: optyka pigmentów i diod (CMYK, RGBA, RYBA) oraz teologia Trójcy Świętej światła i ciemności, z interaktywną animacją składania 3D i gotowym wydrukiem PDF na pieklo-niebo.pages.dev.',
+      imageUrl: piekloNieboMainImg,
+      imageAlt: 'Piekło – Niebo — Kreator Origami A4 (pieklo-niebo.pages.dev)',
+      color: '#6366f1',
+      bgGradient: 'from-indigo-950/20 via-amber-900/10 to-transparent',
+      qrId: 'qr_pieklo_niebo',
+      externalUrl: 'https://pieklo-niebo.pages.dev',
       openInNewTab: true,
       hidden: false
     },
@@ -429,7 +446,7 @@ export function getHomePageConfig(): HomePageConfig {
         const found = (parsed.showcases || []).find((s: any) => s.id === def.id);
         const isOldUnsplash = typeof found?.imageUrl === 'string' && (found.imageUrl.includes('unsplash.com') || !found.imageUrl);
         const imageUrl = (isOldUnsplash || def.id === 'mapa') ? def.imageUrl : (found?.imageUrl || def.imageUrl);
-        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'biblia365', 'biblia365plan', 'mapa', 'via_air', 'ww_trinity', 'peligrim_nav', 'msza', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
+        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'biblia365', 'biblia365plan', 'mapa', 'via_air', 'ww_trinity', 'peligrim_nav', 'msza', 'pieklo_niebo', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
         const hidden = isPublicSection ? false : (found?.hidden !== undefined ? found.hidden : Boolean(def.hidden));
         const rawExtUrl = def.externalUrl || found?.externalUrl;
         const externalUrl = def.id === 'histada' ? 'https://histada-app.pages.dev' : (def.id === 'mapa' ? 'https://mapa.widokinaraj.pl' : rawExtUrl);
