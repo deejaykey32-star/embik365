@@ -1,12 +1,16 @@
 # robots.txt — Widoki na Raj (widokinaraj.pl) & Views of Paradise (viewsofparadise.pl)
-# Otwarte indeksowanie dla wyszukiwarek oraz modeli AI (GEO / AEO)
-# Uwaga: subdomena techniczna wnr365.pages.dev zwraca X-Robots-Tag: noindex, nofollow.
+# Otwarte indeksowanie dla wyszukiwarek oraz modeli AI (SEO / GEO / AEO)
+# Uwaga: subdomena techniczna *.pages.dev zwraca X-Robots-Tag: noindex, nofollow.
 
 User-agent: Googlebot
 Allow: /
 Disallow: /api/
 
 User-agent: Bingbot
+Allow: /
+Disallow: /api/
+
+User-agent: GPTBot
 Allow: /
 Disallow: /api/
 
@@ -22,6 +26,10 @@ User-agent: PerplexityBot
 Allow: /
 Disallow: /api/
 
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+
 User-agent: Google-Extended
 Allow: /
 Disallow: /api/
@@ -30,7 +38,27 @@ User-agent: ClaudeBot
 Allow: /
 Disallow: /api/
 
+User-agent: anthropic-ai
+Allow: /
+Disallow: /api/
+
 User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /api/
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /api/
+
+User-agent: YouBot
+Allow: /
+Disallow: /api/
+
+User-agent: Amazonbot
 Allow: /
 Disallow: /api/
 
@@ -44,4 +72,6 @@ Sitemap: https://viewsofparadise.pl/sitemap.xml
 
 # Dokumentacja dla modeli AI (LLMs / GEO)
 # https://widokinaraj.pl/llms.txt
+# https://widokinaraj.pl/llms-full.txt
 # https://viewsofparadise.pl/llms.txt
+# https://viewsofparadise.pl/llms-full.txt

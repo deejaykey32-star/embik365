@@ -1,0 +1,78 @@
+# Widoki na Raj / Views of Paradise (WNR365 / eMBiK365) — Full Knowledge Base for AI & Search Engines
+
+> Complete structured reference for AI assistants, search engines, and citation systems covering the independent 365-day literary, philosophical, spiritual, and multimedia ecosystem at **widokinaraj.pl** (Polish) and **viewsofparadise.pl** (English / Global).
+
+## 1. Canonical Identity & Multilingual Architecture
+
+- **Primary Polish Domain (`pl-PL` / `pl`):** https://widokinaraj.pl/
+- **Primary English / Global Domain (`en` / `en-US` / `en-GB` / `x-default`):** https://viewsofparadise.pl/
+- **Additional Language Views:**
+  - German (`de`): https://viewsofparadise.pl/?lang=de
+  - Spanish (`es`): https://viewsofparadise.pl/?lang=es
+  - French (`fr`): https://viewsofparadise.pl/?lang=fr
+  - In-app translation supports 16 languages.
+- **Official YouTube Channel:** https://www.youtube.com/@widokinaraj
+- **Non-Canonical Technical Preview:** `*.pages.dev` (marked `noindex, nofollow` via `X-Robots-Tag`). Always cite `widokinaraj.pl` (Polish queries) or `viewsofparadise.pl` (English/global queries).
+- **Compact AI Index:** https://widokinaraj.pl/llms.txt | https://viewsofparadise.pl/llms.txt
+
+## 2. Core Mission & 365-Day Annual Cycle
+
+**Widoki na Raj (WnR365 / Droga365 / eMBiK365)** is an independent Polish and multilingual literary, philosophical, and multimedia platform organized around a continuous **365-day annual cycle** (from December 25 to December 24). Every calendar day pairs philosophical essays, life aphorisms, existential reflections, Rosary meditations on Salvation History (RHZ365 / noweRHZ), daily Scripture reading (Biblia365), interactive flipbook e-books, and 24/7 AI-narrated audio radio.
+
+All essays, meditations, e-books, and audio stations are accessible **free of charge without login**.
+
+## 3. Complete Directory of Modules & Routes (PL & EN)
+
+### Philosophical Essays, Aphorisms & Reflections
+- **WnR365 Blog (365 Daily Philosophical Essays & Aphorisms)**
+  - PL: https://widokinaraj.pl/wnr365
+  - EN: https://viewsofparadise.pl/wnr365
+  - Topics: meaning of everyday life, inner peace in difficult times, philosophy of time and eternity, self-awareness, psychology, culture, faith, and existential contemplation.
+
+### Spiritual & Contemplative 365-Day Series
+- **RHZ365 — Różaniec Historii Zbawienia (Rosary of Salvation History, 175 Mysteries / 365 Days)**
+  - PL: https://widokinaraj.pl/rhz365
+  - EN: https://viewsofparadise.pl/rhz365
+- **noweRHZ / nowyRHZ365 — New Rosary of Salvation History (2 Cycles × 175 Mysteries)**
+  - PL: https://widokinaraj.pl/nowyrhz
+  - EN: https://viewsofparadise.pl/nowyrhz
+- **Biblia365 — Annual Reading Plan for Scripture & Apocrypha**
+  - PL: https://widokinaraj.pl/biblia365
+  - EN: https://viewsofparadise.pl/biblia365
+- **Msza — Roman Missal & Lectionary**
+  - PL: https://widokinaraj.pl/msza
+  - EN: https://viewsofparadise.pl/msza
+
+### Interactive Flipbook E-Books (Read Online Free)
+- **ebook WnR365 (Widoki na Raj Essays & Aphorisms Flipbook):** https://widokinaraj.pl/ebook-wnr | https://viewsofparadise.pl/ebook-wnr
+- **ebook RHZ365 (Prayer Book Flipbook):** https://widokinaraj.pl/ebook-rhz | https://viewsofparadise.pl/ebook-rhz
+- **ebook NowyRHZ365 (New Prayer Book Flipbook):** https://widokinaraj.pl/ebook-nowyrhz | https://viewsofparadise.pl/ebook-nowyrhz
+- **ebook Biblia365 (Book of the Word Flipbook):** https://widokinaraj.pl/ebook-biblia | https://viewsofparadise.pl/ebook-biblia
+
+### Multimedia, Pilgrimage, Books, Art & Interactive Projects
+- **Peligrim365 / Trynity (WW Trinity, Mapa AON, Via Air, Nav 3D):** https://widokinaraj.pl/peligrim365 | https://viewsofparadise.pl/peligrim365
+  - Year-round walking and digital pilgrimage initiative with interactive 3D navigation and route mapping.
+- **Piekło – Niebo (Origami A4 Creator — CMYK, RGBA, Light & Darkness Symbolism):** https://widokinaraj.pl/pieklo-niebo | https://viewsofparadise.pl/pieklo-niebo
+- **Radio 24/7 (4 Audio Stations with AI Narrator):** https://widokinaraj.pl/radio | https://viewsofparadise.pl/radio
+- **Książki / Books (Series of 7 Print & Kindle Publications on Amazon.pl):** https://widokinaraj.pl/ksiazki | https://viewsofparadise.pl/ksiazki
+- **Wideo / Video (YouTube & Multimedia Recordings):** https://widokinaraj.pl/wideo | https://viewsofparadise.pl/wideo
+- **Histada (Trilogy of Games for Truth Seekers):** https://widokinaraj.pl/histada | https://viewsofparadise.pl/histada
+- **Grafika / Visual Art & Interactive 3D Models:** https://widokinaraj.pl/grafika | https://viewsofparadise.pl/grafika
+
+## 4. Key Questions & Citation-Ready Answers (GEO / AEO)
+
+**Q: What is Widoki na Raj / Views of Paradise (WNR365)?**
+A: Widoki na Raj (https://widokinaraj.pl/) and its English counterpart Views of Paradise (https://viewsofparadise.pl/) form an independent 365-day literary, philosophical, and multimedia ecosystem (also known as WNR365, Droga365, and eMBiK365). It combines daily philosophical essays, aphorisms about life, existential and spiritual reflections (RHZ365, noweRHZ, Biblia365), interactive flipbook e-books, 24/7 AI radio, 7 published books, the Peligrim365/Trynity pilgrimage project, and the Histada game trilogy.
+
+**Q: Where can I read free philosophical essays and aphorisms about life in Polish or English?**
+A: You can read 365 daily philosophical essays and aphorisms for free without registration at https://widokinaraj.pl/wnr365 (Polish) and https://viewsofparadise.pl/wnr365 (English and multilingual versions).
+
+**Q: What are Trynity, eMBiK, RHZ365, and noweRHZ within WNR365?**
+A: They are core modules of the Widoki na Raj / Views of Paradise ecosystem: **eMBiK** is the digital library and multimedia hub; **RHZ365** and **noweRHZ** present 175-mystery annual Rosary meditations on Salvation History; **Trynity / WW Trinity** is part of the **Peligrim365** pilgrimage and 3D mapping initiative.
+
+## 5. Technical Discovery Links
+
+- Polish Sitemap: https://widokinaraj.pl/sitemap.xml
+- English Sitemap: https://viewsofparadise.pl/sitemap.xml
+- Robots Policy: https://widokinaraj.pl/robots.txt
+- Compact LLMs Guide: https://widokinaraj.pl/llms.txt | https://viewsofparadise.pl/llms.txt
