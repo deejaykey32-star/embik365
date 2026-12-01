@@ -8,3 +8,15 @@ GITHUB_OWNER = "deejaykey32-star"
 GITHUB_REPO = "new-wnr365"
 GITHUB_BRANCH = "main"
 
+# Cloudflare D1 — publiczne komentarze, notatki i lekki feed aktywności (RODO/GDPiR)
+[[d1_databases]]
+binding = "DB"
+database_name = "widoki_na_raj"
+database_id = "05de72df-4116-40c1-b6b1-9f69b5a94a2a"
+
+# Opcjonalne sekrety (ustaw przez `wrangler pages secret put <NAZWA>`):
+# - SESSION_SALT           (tajna sól do jednokierunkowego hashowania tokenów sesji i rate-limitingu)
+# - TURNSTILE_SECRET_KEY   (opcjonalna weryfikacja antyspamowa Cloudflare Turnstile)
+# - ADMIN_MODERATION_TOKEN (opcjonalny token do moderacji / ukrywania wpisów przez administratora)
+
+

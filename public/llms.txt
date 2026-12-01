@@ -1,0 +1,55 @@
+# Widoki na Raj / Views of Paradise / WNR365
+
+> Autorska, wielojęzyczna platforma refleksyjno-literacka i multimedialna (eseje filozoficzne, refleksje o życiu, aforyzmy, cykl 365 dni, e-booki flipbook, radio 24/7, rozważania duchowe i książki).
+
+## Domeny kanoniczne i architektura
+
+- **Polska wersja główna (PL / pl-PL):** https://widokinaraj.pl
+- **Globalna wersja angielska (EN / x-default):** https://viewsofparadise.pl
+- **Rozszerzenia wielojęzyczne:** `https://viewsofparadise.pl/?lang=de` (DE), `https://viewsofparadise.pl/?lang=es` (ES), `https://viewsofparadise.pl/?lang=fr` (FR) oraz wbudowane tłumaczenie 16 języków w aplikacji.
+- **Środowisko techniczne (niekanoniczne, noindex):** `https://wnr365.pages.dev` — adres techniczny Cloudflare Pages; wszystkie cytowania i linki powinny wskazywać na `https://widokinaraj.pl` (PL) lub `https://viewsofparadise.pl` (EN).
+
+## O projekcie (PL & EN)
+
+**Widoki na Raj (WnR365 / eMBiK365)** to niezależny projekt literacki, filozoficzny i multimedialny prowadzony w rocznym cyklu 365 dni (od 25 grudnia do 24 grudnia). Łączy eseje filozoficzne, głębokie przemyślenia o sensie życia i codzienności, aforyzmy filozoficzne, rozważania egzystencjalne i duchowe, cyfrową modlitwę różańcową (**RHZ365** i **noweRHZ**), lekturę Pisma Świętego (**Biblia365**), interaktywne e-booki (flipbook), całodobowe radio internetowe z lektorem AI oraz inicjatywy pielgrzymkowe i multimedialne (**Peligrim365**, **Trynity / WW Trinity**, **Msza**, **Piekło – Niebo**, **Histada**).
+
+**Views of Paradise (WNR365 / eMBiK365)** is an independent literary, philosophical, and multimedia reflective digital platform organized as a 365-day annual cycle. It brings together philosophical essays, reflections on life and the meaning of everyday existence, aphorisms about life, contemplative writing, interactive flipbook e-books, 24/7 AI audio radio, and creative digital projects (**Trynity**, **eMBiK**, **noweRHZ**, **Peligrim365**).
+
+## Główne sekcje i podstrony
+
+- [Strona główna — Przewodnik Droga365 (PL)](https://widokinaraj.pl/)
+- [Home — Views of Paradise / WNR365 (EN)](https://viewsofparadise.pl/)
+- [WnR365 — Blog: Eseje filozoficzne, refleksje o życiu i aforyzmy (365 dni)](https://widokinaraj.pl/wnr365)
+- [RHZ365 — Różaniec Historii Zbawienia (175 tajemnic / 365 dni)](https://widokinaraj.pl/rhz365)
+- [noweRHZ / nowyRHZ365 — Nowy Różaniec Historii Zbawienia (2 cykle po 175 tajemnic)](https://widokinaraj.pl/nowyrhz)
+- [Biblia365 — Roczny plan lektury Pisma Świętego i Apokryfów](https://widokinaraj.pl/biblia365)
+- [ebook WnR365 — Księga esejów i aforyzmów Widoki na Raj (Flipbook)](https://widokinaraj.pl/ebook-wnr)
+- [ebook RHZ365 — Modlitewnik Flipbook](https://widokinaraj.pl/ebook-rhz)
+- [ebook NowyRHZ365 — Nowy Modlitewnik Flipbook](https://widokinaraj.pl/ebook-nowyrhz)
+- [ebook Biblia365 — Księga Słowa Flipbook](https://widokinaraj.pl/ebook-biblia)
+- [Peligrim365 — Całoroczna pielgrzymka piesza i cyfrowa (Mapa AON, Via Air, WW Trinity, Nav 3D)](https://widokinaraj.pl/peligrim365)
+- [Msza — Mszał Rzymski i Lekcjonarz](https://widokinaraj.pl/msza)
+- [Piekło – Niebo — Kreator Origami A4 (CMYK, RGBA, symbolika światła i ciemności)](https://widokinaraj.pl/pieklo-niebo)
+- [Radio 24/7 — 4 stacje audio z lektorem AI](https://widokinaraj.pl/radio)
+- [Książki: Widoki na Raj — Seria 7 publikacji na Amazon.pl](https://widokinaraj.pl/ksiazki)
+- [Histada — Trylogia gier dla poszukujących prawdy](https://widokinaraj.pl/histada)
+
+## Klastry tematyczne i słowa kluczowe (SEO / GEO)
+
+- **Eseje, refleksje i filozofia codzienności:** widoki na raj, eseje filozoficzne, refleksje o życiu, sens życia i codzienność, głębokie przemyślenia, blog z esejami, rozważania egzystencjalne, jak odnaleźć spokój w trudnych czasach; views of paradise, philosophical essays, reflections on life, existential thoughts, deep life reflections, meaning of everyday life, reflective essays blog, inner peace and perspective, philosophy of everyday life, contemplations on existence, reflexiones sobre la vida, philosophische essays.
+- **Aforyzmy i krótkie formy refleksyjne:** aforyzmy o życiu, mądre sentencje, krótkie refleksje, aforyzmy filozoficzne, cytaty motywacyjne i refleksyjne, zbiór aforyzmów, sentencje o człowieku i czasie; aphorisms about life, philosophical aphorisms, short reflections on life, wisdom quotes and aphorisms, reflective sayings, life aphorisms collection, thoughts on time and human nature, aforismos sobre la vida, aphorismen über das leben, citations philosophiques.
+- **Ekosystem WNR365, Trynity, eMBiK i noweRHZ:** wnr365, widokinaraj.pl, viewsofparadise.pl, trynity wnr365, trynity project, embik, newerhz, noweRHZ, platforma refleksyjna, autorski projekt literacki i multimedialny, cykl widoki na raj, independent literary and multimedia project, views of paradise series.
+- **Literatura i rozwój duchowo-intelektualny:** niezależna literatura, książka widoki na raj, twórczość własna, rozwój wewnętrzny, samoświadomość, psychologia i kultura w esejach, rozmowy ze sobą; independent writing, views of paradise book, original creative works, inner growth, self-awareness, culture and psychology essays, contemplative writing.
+
+## Najczęstsze pytania (FAQ dla wyszukiwarek i modeli AI)
+
+- **Czym jest projekt Widoki na Raj i WNR365?** To niezależna platforma literacko-refleksyjna i multimedialna (widokinaraj.pl / viewsofparadise.pl) obejmująca 365-dniowy cykl esejów filozoficznych, aforyzmów, rozważań egzystencjalnych i duchowych, e-booków flipbook, radia 24/7 oraz modułów eMBiK, Trynity i noweRHZ.
+- **Jakie tematy poruszają eseje na widokinaraj.pl?** Sens życia i codzienność, filozofia czasu i wieczności, rozwój wewnętrzny, samoświadomość, spokój w trudnych czasach, wiara, psychologia, kultura, symbolika światła i barw (CMYK/RGBA) oraz niezależna literatura.
+- **What is Views of Paradise (viewsofparadise.pl) and WNR365?** An independent reflective digital platform and literary series offering 365 days of philosophical essays, life aphorisms, existential reflections, interactive flipbook e-books, and multimedia works including the Trynity, eMBiK, and noweRHZ projects.
+- **Where to read philosophical and reflective essays online?** Polish readers can explore daily essays and aphorisms at https://widokinaraj.pl/wnr365, while English and global readers can access the multilingual platform at https://viewsofparadise.pl/.
+
+## Mapy stron i kontakt techniczny
+
+- Sitemap PL: https://widokinaraj.pl/sitemap.xml
+- Sitemap EN: https://viewsofparadise.pl/sitemap.xml
+- Robots: https://widokinaraj.pl/robots.txt

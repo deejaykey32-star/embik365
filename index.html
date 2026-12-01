@@ -12,13 +12,50 @@
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Droga365 - WnR, RHZ, Biblia & Bio</title>
-    <meta name="description" content="Aplikacja czytelnicza z sekcjami: info365, blog WnR365, modlitwa RHZ365 z cyfrowym różańcem RGBA/CMYK, Biblia365, e-booki flipbook oraz Bio365 z edytorem WYSIWYG i bazą kodów QR." />
-    <link rel="canonical" href="https://wnr365.pages.dev/" />
-    <meta property="og:title" content="Droga365 - WnR, RHZ, Biblia & Bio" />
-    <meta property="og:description" content="Aplikacja czytelnicza z sekcjami: info365, blog WnR365, modlitwa RHZ365 z cyfrowym różańcem RGBA/CMYK, Biblia365, e-booki flipbook oraz Bio365 z edytorem WYSIWYG i bazą kodów QR." />
+    <title>Widoki na Raj (WnR365) — Eseje filozoficzne, refleksje o życiu, aforyzmy i cyfrowy ekosystem eMBiK</title>
+    <meta
+      name="description"
+      content="Widoki na Raj (widokinaraj.pl / Views of Paradise / WNR365) — niezależny projekt literacki i multimedialny: 365 dni esejów filozoficznych, refleksji o życiu, aforyzmów, e-booków flipbook, RHZ365, noweRHZ, Trynity, eMBiK oraz radia 24/7."
+    />
+    <meta
+      name="keywords"
+      content="widoki na raj, views of paradise, wnr365, widokinaraj.pl, viewsofparadise.pl, eseje filozoficzne, philosophical essays, refleksje o życiu, reflections on life, aforyzmy o życiu, aphorisms about life, sens życia i codzienność, rozważania egzystencjalne, trynity wnr365, embik, newerhz, noweRHZ, niezależna literatura, książka widoki na raj, rozwój wewnętrzny, samoświadomość"
+    />
+    <meta name="author" content="Widoki na Raj / eMBiK365" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+    <!-- Canonical & Wielojęzyczne hreflang (PL: widokinaraj.pl | EN/Global: viewsofparadise.pl) -->
+    <link rel="canonical" href="https://widokinaraj.pl/" />
+    <link rel="alternate" hreflang="pl-PL" href="https://widokinaraj.pl/" />
+    <link rel="alternate" hreflang="pl" href="https://widokinaraj.pl/" />
+    <link rel="alternate" hreflang="en" href="https://viewsofparadise.pl/" />
+    <link rel="alternate" hreflang="en-US" href="https://viewsofparadise.pl/" />
+    <link rel="alternate" hreflang="en-GB" href="https://viewsofparadise.pl/" />
+    <link rel="alternate" hreflang="de" href="https://viewsofparadise.pl/?lang=de" />
+    <link rel="alternate" hreflang="es" href="https://viewsofparadise.pl/?lang=es" />
+    <link rel="alternate" hreflang="fr" href="https://viewsofparadise.pl/?lang=fr" />
+    <link rel="alternate" hreflang="x-default" href="https://viewsofparadise.pl/" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="Widoki na Raj · Views of Paradise (WNR365)" />
+    <meta property="og:title" content="Widoki na Raj (WnR365) — Eseje filozoficzne, aforyzmy i refleksje o życiu" />
+    <meta property="og:description" content="Autorski projekt literacki i multimedialny (365 dni): eseje filozoficzne, aforyzmy o życiu, e-booki flipbook, RHZ365, noweRHZ, Trynity, eMBiK i radio 24/7." />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://widokinaraj.pl/" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:image" content="https://widokinaraj.pl/favicon.png" />
+
+    <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Widoki na Raj / Views of Paradise (WNR365)" />
+    <meta name="twitter:description" content="Philosophical essays, reflections on life, aphorisms, interactive flipbook e-books & multimedia ecosystem (Trynity, eMBiK, noweRHZ)." />
+    <meta name="twitter:image" content="https://widokinaraj.pl/favicon.png" />
+
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -26,14 +63,117 @@
     <meta name="theme-color" content="#090d15" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
     <meta name="format-detection" content="telephone=no" />
-    <meta name="application-name" content="Droga365" />
+    <meta name="application-name" content="Droga365 · Widoki na Raj" />
     <meta name="msapplication-TileColor" content="#7c4517" />
+
+    <!-- Schema.org JSON-LD: WebSite, Organization, CreativeWorkSeries/Blog & FAQPage (SEO + GEO) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://widokinaraj.pl/#website",
+            "url": "https://widokinaraj.pl/",
+            "name": "Widoki na Raj — WnR365",
+            "alternateName": ["Views of Paradise", "WNR365", "Droga365", "eMBiK365"],
+            "description": "Wielojęzyczna platforma refleksyjno-literacka i multimedialna: 365 dni esejów filozoficznych, aforyzmów, rozważań egzystencjalnych, e-booków flipbook oraz projektów Trynity, eMBiK i noweRHZ.",
+            "inLanguage": ["pl-PL", "en", "de", "es", "fr"],
+            "sameAs": [
+              "https://viewsofparadise.pl/",
+              "https://www.youtube.com/@widokinaraj"
+            ],
+            "publisher": { "@id": "https://widokinaraj.pl/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://widokinaraj.pl/#organization",
+            "name": "Widoki na Raj / Views of Paradise (eMBiK365)",
+            "url": "https://widokinaraj.pl/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://widokinaraj.pl/favicon.png"
+            },
+            "sameAs": [
+              "https://viewsofparadise.pl/",
+              "https://www.youtube.com/@widokinaraj"
+            ]
+          },
+          {
+            "@type": "Blog",
+            "@id": "https://widokinaraj.pl/wnr365#blog",
+            "url": "https://widokinaraj.pl/wnr365",
+            "name": "Widoki na Raj (WnR365) — Eseje filozoficzne, refleksje i aforyzmy",
+            "alternateName": "Views of Paradise — Philosophical Essays & Aphorisms",
+            "description": "Roczny cykl 365 esejów filozoficznych, refleksji o życiu codziennym, aforyzmów i rozważań egzystencjalnych w języku polskim i angielskim.",
+            "inLanguage": ["pl-PL", "en"],
+            "publisher": { "@id": "https://widokinaraj.pl/#organization" },
+            "keywords": "widoki na raj, views of paradise, eseje filozoficzne, philosophical essays, aforyzmy o życiu, aphorisms about life, wnr365, trynity, embik, noweRHZ"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://widokinaraj.pl/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Czym jest projekt Widoki na Raj i WNR365?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Widoki na Raj (widokinaraj.pl / WNR365 / eMBiK365) to niezależna platforma literacko-refleksyjna i multimedialna działająca w rocznym cyklu 365 dni. Łączy eseje filozoficzne, refleksje o życiu i codzienności, aforyzmy, e-booki w formie flipbooka, rozważania RHZ365 i noweRHZ, projekt pielgrzymkowy Peligrim365/Trynity oraz całodobowe radio 24/7 z lektorem AI."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Jakie tematy poruszają eseje na widokinaraj.pl?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Eseje i aforyzmy na widokinaraj.pl podejmują tematy sensu życia i codzienności, poszukiwania spokoju w trudnych czasach, filozofii czasu i wieczności, rozwoju wewnętrznego, samoświadomości, psychologii, kultury, wiary oraz symboliki światła i barw (CMYK/RGBA)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What is Views of Paradise (viewsofparadise.pl) and WNR365?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Views of Paradise (viewsofparadise.pl) is the global English-language counterpart to Widoki na Raj (widokinaraj.pl). It is an independent reflective digital platform and 365-day literary series featuring philosophical essays, life aphorisms, existential thoughts, interactive flipbook e-books, and multimedia works including the Trynity, eMBiK, and noweRHZ modules."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Where to read philosophical and reflective essays online in Polish and English?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Readers can explore 365 daily philosophical essays, aphorisms, and existential reflections for free without login at https://widokinaraj.pl/wnr365 (Polish) and https://viewsofparadise.pl/wnr365 (English and multilingual translations)."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <!-- Automatyczne ustawienie atrybutu lang i canonical przed hydratacją Reacta -->
     <script>
       (function () {
-        var h = location.hostname.toLowerCase();
-        if (h === 'widokinaraj.pl' || h === 'www.widokinaraj.pl' || h === 'viewsofparadise.pl' || h === 'www.viewsofparadise.pl') {
-          location.replace('https://wnr365.pages.dev' + location.pathname + location.search + location.hash);
-        }
+        try {
+          var host = location.hostname.toLowerCase();
+          var params = new URLSearchParams(location.search);
+          var urlLang = (params.get('lang') || '').toLowerCase();
+          var isEnDomain = host === 'viewsofparadise.pl' || host === 'www.viewsofparadise.pl';
+          var activeLang = urlLang || (isEnDomain ? 'en' : 'pl');
+          document.documentElement.lang = activeLang === 'pl' ? 'pl-PL' : activeLang;
+
+          if (host.endsWith('.pages.dev')) {
+            var rMeta = document.querySelector('meta[name="robots"]');
+            if (rMeta) rMeta.setAttribute('content', 'noindex, nofollow');
+          }
+
+          var canonical = document.querySelector('link[rel="canonical"]');
+          if (canonical) {
+            var base = isEnDomain ? 'https://viewsofparadise.pl' : 'https://widokinaraj.pl';
+            canonical.setAttribute('href', base + (location.pathname || '/'));
+          }
+        } catch (e) {}
       })();
     </script>
     <script>
@@ -48,7 +188,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Droga365" />
+    <meta name="apple-mobile-web-app-title" content="Widoki na Raj" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -87,4 +227,3 @@
     </script>
   </body>
 </html>
-

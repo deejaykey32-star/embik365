@@ -2,40 +2,48 @@ export const onRequest: PagesFunction = async (context) => {
   const url = new URL(context.request.url);
   const hostname = url.hostname.toLowerCase();
 
-  // Redirect from custom domain (or old domains) to canonical https://wnr365.pages.dev/
-  if (
-    hostname === 'widokinaraj.pl' ||
-    hostname === 'www.widokinaraj.pl' ||
-    hostname === 'viewsofparadise.pl' ||
-    hostname === 'www.viewsofparadise.pl'
-  ) {
+  // 1. Kanonizacja domen głównych: www -> apex (301)
+  if (hostname === 'www.widokinaraj.pl') {
     const targetUrl = new URL(context.request.url);
-    targetUrl.hostname = 'wnr365.pages.dev';
+    targetUrl.hostname = 'widokinaraj.pl';
+    targetUrl.protocol = 'https:';
+    targetUrl.port = '';
+    return Response.redirect(targetUrl.toString(), 301);
+  }
+  if (hostname === 'www.viewsofparadise.pl') {
+    const targetUrl = new URL(context.request.url);
+    targetUrl.hostname = 'viewsofparadise.pl';
     targetUrl.protocol = 'https:';
     targetUrl.port = '';
     return Response.redirect(targetUrl.toString(), 301);
   }
 
-  // Handle CORS preflight requests
+  // 2. Obsługa zapytań CORS preflight
   if (context.request.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
       headers: {
         'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, HEAD, POST, PUT, DELETE, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS',
         'Access-Control-Allow-Headers': '*',
         'Access-Control-Max-Age': '86400',
       },
     });
   }
 
-  // Execute downstream functions / static asset fetch
+  // 3. Wykonanie dalszych funkcji / pobranie zasobu statycznego
   const response = await context.next();
-
-  // Create mutable response to inject CORS headers
   const newHeaders = new Headers(response.headers);
+
   newHeaders.set('Access-Control-Allow-Origin', '*');
-  newHeaders.set('Access-Control-Allow-Methods', 'GET, HEAD, POST, OPTIONS');
+  newHeaders.set('Access-Control-Allow-Methods', 'GET, HEAD, POST, PATCH, DELETE, OPTIONS');
+
+  // 4. Ochrona przed duplikacją treści (SEO/GEO):
+  //    Subdomeny techniczne *.pages.dev ZAWSZE otrzymują X-Robots-Tag: noindex, nofollow,
+  //    aby wyszukiwarki i boty AI indeksowały wyłącznie widokinaraj.pl i viewsofparadise.pl.
+  if (hostname.endsWith('.pages.dev')) {
+    newHeaders.set('X-Robots-Tag', 'noindex, nofollow');
+  }
 
   return new Response(response.body, {
     status: response.status,
@@ -43,4 +51,3 @@ export const onRequest: PagesFunction = async (context) => {
     headers: newHeaders,
   });
 };
-

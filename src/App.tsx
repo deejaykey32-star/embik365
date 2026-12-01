@@ -32,9 +32,11 @@ import { fetchEntriesFromGitHub, syncStateToGitHub, getStoredGitHubConfig } from
 import { setSavedQrCodes, getSavedQrCodes } from './utils/qrCodeService';
 import { translateEntry } from './utils/translationService';
 import { MediaLibraryViewer } from './components/MediaLibraryViewer';
+import { CommunityNotesFeed } from './components/CommunityNotesFeed';
 import { Sparkles, X, ExternalLink, Compass } from 'lucide-react';
 
 import { parseUrlRoute, updateBrowserUrlSlug } from './utils/slugRouter';
+import { applyRouteSeo, detectInitialLanguageFromHost } from './utils/seoManager';
 
 export default function App() {
   // Parse initial URL slug route
@@ -81,7 +83,12 @@ export default function App() {
   // 2. Language state (supports all 16 languages)
   const [currentLang, setCurrentLang] = useState<string>(() => {
     try {
-      return localStorage.getItem('drogowskazy_lang') || 'pl';
+      const hostLang = detectInitialLanguageFromHost();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('lang')) return hostLang;
+      const saved = localStorage.getItem('drogowskazy_lang');
+      if (saved) return saved;
+      return hostLang;
     } catch {
       return 'pl';
     }
@@ -439,6 +446,16 @@ export default function App() {
 
   const displayedEntry = (currentLang !== 'pl' && translatedEntry) ? translatedEntry : activeEntry;
 
+  // Dynamiczne SEO / GEO (title, description, canonical, hreflang, OG/Twitter, JSON-LD)
+  useEffect(() => {
+    applyRouteSeo({
+      section: activeSection,
+      currentDate,
+      currentLang,
+      entry: displayedEntry,
+    });
+  }, [activeSection, currentDate, currentLang, displayedEntry]);
+
   // Date Navigation Handlers
   const handlePrevDay = () => {
     if (currentDate.dayNumber > 1) {
@@ -717,6 +734,20 @@ export default function App() {
             theme={theme}
           />
         )}
+
+        {/* Publiczne komentarze, notatki i lekki feed aktywności (D1 + RODO/GDPiR, bez logowania) */}
+        <CommunityNotesFeed
+          pageSlug={
+            ['wnr365', 'rhz365', 'nowyRHZ', 'biblia365', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'bio365'].includes(activeSectionId)
+              ? `${activeSectionId}/${currentDate.dateKey}`
+              : activeSectionId
+          }
+          pageLabel={
+            ['wnr365', 'rhz365', 'nowyRHZ', 'biblia365', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'bio365'].includes(activeSectionId)
+              ? `${activeSection.name} · ${currentDate.displayDate}`
+              : activeSection.name
+          }
+        />
       </main>
 
       {/* 4. Footer */}

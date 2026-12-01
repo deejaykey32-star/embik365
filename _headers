@@ -1,3 +1,30 @@
+# Ochrona przed duplikacją treści — subdomeny techniczne Cloudflare Pages (noindex, nofollow)
+https://wnr365.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://*.wnr365.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://new-wnr365.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://*.new-wnr365.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+# Pliki SEO / GEO (robots.txt, llms.txt, sitemap.xml)
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+  Access-Control-Allow-Origin: *
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+
 /assets/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=31536000, immutable
