@@ -19,7 +19,8 @@ export type SectionId =
   | 'alexplayer'    // Widoki na Raj & Alex i Dom — Odtwarzacz YouTube (widoki-alex-player.pages.dev)
   | 'via_air'       // Via Trinitatis 365 – Pure Walk Edition (via-air.pages.dev)
   | 'ww_trinity'    // WW Trinity — Worldwide Trinity | Ogólnoświatowa Trójjedyna Pielgrzymka Gwiaździsta (ww-trinity.pages.dev)
-  | 'peligrim_nav'  // Szlak Pielgrzyma 3D – Nawigacja GPS Offline PWA (peligrim-nav.pages.dev)
+  | 'peligrim365'   // Peligrim365 — Całoroczna Pielgrzymka Piesza i Cyfrowa (peligrim365.pages.dev)
+  | 'peligrim_nav'  // legacy alias -> Peligrim365
   | 'msza'          // Msza — Mszał Rzymski i Lekcjonarz (msza.pages.dev)
   | 'pieklo_niebo'  // Piekło – Niebo — Kreator Origami A4 (pieklo-niebo.pages.dev)
   | 'ksiazki_amazon' // Seria książkowa „Widoki na Raj” na Amazon.pl (Amazon.pl)

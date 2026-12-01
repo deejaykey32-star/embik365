@@ -87,50 +87,14 @@ export const SECTIONS: SectionMeta[] = [
   },
 
   {
-    id: 'mapa',
-    name: 'Mapa',
-    shortTitle: 'Trójjedyna Pielgrzymka Gwiaździsta',
-    subtitle: 'Trójjedyna Pielgrzymka Gwiaździsta & Szlak Orlich Gniazd',
+    id: 'peligrim365',
+    name: 'Peligrim365',
+    shortTitle: 'Peligrim365 – Pielgrzymka',
+    subtitle: 'Całoroczna Pielgrzymka Piesza i Cyfrowa (peligrim365.pages.dev)',
     type: 'info',
-    description: 'Interaktywna mapa multimedialna: 3 etapy pielgrzymki, promienie z Polski i świata ku Jasnej Górze, 174 km Szlakiem Orlich Gniazd do Łagiewnik, powrót domykający Trójkąt ku czci Trójcy Świętej oraz audioprzewodnik lektora w dwóch wersjach.',
-    badge: 'Pielgrzymka',
-    icon: 'MapPin',
-    accentColor: '#d97706', // amber-600
-    bgGradient: 'from-amber-900/20 via-orange-800/10 to-transparent'
-  },
-  {
-    id: 'via_air',
-    name: 'Via Trinitatis 365',
-    shortTitle: 'Via Trinitatis – Marsz',
-    subtitle: 'Pure Walk Edition • 365-dniowa piesza wyprawa',
-    type: 'info',
-    description: 'Osobisty kombajn pielgrzymkowo-nawigacyjny na 365-dniową, w 100% pieszą wyprawę z Kochłowic przez Jasną Górę, Santiago de Compostela, Watykan i Jerozolimę. 0% transportu kołowego (via-air.pages.dev).',
-    badge: 'Pielgrzymka Piesza • Nawigacja',
+    description: 'Darmowa, całoroczna aplikacja pielgrzymkowa łącząca Mapę AON, Via Air, WW Trinity i Peligrim Nav 3D. Trasa piesza bez promów od 14 czerwca do 13 czerwca, mapy OpenStreetMap, lektor offline TTS oraz codzienne czytania WnR365, RHZ365 i Biblia365 (peligrim365.pages.dev).',
+    badge: 'Pielgrzymka 365 • peligrim365.pages.dev',
     icon: 'Compass',
-    accentColor: '#2563eb', // blue-600
-    bgGradient: 'from-blue-950/20 via-indigo-900/10 to-transparent'
-  },
-  {
-    id: 'ww_trinity',
-    name: 'WW Trinity',
-    shortTitle: 'WW Trinity',
-    subtitle: 'Ogólnoświatowa Trójjedyna Pielgrzymka Gwiaździsta',
-    type: 'info',
-    description: 'Ogólnoświatowa Trójjedyna Pielgrzymka Gwiaździsta — przez Maryję do Jezusa. Interaktywny atlas i generator pętli pielgrzymkowych dla każdej diecezji na świecie łączący katedrę biskupią, sanktuarium maryjne i sanktuarium Bożego Miłosierdzia (ww-trinity.pages.dev).',
-    badge: 'Atlas Światowy • WW Trinity',
-    icon: 'Globe',
-    accentColor: '#4f46e5', // indigo-600
-    bgGradient: 'from-indigo-950/20 via-blue-900/10 to-transparent'
-  },
-  {
-    id: 'peligrim_nav',
-    name: 'Szlak Pielgrzyma 3D',
-    shortTitle: 'Peligrim Nav',
-    subtitle: 'Nawigacja GPS 3D • Mapy Offline PWA dla pielgrzymów',
-    type: 'info',
-    description: 'Darmowa nawigacja GPS 3D z widokiem z perspektywy wędrowca, automatycznym wykrywaniem najbliższej diecezji z WW Trinity, trasami etapowymi, eksportem śladów GPX oraz pobieraniem kafelków do pracy offline bez zasięgu GSM (peligrim-nav.pages.dev).',
-    badge: 'Nawigacja GPS 3D • Peligrim Nav',
-    icon: 'Navigation',
     accentColor: '#059669', // emerald-600
     bgGradient: 'from-emerald-950/20 via-teal-900/10 to-transparent'
   },

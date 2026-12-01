@@ -87,7 +87,7 @@ export const SectionNav: React.FC<Props> = ({
   const badgeFor = (sec: typeof SECTIONS[number]) => {
     if (sec.type === 'flipbook') return 'Kartki';
     if (sec.type !== 'info') return null;
-    return sec.id === 'msza' ? 'Mszał' : sec.id === 'pieklo_niebo' ? 'Origami' : sec.id === 'histada' ? 'Gra' : sec.id === 'mapa' ? 'Mapa' : sec.id === 'grafika' ? 'Media' : sec.id === 'ustawienia' ? 'PWA' : 'Start';
+    return sec.id === 'peligrim365' ? 'Pielgrzymka' : sec.id === 'msza' ? 'Mszał' : sec.id === 'pieklo_niebo' ? 'Origami' : sec.id === 'histada' ? 'Gra' : sec.id === 'mapa' ? 'Mapa' : sec.id === 'grafika' ? 'Media' : sec.id === 'ustawienia' ? 'PWA' : 'Start';
   };
 
   return (

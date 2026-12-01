@@ -9,13 +9,10 @@ import { FlipbookReader } from './components/FlipbookReader';
 import { StandardReader } from './components/StandardReader';
 import { Info365View } from './components/Info365View';
 import { MediaGallerySectionView } from './components/MediaGallerySectionView';
-import { PilgrimageMapView } from './components/PilgrimageMapView';
 import { HistadaView } from './components/HistadaView';
 import { Biblia365PlanView } from './components/Biblia365PlanView';
 import { AlexPlayerView } from './components/AlexPlayerView';
-import { ViaAirView } from './components/ViaAirView';
-import { WwTrinityView } from './components/WwTrinityView';
-import { PeligrimNavView } from './components/PeligrimNavView';
+import { Peligrim365View } from './components/Peligrim365View';
 import { MszaView } from './components/MszaView';
 import { PiekloNieboView } from './components/PiekloNieboView';
 import { KsiazkiAmazonView } from './components/KsiazkiAmazonView';
@@ -602,9 +599,9 @@ export default function App() {
             onNavigateSection={(secId) => setActiveSectionId(secId as any)}
             onOpenLectorModal={() => setIsLectorModalOpen(true)}
           />
-        ) : activeSectionId === 'mapa' ? (
-          <PilgrimageMapView
-            key={`mapa-${currentLang}`}
+        ) : activeSectionId === 'peligrim365' || activeSectionId === 'mapa' || activeSectionId === 'via_air' || activeSectionId === 'ww_trinity' || activeSectionId === 'peligrim_nav' ? (
+          <Peligrim365View
+            key={`peligrim365-${currentLang}`}
             section={activeSection}
             currentLang={currentLang}
             theme={theme}
@@ -623,30 +620,9 @@ export default function App() {
             currentLang={currentLang}
             theme={theme}
           />
-        ) : activeSectionId === 'via_air' ? (
-          <ViaAirView
-            key={`via_air-${currentLang}`}
-            section={activeSection}
-            currentLang={currentLang}
-            theme={theme}
-          />
-        ) : activeSectionId === 'ww_trinity' ? (
-          <WwTrinityView
-            key={`ww_trinity-${currentLang}`}
-            section={activeSection}
-            currentLang={currentLang}
-            theme={theme}
-          />
         ) : activeSectionId === 'ksiazki_amazon' ? (
           <KsiazkiAmazonView
             key={`ksiazki_amazon-${currentLang}`}
-            currentLang={currentLang}
-            theme={theme}
-          />
-        ) : activeSectionId === 'peligrim_nav' ? (
-          <PeligrimNavView
-            key={`peligrim_nav-${currentLang}`}
-            section={activeSection}
             currentLang={currentLang}
             theme={theme}
           />

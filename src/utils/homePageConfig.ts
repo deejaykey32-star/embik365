@@ -4,12 +4,9 @@ import rhzMainImg from '../pliki/rhz-main.jpg';
 import wnrMainImg from '../pliki/wnr-main.jpg';
 import bibliaMainImg from '../pliki/biblia-main.jpg';
 import bibliaPlanImg from '../pliki/biblia365plan-main.jpg';
-import mapaMainImg from '../pliki/mapa-main.jpg';
-import viaAirImg from '../pliki/via-air-main.jpg';
 import alexPlayerImg from '../pliki/widoki-alex-player-main.jpg';
 import jezusMainImg from '../pliki/jezus-main.jpg';
-import wwTrinityImg from '../pliki/ww-trinity-main.jpg';
-import peligrimNavImg from '../pliki/peligrim-nav-main.jpg';
+import peligrim365Img from '../pliki/peligrim365-main.jpg';
 import mszaMainImg from '../pliki/msza-main.jpg';
 import piekloNieboMainImg from '../pliki/pieklo-niebo-main.jpg';
 import widokiMisjaImg from '../pliki/widoki-misja-main.png';
@@ -22,6 +19,7 @@ export const SECTION_ICONS_MAP: Record<string, any> = {
   nowyRHZ: Sparkles,
   biblia365: BookOpen,
   biblia365plan: BookOpen,
+  peligrim365: Compass,
   via_air: Compass,
   alexplayer: Headphones,
   ww_trinity: Globe,
@@ -125,17 +123,17 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       hidden: false
     },
     {
-      id: 'via_air',
-      name: 'Via Trinitatis 365',
-      badge: 'Pure Walk • via-air.pages.dev',
-      shortDesc: '365 dni czystego marszu z Kochłowic przez Santiago de Compostela, Rzym i Jerozolimę.',
-      fullDesc: 'Osobisty kombajn pielgrzymkowo-nawigacyjny na 365-dniową, w 100% pieszą wyprawę z Kochłowic przez Jasną Górę, Santiago de Compostela, Watykan i Jerozolimę. 0% transportu kołowego, nawigacja GPS, etapy i dziennik marszu. Dostępny na via-air.pages.dev.',
-      imageUrl: viaAirImg,
-      imageAlt: 'Via Trinitatis 365 - Pure Walk Edition (via-air.pages.dev)',
-      color: '#2563eb',
-      bgGradient: 'from-blue-950/20 via-indigo-900/10 to-transparent',
-      qrId: 'qr_via_air',
-      externalUrl: 'https://via-air.pages.dev',
+      id: 'peligrim365',
+      name: 'Peligrim365',
+      badge: 'Całoroczna Pielgrzymka • peligrim365.pages.dev',
+      shortDesc: 'Całoroczna aplikacja pielgrzymkowa łącząca Mapę AON, Via Air, WW Trinity i Peligrim Nav 3D w jednym miejscu.',
+      fullDesc: 'Darmowa, całoroczna aplikacja pielgrzymkowa łącząca Mapę AON, Via Air, WW Trinity i Peligrim Nav 3D. Trasa piesza bez promów (14 czerwca – 13 czerwca) z Kochłowic przez Jasną Górę, Pustynię Błędowską, Ojców, Łagiewniki, Kalwarię, Panewniki, Santiago, Watykan i Egipt do Jerozolimy i z powrotem — z mapami OpenStreetMap, lektorem offline TTS oraz codziennymi czytaniami WnR365, RHZ365 i Biblia365 na peligrim365.pages.dev.',
+      imageUrl: peligrim365Img,
+      imageAlt: 'Peligrim365 — Całoroczna Pielgrzymka Piesza i Cyfrowa (peligrim365.pages.dev)',
+      color: '#059669',
+      bgGradient: 'from-emerald-950/20 via-teal-900/10 to-transparent',
+      qrId: 'qr_peligrim365',
+      externalUrl: 'https://peligrim365.pages.dev',
       openInNewTab: true,
       hidden: false
     },
@@ -166,36 +164,6 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       bgGradient: 'from-teal-950/20 via-cyan-900/10 to-transparent',
       qrId: 'qr_alexplayer',
       externalUrl: 'https://widoki-alex-player.pages.dev',
-      openInNewTab: true,
-      hidden: false
-    },
-    {
-      id: 'ww_trinity',
-      name: 'WW Trinity',
-      badge: 'Ogólnoświatowy Atlas • ww-trinity.pages.dev',
-      shortDesc: 'WW Trinity (Worldwide Trinity) — Ogólnoświatowa Trójjedyna Pielgrzymka Gwiaździsta dla każdej diecezji świata.',
-      fullDesc: 'Ogólnoświatowa Trójjedyna Pielgrzymka Gwiaździsta — przez Maryję do Jezusa. Interaktywny dwujęzyczny atlas (PL/EN) wyznaczający trzyetapowe trasy pielgrzymkowe: od katedry biskupiej do sanktuarium maryjnego, dalej do sanktuarium Miłosierdzia Bożego i powrót. Dostępny dla diecezji na całym świecie na platformie ww-trinity.pages.dev.',
-      imageUrl: wwTrinityImg,
-      imageAlt: 'WW Trinity — Ogólnoświatowa Trójjedyna Pielgrzymka Gwiaździsta (ww-trinity.pages.dev)',
-      color: '#4f46e5',
-      bgGradient: 'from-indigo-950/20 via-blue-900/10 to-transparent',
-      qrId: 'qr_ww_trinity',
-      externalUrl: 'https://ww-trinity.pages.dev',
-      openInNewTab: true,
-      hidden: false
-    },
-    {
-      id: 'peligrim_nav',
-      name: 'Szlak Pielgrzyma 3D',
-      badge: 'Nawigacja GPS 3D • peligrim-nav.pages.dev',
-      shortDesc: 'Darmowa nawigacja piesza 3D dla pielgrzymów z widokiem FPV, trasami WW Trinity, eksportem GPX i trybem offline.',
-      fullDesc: 'Darmowa aplikacja nawigacyjna GPS 3D dla pielgrzymów z perspektywą wędrowca, integracją z diecezjami WW Trinity, Mapą AON i Via Air, rejestratorem trasy, eksportem śladów GPX oraz pobieraniem kafelków map do pamięci offline na leśne odcinki bez zasięgu GSM. Dostępna na platformie peligrim-nav.pages.dev.',
-      imageUrl: peligrimNavImg,
-      imageAlt: 'Szlak Pielgrzyma 3D - Nawigacja Offline PWA (peligrim-nav.pages.dev)',
-      color: '#059669',
-      bgGradient: 'from-emerald-950/20 via-teal-900/10 to-transparent',
-      qrId: 'qr_peligrim_nav',
-      externalUrl: 'https://peligrim-nav.pages.dev',
       openInNewTab: true,
       hidden: false
     },
@@ -319,21 +287,6 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       qrId: 'qr_grafika'
     },
     {
-      id: 'mapa',
-      name: 'Mapa',
-      badge: 'Trójjedyna Pielgrzymka Gwiaździsta • Szlak Orlich Gniazd',
-      shortDesc: 'Trójjedyna Pielgrzymka Gwiaździsta i Szlak Orlich Gniazd (18–24 czerwca) – platforma terenowa, trasa piesza, Trójkąt Trzech Sanktuariów oraz audioprzewodnik lektora w 2 wersjach.',
-      fullDesc: 'Trzy etapy pielgrzymki: Promienie z całego świata ku Jasnej Górze, 174 km Szlakiem Orlich Gniazd do Sanktuarium Bożego Miłosierdzia w Łagiewnikach oraz powrót domykający Trójkąt ku czci Trójcy Świętej. Dostępna nawigacja w Google Maps i audioprzewodnik w dwóch wersjach.',
-      imageUrl: mapaMainImg,
-      imageAlt: 'Ilustracja Trójjedynej Pielgrzymki Gwiaździstej i Szlaku Orlich Gniazd',
-      color: '#d97706',
-      bgGradient: 'from-amber-950/20 via-orange-900/10 to-transparent',
-      qrId: 'qr_mapa',
-      externalUrl: 'https://mapa.widokinaraj.pl',
-      openInNewTab: true,
-      hidden: false
-    },
-    {
       id: 'radio',
       name: 'Radio 24/7 (4 Stacje)',
       badge: 'Radio Internetowe • Nadawanie 24/7',
@@ -445,11 +398,11 @@ export function getHomePageConfig(): HomePageConfig {
       const showcases = DEFAULT_HOME_PAGE_CONFIG.showcases.map(def => {
         const found = (parsed.showcases || []).find((s: any) => s.id === def.id);
         const isOldUnsplash = typeof found?.imageUrl === 'string' && (found.imageUrl.includes('unsplash.com') || !found.imageUrl);
-        const imageUrl = (isOldUnsplash || def.id === 'mapa') ? def.imageUrl : (found?.imageUrl || def.imageUrl);
-        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'biblia365', 'biblia365plan', 'mapa', 'via_air', 'ww_trinity', 'peligrim_nav', 'msza', 'pieklo_niebo', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
+        const imageUrl = (isOldUnsplash || def.id === 'peligrim365') ? def.imageUrl : (found?.imageUrl || def.imageUrl);
+        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'biblia365', 'biblia365plan', 'peligrim365', 'msza', 'pieklo_niebo', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
         const hidden = isPublicSection ? false : (found?.hidden !== undefined ? found.hidden : Boolean(def.hidden));
         const rawExtUrl = def.externalUrl || found?.externalUrl;
-        const externalUrl = def.id === 'histada' ? 'https://histada-app.pages.dev' : (def.id === 'mapa' ? 'https://mapa.widokinaraj.pl' : rawExtUrl);
+        const externalUrl = def.id === 'histada' ? 'https://histada-app.pages.dev' : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : rawExtUrl);
         const openInNewTab = def.openInNewTab !== undefined ? def.openInNewTab : found?.openInNewTab;
         return found ? { ...def, ...found, imageUrl, hidden, externalUrl, openInNewTab } : { ...def, hidden: isPublicSection ? false : Boolean(def.hidden) };
       });
