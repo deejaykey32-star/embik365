@@ -107,16 +107,16 @@ export default function App() {
     } catch {}
   };
 
+  // 3. Current Section & Date initialized from URL slug
+  const [activeSectionId, setActiveSectionId] = useState<SectionId>(initialRoute.sectionId);
+  const [currentDate, setCurrentDate] = useState<CycleDate>(initialRoute.date);
+
   // Universal auto-translation across ALL sections, headers, navigation, modals and footer
   useEffect(() => {
     const rootEl = document.getElementById('root');
     if (!rootEl) return;
     return attachDomAutoTranslator(rootEl, currentLang);
   }, [currentLang, activeSectionId]);
-
-  // 3. Current Section & Date initialized from URL slug
-  const [activeSectionId, setActiveSectionId] = useState<SectionId>(initialRoute.sectionId);
-  const [currentDate, setCurrentDate] = useState<CycleDate>(initialRoute.date);
 
   // 4. Modals state initialized from URL slug subview
   const [isCalendarOpen, setIsCalendarOpen] = useState(initialRoute.subview === 'kalendarz');
