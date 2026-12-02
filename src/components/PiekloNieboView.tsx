@@ -30,6 +30,7 @@ export const PiekloNieboView: React.FC<Props> = ({ currentLang = 'pl', theme = '
   const initialThemeRef = useRef(theme);
 
   const targetUrl = embeddedSectionSrc('pieklo', initialLangRef.current, initialThemeRef.current);
+  const liveUrl = embeddedSectionSrc('pieklo', currentLang, theme);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);
@@ -86,7 +87,7 @@ export const PiekloNieboView: React.FC<Props> = ({ currentLang = 'pl', theme = '
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <a
-                href={targetUrl}
+                href={liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-indigo-600 hover:from-amber-500 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg transition-all cursor-pointer hover:scale-105 active:scale-95"

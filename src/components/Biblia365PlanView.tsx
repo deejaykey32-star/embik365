@@ -31,6 +31,7 @@ export const Biblia365PlanView: React.FC<Props> = ({ currentLang = 'pl', theme =
   const initialThemeRef = useRef(theme);
 
   const planUrl = embeddedSectionSrc('plan', initialLangRef.current, initialThemeRef.current);
+  const liveUrl = embeddedSectionSrc('plan', currentLang, theme);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);
@@ -86,7 +87,7 @@ export const Biblia365PlanView: React.FC<Props> = ({ currentLang = 'pl', theme =
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <a
-                href={planUrl}
+                href={liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg transition-all cursor-pointer hover:scale-105 active:scale-95"

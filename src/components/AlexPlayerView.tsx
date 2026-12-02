@@ -31,6 +31,7 @@ export const AlexPlayerView: React.FC<Props> = ({ currentLang = 'pl', theme = 'l
   const initialThemeRef = useRef(theme);
 
   const playerUrl = embeddedSectionSrc('alex', initialLangRef.current, initialThemeRef.current);
+  const liveUrl = embeddedSectionSrc('alex', currentLang, theme);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);
@@ -87,7 +88,7 @@ export const AlexPlayerView: React.FC<Props> = ({ currentLang = 'pl', theme = 'l
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <a
-                href={playerUrl}
+                href={liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg transition-all cursor-pointer hover:scale-105 active:scale-95"

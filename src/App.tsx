@@ -375,7 +375,8 @@ export default function App() {
       sectionId: activeSectionId,
       date: currentDate,
       subview,
-      pdfId: viewingPdf?.id
+      pdfId: viewingPdf?.id,
+      lang: currentLang
     });
 
     if (typeof (window as any).gtag === 'function') {
@@ -385,7 +386,7 @@ export default function App() {
         page_title: document.title,
       });
     }
-  }, [activeSectionId, currentDate, isCalendarOpen, isPublicMediaViewerOpen, publicMediaTab, isAdminOpen, isDownloadModalOpen, isLectorModalOpen, viewingPdf, adminTab]);
+  }, [activeSectionId, currentDate, currentLang, isCalendarOpen, isPublicMediaViewerOpen, publicMediaTab, isAdminOpen, isDownloadModalOpen, isLectorModalOpen, viewingPdf, adminTab]);
 
   // B) Listen to browser URL hashchange and popstate events (direct link pasting / back / forward navigation)
   useEffect(() => {

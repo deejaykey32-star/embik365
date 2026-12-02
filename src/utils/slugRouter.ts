@@ -721,10 +721,11 @@ export function updateBrowserUrlSlug(route: {
   const currentParams = new URLSearchParams(window.location.search);
   const activeLang =
     route.lang ||
-    currentParams.get('lang') ||
     (() => {
       try { return localStorage.getItem('drogowskazy_lang') || ''; } catch { return ''; }
-    })();
+    })() ||
+    currentParams.get('lang') ||
+    '';
   if (activeLang) {
     currentParams.set('lang', activeLang);
   }
