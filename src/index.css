@@ -59,7 +59,7 @@
   html {
     width: 100%;
     min-height: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
     overflow-y: scroll;
     -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
@@ -73,14 +73,37 @@
     width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
-    overflow-x: hidden;
+    overflow-x: clip;
     overflow-y: visible;
     margin: 0;
-    padding: 0;
+    padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
     box-sizing: border-box;
     background-color: var(--c-bg);
     color: var(--c-text);
     text-rendering: optimizeLegibility;
+  }
+
+  /* Responsywność dla ekranów ultra-małych (320px–360px), składanych, tabletów i 4K */
+  img, video, canvas, svg, iframe {
+    max-width: 100%;
+  }
+
+  @media (max-width: 360px) {
+    html {
+      font-size: 14.5px;
+    }
+  }
+
+  @media (min-width: 1920px) {
+    html {
+      font-size: 17px;
+    }
+  }
+
+  @media (display-mode: standalone) {
+    body {
+      overscroll-behavior-y: contain;
+    }
   }
 
   /* Widoczny, spójny fokus klawiatury dla wszystkich kontrolek */

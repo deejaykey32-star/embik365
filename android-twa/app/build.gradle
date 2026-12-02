@@ -5,7 +5,8 @@ plugins {
 // Konfiguracja TWA – host musi zgadzać się z /.well-known/assetlinks.json na serwerze
 def twa = [
     applicationId  : 'pl.widokinaraj.droga365',
-    hostName       : 'new.widokinaraj.pl',
+    hostName       : 'widokinaraj.pl',
+    altHostName    : 'viewsofparadise.pl',
     launchUrl      : '/',
     name           : 'Droga365 – Widoki na Raj',
     launcherName   : 'Droga365',
@@ -15,12 +16,16 @@ def twa = [
     backgroundColor: '#FAF8F5'
 ]
 
-// Dane podpisu z keystore.properties (plik NIE trafia do repozytorium)
+// Dane podpisu z keystore.properties (lokalnie) lub zmiennych środowiskowych (CI/GitHub Actions)
 def keystorePropsFile = rootProject.file('keystore.properties')
 def keystoreProps = new Properties()
 if (keystorePropsFile.exists()) {
     keystorePropsFile.withInputStream { keystoreProps.load(it) }
 }
+def ksFile = keystoreProps['storeFile'] ?: System.getenv('ANDROID_KEYSTORE_FILE')
+def ksPassword = keystoreProps['storePassword'] ?: System.getenv('ANDROID_KEYSTORE_PASSWORD')
+def ksAlias = keystoreProps['keyAlias'] ?: System.getenv('ANDROID_KEY_ALIAS')
+def ksKeyPassword = keystoreProps['keyPassword'] ?: System.getenv('ANDROID_KEY_PASSWORD')
 
 android {
     namespace 'pl.widokinaraj.droga365'
@@ -30,12 +35,13 @@ android {
         applicationId twa.applicationId
         minSdk 21
         targetSdk 35
-        versionCode 2
-        versionName '2.0.0'
+        versionCode 3
+        versionName '3.0.0'
 
         manifestPlaceholders = [
-            hostName  : twa.hostName,
-            defaultUrl: "https://${twa.hostName}${twa.launchUrl}".toString()
+            hostName   : twa.hostName,
+            altHostName: twa.altHostName,
+            defaultUrl : "https://${twa.hostName}${twa.launchUrl}".toString()
         ]
         resValue 'string', 'appName', twa.name
         resValue 'string', 'launcherName', twa.launcherName
@@ -47,11 +53,11 @@ android {
 
     signingConfigs {
         release {
-            if (keystoreProps['storeFile']) {
-                storeFile rootProject.file(keystoreProps['storeFile'])
-                storePassword keystoreProps['storePassword']
-                keyAlias keystoreProps['keyAlias']
-                keyPassword keystoreProps['keyPassword']
+            if (ksFile && ksPassword && ksAlias && ksKeyPassword) {
+                storeFile rootProject.file(ksFile)
+                storePassword ksPassword
+                keyAlias ksAlias
+                keyPassword ksKeyPassword
             }
         }
     }
@@ -60,7 +66,9 @@ android {
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
-            signingConfig signingConfigs.release
+            if (ksFile && ksPassword && ksAlias && ksKeyPassword) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 

@@ -43,15 +43,20 @@ interface AppSettingsViewProps {
 type Platform = 'android' | 'ios' | 'desktop';
 type TabId = 'install' | 'appearance' | 'offline' | 'about';
 
-// Pakiety instalacyjne publikowane w /public/downloads (budowane z katalogu /android-twa)
+// Pakiety instalacyjne publikowane w /public/downloads (Android TWA) oraz GitHub Releases (iOS IPA)
 const APP_PACKAGES = {
   apk: { href: '/downloads/droga365.apk', name: 'droga365.apk', size: '320 KB' },
   aab: { href: '/downloads/droga365.aab', name: 'droga365.aab', size: '336 KB' },
+  ipa: {
+    href: 'https://github.com/deejaykey32-star/embik365/releases/latest/download/droga365.ipa',
+    name: 'droga365.ipa',
+    size: 'iOS 15+'
+  },
   legacyApk: { href: '/downloads/rozaniec-historii-zbawienia.apk', name: 'rozaniec-historii-zbawienia.apk', size: '149 KB' },
   legacyAab: { href: '/downloads/rozaniec-historii-zbawienia.aab', name: 'rozaniec-historii-zbawienia.aab', size: '145 KB' }
 };
 
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '3.0.0';
 
 function detectPlatform(): Platform {
   if (typeof navigator === 'undefined') return 'desktop';
@@ -262,7 +267,7 @@ export const AppSettingsView: React.FC<AppSettingsViewProps> = ({
     window.location.reload();
   };
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://new.widokinaraj.pl';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://widokinaraj.pl';
   const appUrl = `${origin}/`;
   const apkUrl = `${origin}${APP_PACKAGES.apk.href}`;
 
@@ -425,21 +430,21 @@ export const AppSettingsView: React.FC<AppSettingsViewProps> = ({
               <article className="ui-card p-5 flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="w-10 h-10 rounded-xl bg-slate-500/10 text-slate-700 dark:text-slate-300 flex items-center justify-center"><Apple className="w-5 h-5" /></span>
-                  <span className="text-[11px] font-bold uppercase tracking-wide ui-muted">iPhone · iPad</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wide ui-muted">IPA · iPhone · iPad</span>
                 </div>
                 <div>
                   <h3 className="ui-heading text-base">iOS / iPadOS</h3>
                   <p className="text-sm ui-muted leading-snug mt-1">
-                    Safari → „Udostępnij” → „Do ekranu początkowego”. Pełny ekran, praca offline i ikona jak w aplikacji natywnej.
+                    Natywny pakiet <strong>IPA</strong> (AltStore / SideStore / Sideloadly / TestFlight) lub natychmiastowa instalacja PWA w Safari (Udostępnij → Do ekranu początkowego).
                   </p>
                 </div>
-                <div className="ui-card-muted p-3 text-xs ui-muted leading-snug">
-                  Pakiet <strong>IPA</strong> wymaga podpisu certyfikatem Apple (App Store / TestFlight). Do tego czasu zalecana jest instalacja PWA – działa identycznie.
-                </div>
-                <div className="mt-auto">
+                <div className="mt-auto flex flex-col gap-2">
+                  <a href={APP_PACKAGES.ipa.href} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-primary">
+                    <Download className="w-4 h-4" /> IPA ({APP_PACKAGES.ipa.size})
+                  </a>
                   <button onClick={() => handleCopy(appUrl, 'ios')} className="ui-btn w-full">
                     {copied === 'ios' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 ui-accent" />}
-                    {copied === 'ios' ? 'Skopiowano adres' : 'Kopiuj adres dla Safari'}
+                    {copied === 'ios' ? 'Skopiowano adres' : 'Kopiuj adres dla Safari (PWA)'}
                   </button>
                 </div>
               </article>

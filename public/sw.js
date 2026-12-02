@@ -1,4 +1,4 @@
-const VERSION = 'v5-2026-11-07-wnr-update';
+const VERSION = 'v6-2026-12-02-v3-responsive';
 const SHELL_CACHE = `droga365-shell-${VERSION}`;
 const ASSET_CACHE = `droga365-assets-${VERSION}`;
 const RUNTIME_CACHE = `droga365-runtime-${VERSION}`;
@@ -9,7 +9,8 @@ const SHELL_ASSETS = [
   '/favicon.png',
   '/apple-touch-icon.png',
   '/img/icon-192.png',
-  '/img/icon-512.png'
+  '/img/icon-512.png',
+  '/img/icon-512-maskable.png'
 ];
 
 // Never cache: API, installers and large media (they are fetched on demand)

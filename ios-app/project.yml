@@ -1,0 +1,29 @@
+name: Droga365
+options:
+  bundleIdPrefix: pl.widokinaraj
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    MARKETING_VERSION: "3.0.0"
+    CURRENT_PROJECT_VERSION: "3"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SWIFT_VERSION: "5.9"
+    PRODUCT_BUNDLE_IDENTIFIER: pl.widokinaraj.droga365
+    SUPPORTS_MACCATALYST: YES
+    GENERATE_INFOPLIST_FILE: NO
+targets:
+  Droga365:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Sources
+    info:
+      path: Sources/Info.plist
+    settings:
+      base:
+        INFOPLIST_FILE: Sources/Info.plist
+        PRODUCT_NAME: Droga365
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_STYLE: Manual
