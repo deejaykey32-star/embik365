@@ -125,23 +125,31 @@ async function fetchBatchTranslation(texts: string[], targetLang: string): Promi
     // Fallback below (e.g. local Vite dev server without Pages Functions)
   }
 
-  // 2. Fallback: direct Google GTX with clean newline separation (1 single request, never burst)
-  try {
-    const joined = texts.map((t) => t.replace(/\r?\n/g, ' ␤ ')).join('\n');
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(joined)}`;
-    const res = await fetch(url);
-    if (res.ok) {
-      const json = (await res.json()) as any;
-      if (Array.isArray(json) && Array.isArray(json[0])) {
-        const full = json[0].map((part: any) => (Array.isArray(part) ? part[0] : '')).join('');
-        const lines = full.split(/\r?\n/);
-        if (lines.length === texts.length) {
-          return lines.map((l: string) => l.replace(/\s*␤\s*/g, '\n').trim());
+  // 2. Fallback: direct client-side MyMemory (runs from user's own IP, works even if datacenter IPs are throttled)
+  const results: (string | null)[] = new Array(texts.length).fill(null);
+  const CONCURRENCY = 4;
+  for (let start = 0; start < texts.length; start += CONCURRENCY) {
+    const slice = texts.slice(start, start + CONCURRENCY);
+    await Promise.all(
+      slice.map(async (item, offset) => {
+        try {
+          const snippet = item.length > 450 ? item.slice(0, 450) : item;
+          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(snippet)}&langpair=pl|${encodeURIComponent(targetLang)}&de=kontakt@widokinaraj.pl`;
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const data = (await res.json()) as any;
+          const tr = data?.responseData?.translatedText;
+          if (tr && typeof tr === 'string' && !tr.includes('MYMEMORY WARNING') && !tr.includes('QUERY LENGTH LIMIT')) {
+            results[start + offset] = tr.trim();
+          }
+        } catch {
+          // leave null
         }
-      }
-    }
-  } catch {
-    // Do NOT cache failed requests
+      })
+    );
+  }
+  if (results.some(Boolean)) {
+    return results.map((r, i) => r ?? '');
   }
 
   return null;

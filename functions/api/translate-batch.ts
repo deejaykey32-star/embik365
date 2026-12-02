@@ -1,8 +1,31 @@
 interface Env {
   GEMINI_API_KEY?: string;
+  AI?: {
+    run: (model: string, input: Record<string, unknown>) => Promise<any>;
+  };
 }
 
 const NL_MARKER = ' ␤ ';
+
+// M2M100-1.2B supports ISO 639-1 codes directly (pl, en, es, it, de, fr, pt, uk, cs, sk, hu, ro, lt, el, ru)
+const M2M100_SUPPORTED = new Set([
+  'en', 'es', 'it', 'de', 'fr', 'pt', 'uk', 'cs', 'sk', 'hu', 'ro', 'lt', 'el', 'ru'
+]);
+
+async function translateSingleWorkersAi(
+  ai: NonNullable<Env['AI']>,
+  text: string,
+  targetLang: string
+): Promise<string | null> {
+  if (!M2M100_SUPPORTED.has(targetLang)) return null;
+  const res = await ai.run('@cf/meta/m2m100-1.2b', {
+    text,
+    source_lang: 'pl',
+    target_lang: targetLang
+  });
+  const translated = res?.translated_text;
+  return typeof translated === 'string' && translated.trim() ? translated.trim() : null;
+}
 
 function splitForMyMemory(text: string, maxLen = 450): string[] {
   if (text.length <= maxLen) return [text];
@@ -113,7 +136,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     await Promise.all(
       texts.map(async (txt, idx) => {
         const h = await hashKey(`${targetLang}::${txt}`);
-        const keyUrl = `https://tr-cache.widokinaraj.pl/v2/${targetLang}/${h}`;
+        const keyUrl = `https://tr-cache.widokinaraj.pl/v3/${targetLang}/${h}`;
         cacheKeys[idx] = keyUrl;
         if (cache) {
           const hit = await cache.match(keyUrl);
@@ -132,6 +155,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       const missTexts = missIndices.map((i) => texts[i]);
       let batchTranslated: string[] | null = null;
 
+      // 1. Gemini API (if secret configured)
       if (context.env?.GEMINI_API_KEY) {
         try {
           batchTranslated = await translateViaGemini(missTexts, targetLang, context.env.GEMINI_API_KEY);
@@ -141,12 +165,22 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         }
       }
 
-      if (!batchTranslated) {
-        try {
-          batchTranslated = await translateViaGoogleGtxBatch(missTexts, targetLang);
-          if (batchTranslated) engineUsed = 'google-gtx';
-        } catch {
-          batchTranslated = null;
+      // 2. Cloudflare Workers AI (@cf/meta/m2m100-1.2b — built-in, zero IP rate limits!)
+      if (!batchTranslated && context.env?.AI && M2M100_SUPPORTED.has(targetLang)) {
+        engineUsed = 'workers-ai-m2m100';
+        const CONCURRENCY = 5;
+        for (let start = 0; start < missIndices.length; start += CONCURRENCY) {
+          const slice = missIndices.slice(start, start + CONCURRENCY);
+          await Promise.all(
+            slice.map(async (origIdx) => {
+              try {
+                const tr = await translateSingleWorkersAi(context.env.AI!, texts[origIdx], targetLang);
+                if (tr) results[origIdx] = tr;
+              } catch {
+                // fallback below
+              }
+            })
+          );
         }
       }
 
@@ -154,11 +188,33 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         missIndices.forEach((origIdx, j) => {
           results[origIdx] = batchTranslated![j];
         });
-      } else {
+      }
+
+      // 3. Fallback for any remaining untranslated strings (e.g. Latin 'la' or if AI binding missing)
+      const stillMissing = missIndices.filter((i) => !results[i]);
+      if (stillMissing.length > 0) {
+        try {
+          const gtx = await translateViaGoogleGtxBatch(
+            stillMissing.map((i) => texts[i]),
+            targetLang
+          );
+          if (gtx) {
+            engineUsed = 'google-gtx';
+            stillMissing.forEach((origIdx, j) => {
+              results[origIdx] = gtx[j];
+            });
+          }
+        } catch {
+          // try MyMemory
+        }
+      }
+
+      const finalMissing = missIndices.filter((i) => !results[i]);
+      if (finalMissing.length > 0) {
         engineUsed = 'mymemory';
-        const CONCURRENCY = 6;
-        for (let start = 0; start < missIndices.length; start += CONCURRENCY) {
-          const slice = missIndices.slice(start, start + CONCURRENCY);
+        const CONCURRENCY = 5;
+        for (let start = 0; start < finalMissing.length; start += CONCURRENCY) {
+          const slice = finalMissing.slice(start, start + CONCURRENCY);
           await Promise.all(
             slice.map(async (origIdx) => {
               try {
@@ -172,6 +228,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         }
       }
 
+      // 4. Cache successful translations on Cloudflare Edge for 30 days
       if (cache) {
         const writes: Promise<void>[] = [];
         for (const origIdx of missIndices) {

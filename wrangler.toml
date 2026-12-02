@@ -2,7 +2,6 @@ name = "new-wnr365"
 compatibility_date = "2026-07-15"
 pages_build_output_dir = "dist"
 
-
 [vars]
 GITHUB_OWNER = "deejaykey32-star"
 GITHUB_REPO = "new-wnr365"
@@ -14,9 +13,11 @@ binding = "DB"
 database_name = "widoki_na_raj"
 database_id = "05de72df-4116-40c1-b6b1-9f69b5a94a2a"
 
+# Cloudflare Workers AI — wbudowane tłumaczenie neuronowe M2M100 (bez limitów IP)
+[ai]
+binding = "AI"
+
 # Opcjonalne sekrety (ustaw przez `wrangler pages secret put <NAZWA>`):
 # - SESSION_SALT           (tajna sól do jednokierunkowego hashowania tokenów sesji i rate-limitingu)
 # - TURNSTILE_SECRET_KEY   (opcjonalna weryfikacja antyspamowa Cloudflare Turnstile)
 # - ADMIN_MODERATION_TOKEN (opcjonalny token do moderacji / ukrywania wpisów przez administratora)
-
-
