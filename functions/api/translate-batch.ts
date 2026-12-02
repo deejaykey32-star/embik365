@@ -168,7 +168,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       // 2. Cloudflare Workers AI (@cf/meta/m2m100-1.2b — built-in, zero IP rate limits!)
       if (!batchTranslated && context.env?.AI && M2M100_SUPPORTED.has(targetLang)) {
         engineUsed = 'workers-ai-m2m100';
-        const CONCURRENCY = 5;
+        const CONCURRENCY = 2;
         for (let start = 0; start < missIndices.length; start += CONCURRENCY) {
           const slice = missIndices.slice(start, start + CONCURRENCY);
           await Promise.all(
