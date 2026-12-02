@@ -2,110 +2,77 @@ interface Env {
   GEMINI_API_KEY?: string;
 }
 
-const NL_MARKER = ' ␤ ';
-
-function encodeForLines(texts: string[]): string {
-  return texts.map((t) => t.replace(/\r?\n/g, NL_MARKER)).join('\n');
-}
-
-function decodeFromLines(raw: string, expectedLen: number): string[] | null {
-  const lines = raw.split(/\r?\n/);
-  if (lines.length !== expectedLen) return null;
-  return lines.map((line) => line.replace(/\s*␤\s*/g, '\n').trim());
-}
-
-async function translateViaGoogleGtx(texts: string[], targetLang: string): Promise<string[] | null> {
-  const joined = encodeForLines(texts);
-  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(joined)}`;
-  const res = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Droga365Translator/1.0)' }
-  });
-  if (!res.ok) return null;
-  const json = (await res.json()) as any;
-  if (!Array.isArray(json) || !Array.isArray(json[0])) return null;
-  const full = json[0].map((part: any) => (Array.isArray(part) ? part[0] : '')).join('');
-  return decodeFromLines(full, texts.length);
-}
-
-async function translateViaGoogleClients5(texts: string[], targetLang: string): Promise<string[] | null> {
-  const joined = encodeForLines(texts);
-  const url = `https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=${encodeURIComponent(targetLang)}&q=${encodeURIComponent(joined)}`;
-  const res = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Droga365Translator/1.0)' }
-  });
-  if (!res.ok) return null;
-  const json = (await res.json()) as any;
-  let full = '';
-  if (Array.isArray(json) && json.length > 0) {
-    if (Array.isArray(json[0])) {
-      full = typeof json[0][0] === 'string' ? json[0][0] : json[0].join('');
-    } else if (typeof json[0] === 'string') {
-      full = json[0];
-    }
+function parseDictChromeResponse(json: unknown, expectedLen: number): string[] | null {
+  if (!Array.isArray(json)) return null;
+  // When sl=auto and single q: [["translated", "pl"]]
+  // When sl=auto and multiple q: [["t1", "pl"], ["t2", "pl"], ...]
+  // When sl=pl and multiple q: ["t1", "t2", ...]
+  if (json.length === expectedLen) {
+    const out = json.map((item) => {
+      if (typeof item === 'string') return item.trim();
+      if (Array.isArray(item) && typeof item[0] === 'string') return item[0].trim();
+      return '';
+    });
+    if (out.every((s) => s.length > 0)) return out;
   }
-  if (!full) return null;
-  return decodeFromLines(full, texts.length);
-}
-
-async function translateViaMyMemory(texts: string[], targetLang: string): Promise<string[] | null> {
-  // MyMemory has a ~500 char per request limit; translate small sub-batches
-  const results: string[] = [];
-  let sub: string[] = [];
-  let subLen = 0;
-
-  const flushSub = async (): Promise<boolean> => {
-    if (sub.length === 0) return true;
-    const joined = encodeForLines(sub);
-    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(joined)}&langpair=pl|${encodeURIComponent(targetLang)}`;
-    const res = await fetch(url);
-    if (!res.ok) return false;
-    const data = (await res.json()) as any;
-    const translated = data?.responseData?.translatedText;
-    if (!translated || typeof translated !== 'string' || translated.includes('MYMEMORY WARNING')) {
-      return false;
-    }
-    const decoded = decodeFromLines(translated, sub.length);
-    if (!decoded) return false;
-    results.push(...decoded);
-    sub = [];
-    subLen = 0;
-    return true;
-  };
-
-  for (const t of texts) {
-    if (sub.length > 0 && (subLen + t.length > 420 || sub.length >= 6)) {
-      if (!(await flushSub())) return null;
-    }
-    sub.push(t);
-    subLen += t.length + 2;
-  }
-  if (!(await flushSub())) return null;
-  return results.length === texts.length ? results : null;
-}
-
-async function translateViaLingva(texts: string[], targetLang: string): Promise<string[] | null> {
-  const joined = encodeForLines(texts);
-  const hosts = ['https://lingva.ml', 'https://lingva.lunar.icu'];
-  for (const host of hosts) {
-    try {
-      const url = `${host}/api/v1/auto/${encodeURIComponent(targetLang)}/${encodeURIComponent(joined)}`;
-      const res = await fetch(url);
-      if (!res.ok) continue;
-      const data = (await res.json()) as any;
-      if (data?.translation && typeof data.translation === 'string') {
-        const decoded = decodeFromLines(data.translation, texts.length);
-        if (decoded) return decoded;
-      }
-    } catch {
-      // try next mirror
-    }
+  if (expectedLen === 1 && json.length >= 1) {
+    const first = json[0];
+    if (typeof first === 'string' && first.trim()) return [first.trim()];
+    if (Array.isArray(first) && typeof first[0] === 'string' && first[0].trim()) return [first[0].trim()];
   }
   return null;
 }
 
+async function translateViaGoogleMultiQ(
+  host: string,
+  texts: string[],
+  targetLang: string
+): Promise<string[] | null> {
+  const params = new URLSearchParams();
+  params.set('client', 'dict-chrome-ex');
+  params.set('sl', 'auto');
+  params.set('tl', targetLang);
+  for (const t of texts) {
+    params.append('q', t);
+  }
+
+  const url = `${host}/translate_a/t?${params.toString()}`;
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+    }
+  });
+  if (!res.ok) return null;
+  const json = await res.json();
+  return parseDictChromeResponse(json, texts.length);
+}
+
+async function translateViaMyMemoryItems(texts: string[], targetLang: string): Promise<string[] | null> {
+  // MyMemory supports up to ~500 chars per query; translate concurrently in small chunks
+  const out: string[] = [];
+  for (let i = 0; i < texts.length; i += 5) {
+    const slice = texts.slice(i, i + 5);
+    const translatedSlice = await Promise.all(
+      slice.map(async (item) => {
+        const clipped = item.length > 480 ? item.slice(0, 480) : item;
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clipped)}&langpair=pl|${encodeURIComponent(targetLang)}`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const data = (await res.json()) as any;
+        const tr = data?.responseData?.translatedText;
+        if (!tr || typeof tr !== 'string' || tr.includes('MYMEMORY WARNING')) return null;
+        return tr.trim();
+      })
+    );
+    if (translatedSlice.some((x) => !x)) return null;
+    out.push(...(translatedSlice as string[]));
+  }
+  return out.length === texts.length ? out : null;
+}
+
 async function translateViaGemini(texts: string[], targetLang: string, apiKey: string): Promise<string[] | null> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const prompt = `Translate each string in the following JSON array into language code "${targetLang}". Preserve meaning, tone, and formatting. Return ONLY a valid JSON array of strings of the exact same length (${texts.length}), with no markdown fences or extra text.\n\n${JSON.stringify(texts)}`;
+  const prompt = `Translate each string in this JSON array into language code "${targetLang}". Return ONLY a valid JSON array of strings of the exact same length (${texts.length}).\n\n${JSON.stringify(texts)}`;
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -135,14 +102,12 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       return Response.json({ success: true, translations: rawTexts, engine: 'passthrough' });
     }
 
-    const texts = rawTexts.slice(0, 40).map((t) => String(t ?? ''));
+    const texts = rawTexts.slice(0, 30).map((t) => String(t ?? ''));
 
-    // Try engines in order of speed & reliability
     const engines: { name: string; fn: () => Promise<string[] | null> }[] = [
-      { name: 'google-gtx', fn: () => translateViaGoogleGtx(texts, targetLang) },
-      { name: 'google-clients5', fn: () => translateViaGoogleClients5(texts, targetLang) },
-      { name: 'lingva', fn: () => translateViaLingva(texts, targetLang) },
-      { name: 'mymemory', fn: () => translateViaMyMemory(texts, targetLang) }
+      { name: 'google-clients5-multiq', fn: () => translateViaGoogleMultiQ('https://clients5.google.com', texts, targetLang) },
+      { name: 'google-apis-multiq', fn: () => translateViaGoogleMultiQ('https://translate.googleapis.com', texts, targetLang) },
+      { name: 'mymemory', fn: () => translateViaMyMemoryItems(texts, targetLang) }
     ];
 
     if (context.env?.GEMINI_API_KEY) {
