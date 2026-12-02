@@ -27,9 +27,12 @@ const CACHE_PREFIX = 'droga365_dom_tr_v2_';
 const MAX_CACHE_ENTRIES = 2000;
 
 const originalTextMap = new WeakMap<Text, string>();
+const appliedTextMap = new WeakMap<Text, string>();
 const originalAttrMap = new WeakMap<Element, Record<string, string>>();
 const memoryCache = new Map<string, Map<string, string>>();
 const inflightStrings = new Map<string, Promise<string | null>>();
+const failedCooldown = new Map<string, number>();
+const FAILED_COOLDOWN_MS = 60_000;
 
 // Clean up any poisoned v1 cache entries on startup
 try {
@@ -156,16 +159,49 @@ async function ensureOfflinePack(lang: string): Promise<void> {
   }
 }
 
-async function fetchBatchTranslation(texts: string[], targetLang: string): Promise<string[] | null> {
-  if (texts.length === 0) return [];
-
-  // 1. Primary: Cloudflare Edge /api/translate-batch (multi-engine failover, no residential IP 429)
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+  parentSignal?: AbortSignal
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  const onParentAbort = () => controller.abort();
+  if (parentSignal) {
+    if (parentSignal.aborted) {
+      window.clearTimeout(timer);
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    parentSignal.addEventListener('abort', onParentAbort, { once: true });
+  }
   try {
-    const res = await fetch('/api/translate-batch', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ targetLang, texts })
-    });
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    window.clearTimeout(timer);
+    if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+  }
+}
+
+async function fetchBatchTranslation(
+  texts: string[],
+  targetLang: string,
+  signal?: AbortSignal
+): Promise<string[] | null> {
+  if (texts.length === 0 || signal?.aborted) return [];
+
+  // 1. Primary: Cloudflare Edge /api/translate-batch (8s timeout, abortable on lang switch)
+  try {
+    const res = await fetchWithTimeout(
+      '/api/translate-batch',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetLang, texts })
+      },
+      8000,
+      signal
+    );
     if (res.ok) {
       const data = (await res.json()) as { success?: boolean; translations?: string[] };
       if (data?.success && Array.isArray(data.translations) && data.translations.length === texts.length) {
@@ -173,22 +209,25 @@ async function fetchBatchTranslation(texts: string[], targetLang: string): Promi
       }
     }
   } catch {
-    // Fallback below (e.g. local Vite dev server without Pages Functions)
+    if (signal?.aborted) return null;
   }
 
-  // 2. Fallback: direct client-side MyMemory (runs from user's own IP, works even if datacenter IPs are throttled)
+  // 2. Fallback: direct client-side MyMemory (5s timeout, abortable)
   const results: (string | null)[] = new Array(texts.length).fill(null);
-  const CONCURRENCY = 4;
+  const CONCURRENCY = 3;
   for (let start = 0; start < texts.length; start += CONCURRENCY) {
+    if (signal?.aborted) return null;
     const slice = texts.slice(start, start + CONCURRENCY);
     await Promise.all(
       slice.map(async (item, offset) => {
+        if (signal?.aborted) return;
         try {
           const parts = splitLongQuote(item, 450);
           const translatedParts: string[] = [];
           for (const part of parts) {
+            if (signal?.aborted) return;
             const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(part)}&langpair=pl|${encodeURIComponent(targetLang)}&de=kontakt@widokinaraj.pl`;
-            const res = await fetch(url);
+            const res = await fetchWithTimeout(url, {}, 5000, signal);
             if (!res.ok) return;
             const data = (await res.json()) as any;
             const tr = data?.responseData?.translatedText;
@@ -203,7 +242,7 @@ async function fetchBatchTranslation(texts: string[], targetLang: string): Promi
     );
   }
   if (results.some(Boolean)) {
-    return results.map((r, i) => r ?? '');
+    return results.map((r) => r ?? '');
   }
 
   return null;
@@ -212,16 +251,22 @@ async function fetchBatchTranslation(texts: string[], targetLang: string): Promi
 async function translateStringsCached(
   uniqueTexts: string[],
   targetLang: string,
-  onBatchReady?: () => void
+  onBatchReady?: () => void,
+  signal?: AbortSignal
 ): Promise<void> {
   await ensureOfflinePack(targetLang);
+  if (signal?.aborted) return;
+
   const cache = getLangCache(targetLang);
+  const now = Date.now();
   const missing: string[] = [];
   const waiting: Promise<string | null>[] = [];
 
   for (const text of uniqueTexts) {
     if (cache.has(text)) continue;
     const inflightKey = `${targetLang}::${text}`;
+    const until = failedCooldown.get(inflightKey);
+    if (until && now < until) continue;
     const existing = inflightStrings.get(inflightKey);
     if (existing) {
       waiting.push(existing);
@@ -255,12 +300,14 @@ async function translateStringsCached(
     if (currentBatch.length > 0) batches.push(currentBatch);
 
     let anySaved = false;
-    // Stream up to 3 smaller batches concurrently and paint each batch immediately on arrival
-    for (let i = 0; i < batches.length; i += 3) {
-      const slice = batches.slice(i, i + 3);
+    // Stream up to 2 smaller batches concurrently with abort support & failed-string cooldown
+    for (let i = 0; i < batches.length; i += 2) {
+      if (signal?.aborted) break;
+      const slice = batches.slice(i, i + 2);
       await Promise.all(
         slice.map(async (batch) => {
-          const batchPromise = fetchBatchTranslation(batch, targetLang);
+          if (signal?.aborted) return;
+          const batchPromise = fetchBatchTranslation(batch, targetLang, signal);
           batch.forEach((src, idx) => {
             inflightStrings.set(
               `${targetLang}::${src}`,
@@ -269,14 +316,17 @@ async function translateStringsCached(
           });
           try {
             const results = await batchPromise;
-            if (results) {
+            if (results && !signal?.aborted) {
               let batchChanged = false;
               batch.forEach((src, idx) => {
                 const translated = results[idx];
                 if (translated && translated.trim()) {
                   cache.set(src, translated);
+                  failedCooldown.delete(`${targetLang}::${src}`);
                   anySaved = true;
                   batchChanged = true;
+                } else {
+                  failedCooldown.set(`${targetLang}::${src}`, Date.now() + FAILED_COOLDOWN_MS);
                 }
               });
               assembly.forEach((chunks, source) => {
@@ -288,6 +338,8 @@ async function translateStringsCached(
                 }
               });
               if (batchChanged) onBatchReady?.();
+            } else if (!signal?.aborted) {
+              batch.forEach((src) => failedCooldown.set(`${targetLang}::${src}`, Date.now() + FAILED_COOLDOWN_MS));
             }
           } finally {
             batch.forEach((src) => inflightStrings.delete(`${targetLang}::${src}`));
@@ -298,7 +350,7 @@ async function translateStringsCached(
     if (anySaved) persistLangCache(targetLang);
   }
 
-  if (waiting.length > 0) {
+  if (waiting.length > 0 && !signal?.aborted) {
     await Promise.allSettled(waiting);
     onBatchReady?.();
   }
@@ -318,6 +370,9 @@ export function attachDomAutoTranslator(
   let cancelled = false;
   let debounceTimer: number | null = null;
   let isApplying = false;
+  let isRunning = false;
+  let pendingRescan = false;
+  const abortController = new AbortController();
 
   const restorePolish = () => {
     isApplying = true;
@@ -328,6 +383,7 @@ export function attachDomAutoTranslator(
         const orig = originalTextMap.get(node);
         if (orig !== undefined && node.nodeValue !== orig) {
           node.nodeValue = orig;
+          appliedTextMap.set(node, orig);
         }
         node = walker.nextNode() as Text | null;
       }
@@ -351,95 +407,118 @@ export function attachDomAutoTranslator(
 
   const runPass = async () => {
     if (cancelled) return;
+    if (isRunning) {
+      pendingRescan = true;
+      return;
+    }
+    isRunning = true;
 
-    const textNodes: { node: Text; orig: string; core: string }[] = [];
-    const attrTargets: { el: Element; attr: string; orig: string; core: string }[] = [];
-    const uniqueToTranslate = new Set<string>();
-    const cache = getLangCache(targetLang);
+    try {
+      // Load static offline language pack first (fast ~20ms, covers most UI & scriptures!)
+      await ensureOfflinePack(targetLang);
+      if (cancelled) return;
 
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    let node = walker.nextNode() as Text | null;
-    while (node) {
-      const parent = node.parentElement;
-      if (parent && !shouldSkipElement(parent)) {
-        let orig = originalTextMap.get(node);
-        const currentVal = node.nodeValue || '';
-        if (orig === undefined) {
-          orig = currentVal;
-          originalTextMap.set(node, orig);
-        } else {
-          const cachedForOrig = cache.get(orig.trim());
-          const expected = cachedForOrig ? preserveEdgeWhitespace(orig, cachedForOrig) : orig;
-          if (currentVal !== expected && currentVal !== orig) {
+      const textNodes: { node: Text; orig: string; core: string }[] = [];
+      const attrTargets: { el: Element; attr: string; orig: string; core: string }[] = [];
+      const uniqueToTranslate = new Set<string>();
+      const cache = getLangCache(targetLang);
+
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode() as Text | null;
+      while (node) {
+        const parent = node.parentElement;
+        if (parent && !shouldSkipElement(parent)) {
+          let orig = originalTextMap.get(node);
+          const currentVal = node.nodeValue || '';
+          const lastApplied = appliedTextMap.get(node);
+          if (orig === undefined) {
+            orig = currentVal;
+            originalTextMap.set(node, orig);
+          } else if (currentVal !== orig && currentVal !== lastApplied) {
+            // Only treat as new original if React actually changed the text (never our own previous translation!)
             orig = currentVal;
             originalTextMap.set(node, orig);
           }
-        }
-        const core = orig.trim();
-        if (isTranslatableString(core)) {
-          textNodes.push({ node, orig, core });
-          uniqueToTranslate.add(core);
-        }
-      }
-      node = walker.nextNode() as Text | null;
-    }
-
-    root.querySelectorAll('input[placeholder], textarea[placeholder], [title]').forEach((el) => {
-      if (shouldSkipElement(el)) return;
-      let saved = originalAttrMap.get(el);
-      if (!saved) {
-        saved = {};
-        originalAttrMap.set(el, saved);
-      }
-      for (const attr of ['placeholder', 'title']) {
-        const val = el.getAttribute(attr);
-        if (!val) continue;
-        if (saved[attr] === undefined) {
-          saved[attr] = val;
-        }
-        const core = saved[attr].trim();
-        if (isTranslatableString(core)) {
-          attrTargets.push({ el, attr, orig: saved[attr], core });
-          uniqueToTranslate.add(core);
-        }
-      }
-    });
-
-    const applyCachedToDom = () => {
-      if (cancelled) return;
-      isApplying = true;
-      try {
-        for (const item of textNodes) {
-          const translated = cache.get(item.core);
-          if (!translated) continue;
-          const formatted = preserveEdgeWhitespace(item.orig, translated);
-          if (item.node.nodeValue !== formatted) {
-            item.node.nodeValue = formatted;
+          const core = orig.trim();
+          if (isTranslatableString(core)) {
+            textNodes.push({ node, orig, core });
+            uniqueToTranslate.add(core);
           }
         }
-        for (const item of attrTargets) {
-          const translated = cache.get(item.core);
-          if (!translated) continue;
-          if (item.el.getAttribute(item.attr) !== translated) {
-            item.el.setAttribute(item.attr, translated);
+        node = walker.nextNode() as Text | null;
+      }
+
+      root.querySelectorAll('input[placeholder], textarea[placeholder], [title]').forEach((el) => {
+        if (shouldSkipElement(el)) return;
+        let saved = originalAttrMap.get(el);
+        if (!saved) {
+          saved = {};
+          originalAttrMap.set(el, saved);
+        }
+        for (const attr of ['placeholder', 'title']) {
+          const val = el.getAttribute(attr);
+          if (!val) continue;
+          if (saved[attr] === undefined) {
+            saved[attr] = val;
+          }
+          const core = saved[attr].trim();
+          if (isTranslatableString(core)) {
+            attrTargets.push({ el, attr, orig: saved[attr], core });
+            uniqueToTranslate.add(core);
           }
         }
-      } finally {
-        isApplying = false;
-      }
-    };
+      });
 
-    // 1. Instant 0ms pass for all already-cached strings (smooth immediate switch!)
-    applyCachedToDom();
+      const applyCachedToDom = () => {
+        if (cancelled) return;
+        isApplying = true;
+        try {
+          for (const item of textNodes) {
+            const translated = cache.get(item.core);
+            const formatted = translated ? preserveEdgeWhitespace(item.orig, translated) : item.orig;
+            if (item.node.nodeValue !== formatted) {
+              item.node.nodeValue = formatted;
+            }
+            appliedTextMap.set(item.node, formatted);
+          }
+          for (const item of attrTargets) {
+            const translated = cache.get(item.core);
+            const nextAttr = translated || item.orig;
+            if (item.el.getAttribute(item.attr) !== nextAttr) {
+              item.el.setAttribute(item.attr, nextAttr);
+            }
+          }
+        } finally {
+          isApplying = false;
+        }
+      };
 
-    // 2. Fetch remaining missing strings and stream each batch directly into DOM
-    const missingCount = Array.from(uniqueToTranslate).filter((s) => !cache.has(s)).length;
-    if (missingCount > 0) {
-      onStatusChange?.(true);
-      await translateStringsCached(Array.from(uniqueToTranslate), targetLang, applyCachedToDom);
-      if (cancelled) return;
-      onStatusChange?.(false);
+      // 1. Instant 0ms pass for all cached/offline-pack strings
       applyCachedToDom();
+
+      // 2. Fetch remaining missing strings (excluding recent cooldown failures) with AbortController
+      const now = Date.now();
+      const needsFetch = Array.from(uniqueToTranslate).filter((s) => {
+        if (cache.has(s)) return false;
+        const until = failedCooldown.get(`${targetLang}::${s}`);
+        return !until || now >= until;
+      });
+
+      if (needsFetch.length > 0) {
+        onStatusChange?.(true);
+        try {
+          await translateStringsCached(needsFetch, targetLang, applyCachedToDom, abortController.signal);
+        } finally {
+          if (!cancelled) onStatusChange?.(false);
+        }
+        if (!cancelled) applyCachedToDom();
+      }
+    } finally {
+      isRunning = false;
+      if (pendingRescan && !cancelled) {
+        pendingRescan = false;
+        schedulePass();
+      }
     }
   };
 
@@ -449,22 +528,29 @@ export function attachDomAutoTranslator(
     debounceTimer = window.setTimeout(() => {
       debounceTimer = null;
       runPass().catch(() => onStatusChange?.(false));
-    }, 180);
+    }, 350);
   };
 
   runPass().catch(() => onStatusChange?.(false));
 
-  const observer = new MutationObserver(() => {
-    if (!isApplying) schedulePass();
+  const observer = new MutationObserver((mutations) => {
+    if (isApplying || cancelled) return;
+    // Ignore mutations inside data-no-translate (e.g. Loader2 spinner in SectionLanguageBar!)
+    const hasRelevantMutation = mutations.some((m) => {
+      if (m.addedNodes.length === 0) return false;
+      const targetEl = m.target.nodeType === Node.ELEMENT_NODE ? (m.target as Element) : m.target.parentElement;
+      return !shouldSkipElement(targetEl);
+    });
+    if (hasRelevantMutation) schedulePass();
   });
   observer.observe(root, {
     childList: true,
-    subtree: true,
-    characterData: true
+    subtree: true
   });
 
   return () => {
     cancelled = true;
+    abortController.abort();
     if (debounceTimer !== null) window.clearTimeout(debounceTimer);
     observer.disconnect();
     onStatusChange?.(false);
