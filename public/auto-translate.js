@@ -141,4 +141,30 @@
 
   var obs = new MutationObserver(function () { if (!applying) schedule(); });
   obs.observe(document.documentElement, { childList: true, subtree: true });
+
+  window.addEventListener('message', function (ev) {
+    if (ev.data && ev.data.type === 'DROGA365_SET_LANG' && typeof ev.data.lang === 'string') {
+      var next = ev.data.lang.toLowerCase().trim();
+      if (next && next !== lang) {
+        lang = next;
+        document.documentElement.lang = lang;
+        CACHE_KEY = 'droga365_ext_tr_' + lang;
+        try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (e) { cache = {}; }
+        if (lang === 'pl') {
+          applying = true;
+          try {
+            var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            var nd = w.nextNode();
+            while (nd) {
+              var o = origMap.get(nd);
+              if (o !== undefined && nd.nodeValue !== o) nd.nodeValue = o;
+              nd = w.nextNode();
+            }
+          } finally { applying = false; }
+        } else {
+          runPass();
+        }
+      }
+    }
+  });
 })();
