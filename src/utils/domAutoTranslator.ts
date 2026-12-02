@@ -1,11 +1,11 @@
 /**
- * Universal, React-safe DOM Auto-Translator for all 16 languages.
+ * Universal, React-safe DOM Auto-Translator for all 16 languages (v2 — Edge-backed).
  *
- * - Never inserts/removes DOM nodes (only updates Text.nodeValue & placeholder/title),
- *   so React reconciliation remains 100% stable.
- * - Preserves original source text in WeakMaps so switching PL -> EN -> DE -> PL
- *   always translates cleanly from the original text without drift.
- * - Batches unique strings and caches translations in memory + localStorage for instant re-renders.
+ * - Uses server-side /api/translate-batch (Cloudflare Edge with 4-engine failover:
+ *   Gemini / Google GTX / Google Clients5 / Lingva / MyMemory) to avoid browser IP 429 blocks.
+ * - Never caches failed/untranslated responses (prevents poisoning localStorage).
+ * - Never inserts/removes DOM nodes (only updates Text.nodeValue & placeholder/title).
+ * - Preserves original source text in WeakMaps so switching languages is lossless and reversible.
  */
 
 const SKIP_TAGS = new Set([
@@ -23,25 +23,38 @@ const SKIP_TAGS = new Set([
   'VIDEO'
 ]);
 
-const SEP_RAW = '\n[[[§]]]\n';
-const SEP_REGEX = /\s*\[\[\[\s*§\s*\]\]\]\s*/g;
-const MAX_CACHE_ENTRIES = 1500;
+const CACHE_PREFIX = 'droga365_dom_tr_v2_';
+const MAX_CACHE_ENTRIES = 2000;
 
 const originalTextMap = new WeakMap<Text, string>();
 const originalAttrMap = new WeakMap<Element, Record<string, string>>();
 const memoryCache = new Map<string, Map<string, string>>();
-const inflightStrings = new Map<string, Promise<string>>();
+const inflightStrings = new Map<string, Promise<string | null>>();
+
+// Clean up any poisoned v1 cache entries on startup
+try {
+  const toRemove: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('droga365_dom_tr_') && !k.startsWith(CACHE_PREFIX)) {
+      toRemove.push(k);
+    }
+  }
+  toRemove.forEach((k) => localStorage.removeItem(k));
+} catch {
+  // Ignore storage errors
+}
 
 function getLangCache(lang: string): Map<string, string> {
   let cache = memoryCache.get(lang);
   if (cache) return cache;
   cache = new Map<string, string>();
   try {
-    const raw = localStorage.getItem(`droga365_dom_tr_${lang}`);
+    const raw = localStorage.getItem(`${CACHE_PREFIX}${lang}`);
     if (raw) {
       const parsed = JSON.parse(raw) as Record<string, string>;
       for (const [k, v] of Object.entries(parsed)) {
-        cache.set(k, v);
+        if (typeof v === 'string' && v.trim()) cache.set(k, v);
       }
     }
   } catch {
@@ -61,7 +74,7 @@ function persistLangCache(lang: string) {
       : entries;
     const obj: Record<string, string> = {};
     for (const [k, v] of trimmed) obj[k] = v;
-    localStorage.setItem(`droga365_dom_tr_${lang}`, JSON.stringify(obj));
+    localStorage.setItem(`${CACHE_PREFIX}${lang}`, JSON.stringify(obj));
   } catch {
     // Ignore quota errors
   }
@@ -83,64 +96,61 @@ function shouldSkipElement(el: Element | null): boolean {
 function isTranslatableString(text: string): boolean {
   const trimmed = text.trim();
   if (trimmed.length < 2) return false;
-  // Must contain at least two letters (skip pure numbers, dates, URLs, emails, emojis, symbols)
   if (!/[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]{2,}/.test(trimmed)) return false;
   if (/^(https?:\/\/|www\.|mailto:)/i.test(trimmed)) return false;
   if (/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(trimmed)) return false;
-  // Skip short brand codes / technical abbreviations
   if (/^(WnR365|RHZ365|noweRHZ|Biblia365|Droga365|eMBiK365?|Peligrim365|APK|AAB|IPA|PWA|PDF|EPUB|DOCX|POD|QR|AI|CMYK|RGBA|HD|3D|24\/7|KB|MB|GB)$/i.test(trimmed)) {
     return false;
   }
   return true;
 }
 
-async function fetchBatchTranslation(texts: string[], targetLang: string): Promise<string[]> {
+async function fetchBatchTranslation(texts: string[], targetLang: string): Promise<string[] | null> {
   if (texts.length === 0) return [];
-  const joined = texts.join(SEP_RAW);
 
-  // Engine 1: Google Translate GTX (fast, supports sl=auto)
+  // 1. Primary: Cloudflare Edge /api/translate-batch (multi-engine failover, no residential IP 429)
   try {
+    const res = await fetch('/api/translate-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ targetLang, texts })
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { success?: boolean; translations?: string[] };
+      if (data?.success && Array.isArray(data.translations) && data.translations.length === texts.length) {
+        return data.translations;
+      }
+    }
+  } catch {
+    // Fallback below (e.g. local Vite dev server without Pages Functions)
+  }
+
+  // 2. Fallback: direct Google GTX with clean newline separation (1 single request, never burst)
+  try {
+    const joined = texts.map((t) => t.replace(/\r?\n/g, ' ␤ ')).join('\n');
     const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(joined)}`;
     const res = await fetch(url);
     if (res.ok) {
-      const json = await res.json();
+      const json = (await res.json()) as any;
       if (Array.isArray(json) && Array.isArray(json[0])) {
         const full = json[0].map((part: any) => (Array.isArray(part) ? part[0] : '')).join('');
-        const parts = full.split(SEP_REGEX);
-        if (parts.length === texts.length) {
-          return parts.map((p: string, idx: number) => p.trim() || texts[idx]);
+        const lines = full.split(/\r?\n/);
+        if (lines.length === texts.length) {
+          return lines.map((l: string) => l.replace(/\s*␤\s*/g, '\n').trim());
         }
       }
     }
   } catch {
-    // Fallback below
+    // Do NOT cache failed requests
   }
 
-  // Fallback: translate individually (parallel, limited)
-  return Promise.all(
-    texts.map(async (item) => {
-      try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(item)}`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const json = await res.json();
-          if (Array.isArray(json) && Array.isArray(json[0])) {
-            const full = json[0].map((part: any) => (Array.isArray(part) ? part[0] : '')).join('').trim();
-            if (full) return full;
-          }
-        }
-      } catch {
-        // Keep original
-      }
-      return item;
-    })
-  );
+  return null;
 }
 
 async function translateStringsCached(uniqueTexts: string[], targetLang: string): Promise<void> {
   const cache = getLangCache(targetLang);
   const missing: string[] = [];
-  const waiting: Promise<string>[] = [];
+  const waiting: Promise<string | null>[] = [];
 
   for (const text of uniqueTexts) {
     if (cache.has(text)) continue;
@@ -154,48 +164,52 @@ async function translateStringsCached(uniqueTexts: string[], targetLang: string)
   }
 
   if (missing.length > 0) {
-    // Split into smart batches <= 1400 chars and <= 20 items
     const batches: string[][] = [];
     let currentBatch: string[] = [];
     let currentLen = 0;
 
     for (const str of missing) {
-      if (currentBatch.length >= 20 || (currentLen + str.length > 1400 && currentBatch.length > 0)) {
+      if (currentBatch.length >= 25 || (currentLen + str.length > 1500 && currentBatch.length > 0)) {
         batches.push(currentBatch);
         currentBatch = [];
         currentLen = 0;
       }
       currentBatch.push(str);
-      currentLen += str.length + SEP_RAW.length;
+      currentLen += str.length + 4;
     }
     if (currentBatch.length > 0) batches.push(currentBatch);
 
-    // Run up to 3 batches concurrently
-    for (let i = 0; i < batches.length; i += 3) {
-      const slice = batches.slice(i, i + 3);
+    let anySaved = false;
+    // Run up to 2 batches concurrently to stay gentle on upstream engines
+    for (let i = 0; i < batches.length; i += 2) {
+      const slice = batches.slice(i, i + 2);
       await Promise.all(
         slice.map(async (batch) => {
           const batchPromise = fetchBatchTranslation(batch, targetLang);
           batch.forEach((src, idx) => {
             inflightStrings.set(
               `${targetLang}::${src}`,
-              batchPromise.then((res) => res[idx] || src)
+              batchPromise.then((res) => (res ? res[idx] : null))
             );
           });
           try {
             const results = await batchPromise;
-            batch.forEach((src, idx) => {
-              const translated = results[idx] || src;
-              cache.set(src, translated);
-              inflightStrings.delete(`${targetLang}::${src}`);
-            });
-          } catch {
+            if (results) {
+              batch.forEach((src, idx) => {
+                const translated = results[idx];
+                if (translated && translated.trim()) {
+                  cache.set(src, translated);
+                  anySaved = true;
+                }
+              });
+            }
+          } finally {
             batch.forEach((src) => inflightStrings.delete(`${targetLang}::${src}`));
           }
         })
       );
     }
-    persistLangCache(targetLang);
+    if (anySaved) persistLangCache(targetLang);
   }
 
   if (waiting.length > 0) {
@@ -267,7 +281,6 @@ export function attachDomAutoTranslator(
           orig = currentVal;
           originalTextMap.set(node, orig);
         } else {
-          // If React updated the text node to a brand-new string (not our cached translation), capture new original
           const cachedForOrig = cache.get(orig.trim());
           const expected = cachedForOrig ? preserveEdgeWhitespace(orig, cachedForOrig) : orig;
           if (currentVal !== expected && currentVal !== orig) {
@@ -344,7 +357,6 @@ export function attachDomAutoTranslator(
     }, 180);
   };
 
-  // Initial pass
   runPass().catch(() => onStatusChange?.(false));
 
   const observer = new MutationObserver(() => {
