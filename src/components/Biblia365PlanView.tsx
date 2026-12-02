@@ -27,7 +27,7 @@ export const Biblia365PlanView: React.FC<Props> = ({ currentLang = 'pl', theme =
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const planUrl = 'https://biblia365plan.pages.dev';
+  const planUrl = `https://biblia365plan.pages.dev/?lang=${encodeURIComponent(currentLang)}&theme=${theme}`;
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

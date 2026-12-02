@@ -26,7 +26,7 @@ export const MszaView: React.FC<Props> = () => {
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const mszaUrl = 'https://msza.pages.dev';
+  const mszaUrl = `https://msza.pages.dev/?lang=${encodeURIComponent(currentLang)}&theme=${theme}`;
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

@@ -27,7 +27,7 @@ export const AlexPlayerView: React.FC<Props> = ({ currentLang = 'pl', theme = 'l
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const playerUrl = 'https://widoki-alex-player.pages.dev';
+  const playerUrl = `https://widoki-alex-player.pages.dev/?lang=${encodeURIComponent(currentLang)}&theme=${theme}`;
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

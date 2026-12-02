@@ -37,7 +37,7 @@ export const HistadaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const histadaUrl = 'https://histada-app.pages.dev';
+  const histadaUrl = `https://histada-app.pages.dev/?lang=${encodeURIComponent(currentLang)}&theme=${theme}`;
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

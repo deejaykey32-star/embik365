@@ -26,7 +26,7 @@ export const PiekloNieboView: React.FC<Props> = () => {
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const targetUrl = 'https://pieklo-niebo.pages.dev';
+  const targetUrl = `https://pieklo-niebo.pages.dev/?lang=${encodeURIComponent(currentLang)}&theme=${theme}`;
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

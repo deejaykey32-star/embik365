@@ -26,7 +26,7 @@ export const Peligrim365View: React.FC<Props> = () => {
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const targetUrl = 'https://peligrim365.pages.dev';
+  const targetUrl = `https://peligrim365.pages.dev/?lang=${encodeURIComponent(currentLang)}&theme=${theme}`;
 
   const handleReload = () => {
     setIframeKey(k => k + 1);
