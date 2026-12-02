@@ -59,18 +59,48 @@
     return map;
   }
 
+  function splitLongQuote(text, maxLen) {
+    if (text.length <= maxLen) return [text];
+    var chunks = [];
+    var blocks = text.split(/\n+/);
+    for (var b = 0; b < blocks.length; b++) {
+      var para = blocks[b].trim();
+      if (!para) continue;
+      if (para.length <= maxLen) {
+        chunks.push(para);
+        continue;
+      }
+      var sentences = para.split(/(?<=[.!?])\s+/);
+      var current = '';
+      for (var s = 0; s < sentences.length; s++) {
+        var sentence = sentences[s];
+        if (!current) current = sentence;
+        else if (current.length + 1 + sentence.length <= maxLen) current += ' ' + sentence;
+        else {
+          chunks.push(current);
+          current = sentence;
+        }
+      }
+      if (current) {
+        if (current.length > maxLen) {
+          for (var i = 0; i < current.length; i += maxLen) chunks.push(current.slice(i, i + maxLen));
+        } else chunks.push(current);
+      }
+    }
+    return chunks.length ? chunks : [text];
+  }
+
   function saveCache(lang) {
     try {
       var map = memoryCache[lang];
       if (!map) return;
-      var keys = Object.keys(map);
-      if (keys.length > 1500) {
-        var trimmed = {};
-        keys.slice(keys.length - 1500).forEach(function (k) { trimmed[k] = map[k]; });
-        map = trimmed;
-        memoryCache[lang] = map;
-      }
-      localStorage.setItem(CACHE_PREFIX + lang, JSON.stringify(map));
+      var persisted = {};
+      var keys = Object.keys(map).filter(function (k) {
+        return k.length <= 600 && map[k] && String(map[k]).length <= 800;
+      });
+      var kept = keys.length > 1500 ? keys.slice(keys.length - 1500) : keys;
+      kept.forEach(function (k) { persisted[k] = map[k]; });
+      localStorage.setItem(CACHE_PREFIX + lang, JSON.stringify(persisted));
     } catch (e) {}
   }
 
@@ -174,9 +204,16 @@
     var missing = Object.keys(missingSet);
     if (missing.length > 0) {
       var changed = false;
-      for (var i = 0; i < missing.length; i += 25) {
+      var assembly = {};
+      var pieces = [];
+      missing.forEach(function (text) {
+        var chunks = splitLongQuote(text, 450);
+        if (chunks.length > 1) assembly[text] = chunks;
+        pieces = pieces.concat(chunks);
+      });
+      for (var i = 0; i < pieces.length; i += 25) {
         if (currentLang !== lang) return;
-        var batch = missing.slice(i, i + 25);
+        var batch = pieces.slice(i, i + 25);
         var translated = await translateBatch(batch, lang);
         if (translated) {
           for (var j = 0; j < batch.length; j++) {
@@ -187,6 +224,14 @@
           }
         }
       }
+      Object.keys(assembly).forEach(function (source) {
+        var chunks = assembly[source];
+        if (cache[source]) return;
+        if (chunks.every(function (chunk) { return cache[chunk] && String(cache[chunk]).trim(); })) {
+          cache[source] = chunks.map(function (chunk) { return String(cache[chunk]).trim(); }).join(' ');
+          changed = true;
+        }
+      });
       if (changed) saveCache(lang);
     }
 

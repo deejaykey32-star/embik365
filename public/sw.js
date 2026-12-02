@@ -1,4 +1,4 @@
-const VERSION = 'v11-2026-12-02-offline-sections';
+const VERSION = 'v12-2026-12-02-long-quotes';
 const SHELL_CACHE = `droga365-shell-${VERSION}`;
 const ASSET_CACHE = `droga365-assets-${VERSION}`;
 const RUNTIME_CACHE = `droga365-runtime-${VERSION}`;

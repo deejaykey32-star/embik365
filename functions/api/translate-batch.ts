@@ -27,6 +27,22 @@ async function translateSingleWorkersAi(
   return typeof translated === 'string' && translated.trim() ? translated.trim() : null;
 }
 
+/** M2M100 keeps only the first few hundred tokens, so a long scripture quote must be split. */
+async function translateLongWorkersAi(
+  ai: NonNullable<Env['AI']>,
+  text: string,
+  targetLang: string
+): Promise<string | null> {
+  const parts = splitForMyMemory(text, 420);
+  const out: string[] = [];
+  for (const part of parts) {
+    const translated = await translateSingleWorkersAi(ai, part, targetLang);
+    if (!translated) return null;
+    out.push(translated);
+  }
+  return out.join(' ');
+}
+
 function splitForMyMemory(text: string, maxLen = 450): string[] {
   if (text.length <= maxLen) return [text];
   const sentences = text.split(/(?<=[.!?])\s+/);
@@ -174,7 +190,10 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
           await Promise.all(
             slice.map(async (origIdx) => {
               try {
-                const tr = await translateSingleWorkersAi(context.env.AI!, texts[origIdx], targetLang);
+                const source = texts[origIdx];
+                const tr = source.length > 420
+                  ? await translateLongWorkersAi(context.env.AI!, source, targetLang)
+                  : await translateSingleWorkersAi(context.env.AI!, source, targetLang);
                 if (tr) results[origIdx] = tr;
               } catch {
                 // fallback below
@@ -194,15 +213,21 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       const stillMissing = missIndices.filter((i) => !results[i]);
       if (stillMissing.length > 0) {
         try {
-          const gtx = await translateViaGoogleGtxBatch(
-            stillMissing.map((i) => texts[i]),
-            targetLang
-          );
-          if (gtx) {
+          const expanded: string[] = [];
+          const spans: { origIdx: number; count: number }[] = [];
+          for (const origIdx of stillMissing) {
+            const parts = splitForMyMemory(texts[origIdx], 800);
+            spans.push({ origIdx, count: parts.length });
+            expanded.push(...parts);
+          }
+          const gtx = await translateViaGoogleGtxBatch(expanded, targetLang);
+          if (gtx && gtx.length === expanded.length) {
             engineUsed = 'google-gtx';
-            stillMissing.forEach((origIdx, j) => {
-              results[origIdx] = gtx[j];
-            });
+            let cursor = 0;
+            for (const span of spans) {
+              results[span.origIdx] = gtx.slice(cursor, cursor + span.count).join(' ');
+              cursor += span.count;
+            }
           }
         } catch {
           // try MyMemory

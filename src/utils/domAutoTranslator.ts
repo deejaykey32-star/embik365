@@ -68,7 +68,7 @@ function persistLangCache(lang: string) {
   const cache = memoryCache.get(lang);
   if (!cache) return;
   try {
-    const entries = Array.from(cache.entries());
+    const entries = Array.from(cache.entries()).filter(([key, value]) => key.length <= 600 && value.length <= 800);
     const trimmed = entries.length > MAX_CACHE_ENTRIES
       ? entries.slice(entries.length - MAX_CACHE_ENTRIES)
       : entries;
@@ -91,6 +91,37 @@ function shouldSkipElement(el: Element | null): boolean {
     cur = cur.parentElement;
   }
   return false;
+}
+
+/** Long scripture quotes exceed the model window, so they are translated in pieces and joined. */
+export function splitLongQuote(text: string, maxLen = 450): string[] {
+  if (text.length <= maxLen) return [text];
+  const chunks: string[] = [];
+  const blocks = text.split(/\n+/);
+  for (const block of blocks) {
+    const para = block.trim();
+    if (!para) continue;
+    if (para.length <= maxLen) {
+      chunks.push(para);
+      continue;
+    }
+    const sentences = para.split(/(?<=[.!?])\s+/);
+    let current = '';
+    for (const sentence of sentences) {
+      if (!current) current = sentence;
+      else if (current.length + 1 + sentence.length <= maxLen) current += ' ' + sentence;
+      else {
+        chunks.push(current);
+        current = sentence;
+      }
+    }
+    if (current) {
+      if (current.length > maxLen) {
+        for (let i = 0; i < current.length; i += maxLen) chunks.push(current.slice(i, i + maxLen));
+      } else chunks.push(current);
+    }
+  }
+  return chunks.length > 0 ? chunks : [text];
 }
 
 function isTranslatableString(text: string): boolean {
@@ -153,15 +184,18 @@ async function fetchBatchTranslation(texts: string[], targetLang: string): Promi
     await Promise.all(
       slice.map(async (item, offset) => {
         try {
-          const snippet = item.length > 450 ? item.slice(0, 450) : item;
-          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(snippet)}&langpair=pl|${encodeURIComponent(targetLang)}&de=kontakt@widokinaraj.pl`;
-          const res = await fetch(url);
-          if (!res.ok) return;
-          const data = (await res.json()) as any;
-          const tr = data?.responseData?.translatedText;
-          if (tr && typeof tr === 'string' && !tr.includes('MYMEMORY WARNING') && !tr.includes('QUERY LENGTH LIMIT')) {
-            results[start + offset] = tr.trim();
+          const parts = splitLongQuote(item, 450);
+          const translatedParts: string[] = [];
+          for (const part of parts) {
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(part)}&langpair=pl|${encodeURIComponent(targetLang)}&de=kontakt@widokinaraj.pl`;
+            const res = await fetch(url);
+            if (!res.ok) return;
+            const data = (await res.json()) as any;
+            const tr = data?.responseData?.translatedText;
+            if (!tr || typeof tr !== 'string' || tr.includes('MYMEMORY WARNING') || tr.includes('QUERY LENGTH LIMIT')) return;
+            translatedParts.push(tr.trim());
           }
+          results[start + offset] = translatedParts.join(' ');
         } catch {
           // leave null
         }
@@ -193,11 +227,19 @@ async function translateStringsCached(uniqueTexts: string[], targetLang: string)
   }
 
   if (missing.length > 0) {
+    const assembly = new Map<string, string[]>();
+    const pieces: string[] = [];
+    for (const text of missing) {
+      const chunks = splitLongQuote(text, 450);
+      if (chunks.length > 1) assembly.set(text, chunks);
+      pieces.push(...chunks);
+    }
+
     const batches: string[][] = [];
     let currentBatch: string[] = [];
     let currentLen = 0;
 
-    for (const str of missing) {
+    for (const str of pieces) {
       if (currentBatch.length >= 25 || (currentLen + str.length > 1500 && currentBatch.length > 0)) {
         batches.push(currentBatch);
         currentBatch = [];
@@ -228,6 +270,13 @@ async function translateStringsCached(uniqueTexts: string[], targetLang: string)
                 const translated = results[idx];
                 if (translated && translated.trim()) {
                   cache.set(src, translated);
+                  anySaved = true;
+                }
+              });
+              assembly.forEach((chunks, source) => {
+                if (cache.has(source)) return;
+                if (chunks.every((chunk) => cache.get(chunk)?.trim())) {
+                  cache.set(source, chunks.map((chunk) => cache.get(chunk)!.trim()).join(' '));
                   anySaved = true;
                 }
               });
