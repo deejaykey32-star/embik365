@@ -52,7 +52,7 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
     <p style="font-size: 16px; line-height: 1.7; margin-bottom: 16px;">
       Roczny cykl aplikacji rozpoczyna się <strong>25 grudnia</strong> (w Uroczystość Narodzenia Pańskiego) i biegnie nieprzerwanie do <strong>24 grudnia</strong> (Wigilii). Każdego dnia otrzymujesz nową porcję strawy duchowej, rozważań, modlitw i świadectwa.
     </p>
-    <p style="font-size: 15px; line-height: 1.7; color: #78350f; background: rgba(180,83,9,0.08); padding: 12px 18px; border-left: 4px solid #b45309; border-radius: 0 12px 12px 0;">
+    <p class="portal-callout">
       Wybierz interesującą Cię sekcję poniżej lub kliknij w ilustrację bądź opis, aby przejść bezpośrednio do wybranego tomu.
     </p>
   `,

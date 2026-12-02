@@ -20,9 +20,9 @@
     --c-card-muted: #faf5ee;
     --c-border: #e3d6c7;
     --c-border-strong: #c9b49b;
-    --c-text: #1c150f;
-    --c-text-soft: #3a2e22;
-    --c-text-muted: #5c4c3b;
+    --c-text: #140e09;
+    --c-text-soft: #2a2118;
+    --c-text-muted: #4a3b2c;
     --c-accent: #8c4d14;
     --c-accent-strong: #6d390c;
     --c-accent-soft: #f4e6d3;
@@ -44,9 +44,9 @@
     --c-card-muted: #172031;
     --c-border: #253247;
     --c-border-strong: #394a66;
-    --c-text: #f3f6fb;
-    --c-text-soft: #dde4ef;
-    --c-text-muted: #a9b6ca;
+    --c-text: #f7f9fc;
+    --c-text-soft: #e6edf6;
+    --c-text-muted: #c5d0e2;
     --c-accent: #fbbf24;
     --c-accent-strong: #fcd34d;
     --c-accent-soft: rgba(251, 191, 36, 0.16);
@@ -811,4 +811,69 @@ option {
 :root:not(.dark) .app-reading-content [style*="color:rgb(255"],
 :root:not(.dark) .app-reading-content [style*="color: rgb(255"] {
   color: var(--c-text) !important;
+}
+
+/* Jasny motyw: blade szarości Tailwind (stone/zinc/gray/slate 400–500) spadają poniżej WCAG */
+:root:not(.dark) :is(
+  .text-stone-400,
+  .text-stone-500,
+  .text-zinc-400,
+  .text-zinc-500,
+  .text-gray-400,
+  .text-gray-500,
+  .text-slate-400,
+  .text-slate-500,
+  .text-neutral-400,
+  .text-neutral-500
+) {
+  color: var(--c-text-soft) !important;
+}
+
+/* Ciemny motyw: ciemny atrament zostawiony bez wariantu dark: */
+.dark :is(
+  .text-stone-700,
+  .text-stone-800,
+  .text-stone-900,
+  .text-zinc-700,
+  .text-zinc-800,
+  .text-zinc-900,
+  .text-gray-700,
+  .text-gray-800,
+  .text-gray-900,
+  .text-slate-700,
+  .text-slate-800,
+  .text-slate-900,
+  .text-neutral-700,
+  .text-neutral-800,
+  .text-neutral-900
+) {
+  color: var(--c-text) !important;
+}
+
+.dark .prose :where(p, li, span, strong, em, div, blockquote, h1, h2, h3, h4)[style*="color"],
+.dark .rich-text-content :where(p, li, span, strong, em, div, blockquote, h1, h2, h3, h4)[style*="color"],
+.dark .app-reading-content :where(p, li, span, strong, em, div, blockquote, h1, h2, h3, h4)[style*="color"] {
+  color: var(--c-text) !important;
+}
+
+.dark .prose :where(p, div, blockquote)[style*="background"],
+.dark .rich-text-content :where(p, div, blockquote)[style*="background"],
+.dark .app-reading-content :where(p, div, blockquote)[style*="background"] {
+  background-color: rgba(251, 191, 36, 0.16) !important;
+}
+
+.portal-callout {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #3a2710;
+  background: rgba(180, 83, 9, 0.1);
+  padding: 12px 18px;
+  border-left: 4px solid #9a3412;
+  border-radius: 0 12px 12px 0;
+}
+
+.dark .portal-callout {
+  color: #f8f1e4;
+  background: rgba(251, 191, 36, 0.16);
+  border-left-color: #fbbf24;
 }

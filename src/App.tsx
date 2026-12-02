@@ -111,10 +111,16 @@ export default function App() {
   const [activeSectionId, setActiveSectionId] = useState<SectionId>(initialRoute.sectionId);
   const [currentDate, setCurrentDate] = useState<CycleDate>(initialRoute.date);
 
-  // Universal auto-translation across ALL sections, headers, navigation, modals and footer
+  // Universal auto-translation across ALL sections, headers, navigation, modals, iframes and footer
   useEffect(() => {
     const rootEl = document.getElementById('root');
     if (!rootEl) return;
+    // Also notify any embedded section iframes of the active language
+    document.querySelectorAll('iframe').forEach((frame) => {
+      try {
+        frame.contentWindow?.postMessage({ type: 'DROGA365_SET_LANG', lang: currentLang }, '*');
+      } catch {}
+    });
     return attachDomAutoTranslator(rootEl, currentLang);
   }, [currentLang, activeSectionId]);
 
