@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build-android:
-    name: Build Android APK & AAB (v3.0.0)
+    name: Build Android APK & AAB (v3.1.0)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -56,13 +56,13 @@ jobs:
       - name: Upload Android APK & AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: droga365-android-v3.0.0
+          name: droga365-android-v3.1.0
           path: |
             mobile-dist/droga365.apk
             mobile-dist/droga365.aab
 
   build-ios-ipa:
-    name: Build iOS IPA (v3.0.0)
+    name: Build iOS IPA (v3.1.0)
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -97,7 +97,7 @@ jobs:
       - name: Upload iOS IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: droga365-ios-ipa-v3.0.0
+          name: droga365-ios-ipa-v3.1.0
           path: mobile-dist/droga365.ipa
 
   publish-release:
@@ -108,22 +108,22 @@ jobs:
       - name: Download Android artifact
         uses: actions/download-artifact@v4
         with:
-          name: droga365-android-v3.0.0
+          name: droga365-android-v3.1.0
           path: release-files
 
       - name: Download iOS IPA artifact
         uses: actions/download-artifact@v4
         with:
-          name: droga365-ios-ipa-v3.0.0
+          name: droga365-ios-ipa-v3.1.0
           path: release-files
 
-      - name: Create or Update GitHub Release v3.0.0
+      - name: Create or Update GitHub Release v3.1.0
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.0
-          name: "Droga365 v3.0.0 — Android (APK/AAB) + iOS (IPA) + PWA"
+          tag_name: v3.1.0
+          name: "Droga365 v3.1.0 — Android (APK/AAB) + iOS (IPA) + PWA (16 języków)"
           body: |
-            Pakiet aplikacji mobilnych **Droga365 – Widoki na Raj (v3.0.0)**:
+            Pakiet aplikacji mobilnych **Droga365 – Widoki na Raj (v3.1.0 — 16 języków w każdej sekcji)**:
             - **Android APK** (`droga365.apk`) — bezpośrednia instalacja na telefonach, tabletach i składanych urządzeniach Android 5+
             - **Android AAB** (`droga365.aab`) — pakiet do publikacji w Google Play
             - **iOS / iPhone / iPad IPA** (`droga365.ipa`) — natywny wrapper SwiftUI/WKWebView (do podpisu przez AltStore / SideStore / Sideloadly / Xcode / TestFlight)

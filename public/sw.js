@@ -1,4 +1,4 @@
-const VERSION = 'v6-2026-12-02-v3-responsive';
+const VERSION = 'v7-2026-12-02-v3.1-all-langs';
 const SHELL_CACHE = `droga365-shell-${VERSION}`;
 const ASSET_CACHE = `droga365-assets-${VERSION}`;
 const RUNTIME_CACHE = `droga365-runtime-${VERSION}`;

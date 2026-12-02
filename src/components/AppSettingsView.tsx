@@ -56,7 +56,7 @@ const APP_PACKAGES = {
   legacyAab: { href: '/downloads/rozaniec-historii-zbawienia.aab', name: 'rozaniec-historii-zbawienia.aab', size: '145 KB' }
 };
 
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.1.0';
 
 function detectPlatform(): Platform {
   if (typeof navigator === 'undefined') return 'desktop';

@@ -25,11 +25,14 @@ struct ContentView: View {
     @State private var reloadTrigger = UUID()
 
     private let startURL: URL = {
-        let lang = Locale.preferredLanguages.first?.lowercased() ?? "pl"
-        if lang.hasPrefix("pl") {
-            return URL(string: "https://widokinaraj.pl/?source=ios")!
+        let supported: Set<String> = ["pl", "en", "es", "it", "de", "fr", "pt", "uk", "la", "cs", "sk", "hu", "ro", "lt", "el", "ru"]
+        let raw = Locale.preferredLanguages.first?.lowercased() ?? "pl"
+        let code = String(raw.prefix(2))
+        let lang = supported.contains(code) ? code : "en"
+        if lang == "pl" {
+            return URL(string: "https://widokinaraj.pl/?source=ios&lang=pl")!
         }
-        return URL(string: "https://viewsofparadise.pl/?source=ios")!
+        return URL(string: "https://viewsofparadise.pl/?source=ios&lang=\(lang)")!
     }()
 
     var body: some View {

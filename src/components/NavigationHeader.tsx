@@ -224,7 +224,7 @@ export const NavigationHeader: React.FC<Props> = ({
               </button>
             )}
 
-            <label className="ui-btn px-2 gap-1 hidden xs:inline-flex" title="Język aplikacji i tłumaczenia">
+            <label className="ui-btn px-2 gap-1 inline-flex" title="Język aplikacji i tłumaczenia (16 języków)">
               <span className="sr-only">Wybierz język</span>
               <span aria-hidden="true">{currentLangObj.flag}</span>
               <select
@@ -235,7 +235,7 @@ export const NavigationHeader: React.FC<Props> = ({
               >
                 {SUPPORTED_LANGUAGES.map(lang => (
                   <option key={lang.code} value={lang.code} className="bg-[var(--c-card)] text-[var(--c-text)]">
-                    {lang.code.toUpperCase()}
+                    {lang.flag} {lang.nativeName} ({lang.code.toUpperCase()})
                   </option>
                 ))}
               </select>

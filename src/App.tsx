@@ -20,6 +20,7 @@ import { NowyRhzView } from './components/NowyRhzView';
 import { RadioView } from './components/RadioView';
 import { VideoStudioView } from './components/VideoStudioView';
 import { AppSettingsView } from './components/AppSettingsView';
+import { SectionLanguageBar } from './components/SectionLanguageBar';
 import { saveHomePageConfig, getHomePageConfig } from './utils/homePageConfig';
 import { CalendarModal } from './components/CalendarModal';
 import { AdminPanel } from './components/AdminPanel';
@@ -98,6 +99,10 @@ export default function App() {
     setCurrentLang(lang);
     try {
       localStorage.setItem('drogowskazy_lang', lang);
+      document.documentElement.lang = lang === 'pl' ? 'pl-PL' : lang;
+      const url = new URL(window.location.href);
+      url.searchParams.set('lang', lang);
+      window.history.replaceState({}, '', url.toString());
     } catch {}
   };
 
@@ -591,8 +596,13 @@ export default function App() {
         hiddenSectionIds={hiddenSectionIds}
       />
 
-      {/* 3. Main Content: Info365 vs Flipbook vs Standard Reader vs AppSettings */}
+      {/* 3. Main Content: Universal Language Bar + Active Section */}
       <main id="main-content" className="flex-1 w-full min-w-0 pb-28 sm:pb-20">
+        <SectionLanguageBar
+          currentLang={currentLang}
+          onLanguageChange={handleLanguageChange}
+          sectionName={activeSection.name}
+        />
         {activeSectionId === 'info365' ? (
           <Info365View
             key={`info365-${currentLang}`}
