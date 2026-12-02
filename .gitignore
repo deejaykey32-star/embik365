@@ -21,6 +21,7 @@ generator_qr/
 src/pdf/
 public/pdf/
 public/uploads/
+uploads/
 public/pliki/
 public/*.docx
 *.pdf
