@@ -224,7 +224,7 @@ export const NavigationHeader: React.FC<Props> = ({
               </button>
             )}
 
-            <label className="ui-btn px-2 gap-1 inline-flex" title="Język aplikacji i tłumaczenia (16 języków)">
+            <label className="ui-btn px-2 gap-1 inline-flex" title="Język aplikacji i tłumaczenia (16 języków)" data-no-translate="true">
               <span className="sr-only">Wybierz język</span>
               <span aria-hidden="true">{currentLangObj.flag}</span>
               <select

@@ -21,6 +21,7 @@ import { RadioView } from './components/RadioView';
 import { VideoStudioView } from './components/VideoStudioView';
 import { AppSettingsView } from './components/AppSettingsView';
 import { SectionLanguageBar } from './components/SectionLanguageBar';
+import { attachDomAutoTranslator } from './utils/domAutoTranslator';
 import { saveHomePageConfig, getHomePageConfig } from './utils/homePageConfig';
 import { CalendarModal } from './components/CalendarModal';
 import { AdminPanel } from './components/AdminPanel';
@@ -105,6 +106,13 @@ export default function App() {
       window.history.replaceState({}, '', url.toString());
     } catch {}
   };
+
+  // Universal auto-translation across ALL sections, headers, navigation, modals and footer
+  useEffect(() => {
+    const rootEl = document.getElementById('root');
+    if (!rootEl) return;
+    return attachDomAutoTranslator(rootEl, currentLang);
+  }, [currentLang, activeSectionId]);
 
   // 3. Current Section & Date initialized from URL slug
   const [activeSectionId, setActiveSectionId] = useState<SectionId>(initialRoute.sectionId);

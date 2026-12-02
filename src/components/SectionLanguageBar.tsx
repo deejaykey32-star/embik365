@@ -20,6 +20,7 @@ export const SectionLanguageBar: React.FC<SectionLanguageBarProps> = ({
       className="w-full bg-[var(--c-surface)]/80 border-b border-[var(--c-border)] px-2 sm:px-4 py-1.5"
       role="region"
       aria-label="Wybór języka sekcji"
+      data-no-translate="true"
     >
       <div className="max-w-7xl mx-auto flex items-center gap-2 min-w-0">
         <label className="inline-flex items-center gap-1.5 shrink-0 text-xs font-semibold text-[var(--c-text)] bg-[var(--c-card)] border border-[var(--c-border)] rounded-lg px-2 py-1">

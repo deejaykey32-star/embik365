@@ -13,22 +13,22 @@
     --font-heading: 'Cinzel', serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-    /* Jednolita paleta aplikacji – motyw jasny (pergamin) */
+    /* Jednolita paleta aplikacji – motyw jasny (pergamin, wysoki kontrast WCAG AA/AAA) */
     --c-bg: #faf8f5;
     --c-surface: #f5efe6;
     --c-card: #ffffff;
     --c-card-muted: #faf5ee;
     --c-border: #e3d6c7;
-    --c-border-strong: #d2bfa9;
-    --c-text: #2a221b;
-    --c-text-soft: #4d3d2e;
-    --c-text-muted: #75644f;
-    --c-accent: #9a5b22;
-    --c-accent-strong: #7c4517;
+    --c-border-strong: #c9b49b;
+    --c-text: #1c150f;
+    --c-text-soft: #3a2e22;
+    --c-text-muted: #5c4c3b;
+    --c-accent: #8c4d14;
+    --c-accent-strong: #6d390c;
     --c-accent-soft: #f4e6d3;
     --c-accent-contrast: #ffffff;
     --c-focus: #d97706;
-    --c-header: rgba(253, 251, 247, 0.92);
+    --c-header: rgba(253, 251, 247, 0.94);
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
@@ -36,23 +36,23 @@
     color-scheme: light;
   }
 
-  /* Motyw ciemny (onyks) */
+  /* Motyw ciemny (onyks, wysoki kontrast WCAG AA/AAA) */
   .dark {
     --c-bg: #070b12;
     --c-surface: #0d121c;
     --c-card: #121925;
     --c-card-muted: #172031;
-    --c-border: #232e42;
-    --c-border-strong: #33415a;
-    --c-text: #eef2f7;
-    --c-text-soft: #cfd8e3;
-    --c-text-muted: #94a3b8;
-    --c-accent: #f59e0b;
-    --c-accent-strong: #fbbf24;
-    --c-accent-soft: rgba(245, 158, 11, 0.14);
-    --c-accent-contrast: #1a1206;
+    --c-border: #253247;
+    --c-border-strong: #394a66;
+    --c-text: #f3f6fb;
+    --c-text-soft: #dde4ef;
+    --c-text-muted: #a9b6ca;
+    --c-accent: #fbbf24;
+    --c-accent-strong: #fcd34d;
+    --c-accent-soft: rgba(251, 191, 36, 0.16);
+    --c-accent-contrast: #120c04;
     --c-focus: #fbbf24;
-    --c-header: rgba(9, 13, 21, 0.92);
+    --c-header: rgba(9, 13, 21, 0.94);
     color-scheme: dark;
   }
 
@@ -730,4 +730,85 @@ a.qr-code-embed-card:hover,
     color: var(--c-text);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-accent) 25%, transparent);
   }
+}
+
+/* ============================================================
+   Globalna ochrona kontrastu czcionek (Light Mode & Dark Mode)
+   ============================================================ */
+input, textarea, select {
+  color: var(--c-text);
+}
+input::placeholder, textarea::placeholder {
+  color: var(--c-text-muted);
+  opacity: 0.85;
+}
+option {
+  background-color: var(--c-card);
+  color: var(--c-text);
+}
+
+/* Czytelność importowanych treści HTML/DOCX w trybie jasnym i ciemnym */
+.rich-text-content,
+.app-reading-content {
+  color: var(--c-text);
+}
+.rich-text-content a,
+.app-reading-content a {
+  color: var(--c-accent);
+}
+.rich-text-content h1,
+.rich-text-content h2,
+.rich-text-content h3,
+.rich-text-content h4,
+.app-reading-content h1,
+.app-reading-content h2,
+.app-reading-content h3,
+.app-reading-content h4 {
+  color: var(--c-text);
+}
+
+/* Dark mode: nadpisanie czarnych/ciemnych kolorów inline z importowanego HTML */
+.dark .rich-text-content [style*="color:#0"],
+.dark .rich-text-content [style*="color: #0"],
+.dark .rich-text-content [style*="color:#1"],
+.dark .rich-text-content [style*="color: #1"],
+.dark .rich-text-content [style*="color:#2"],
+.dark .rich-text-content [style*="color: #2"],
+.dark .rich-text-content [style*="color:#3"],
+.dark .rich-text-content [style*="color: #3"],
+.dark .rich-text-content [style*="color:black"],
+.dark .rich-text-content [style*="color: black"],
+.dark .rich-text-content [style*="color:rgb(0"],
+.dark .rich-text-content [style*="color: rgb(0"],
+.dark .app-reading-content [style*="color:#0"],
+.dark .app-reading-content [style*="color: #0"],
+.dark .app-reading-content [style*="color:#1"],
+.dark .app-reading-content [style*="color: #1"],
+.dark .app-reading-content [style*="color:#2"],
+.dark .app-reading-content [style*="color: #2"],
+.dark .app-reading-content [style*="color:#3"],
+.dark .app-reading-content [style*="color: #3"],
+.dark .app-reading-content [style*="color:black"],
+.dark .app-reading-content [style*="color: black"],
+.dark .app-reading-content [style*="color:rgb(0"],
+.dark .app-reading-content [style*="color: rgb(0"] {
+  color: var(--c-text) !important;
+}
+
+/* Light mode: nadpisanie białych kolorów inline z importowanego HTML */
+:root:not(.dark) .rich-text-content [style*="color:#fff"],
+:root:not(.dark) .rich-text-content [style*="color: #fff"],
+:root:not(.dark) .rich-text-content [style*="color:#FFF"],
+:root:not(.dark) .rich-text-content [style*="color: #FFF"],
+:root:not(.dark) .rich-text-content [style*="color:white"],
+:root:not(.dark) .rich-text-content [style*="color: white"],
+:root:not(.dark) .rich-text-content [style*="color:rgb(255"],
+:root:not(.dark) .rich-text-content [style*="color: rgb(255"],
+:root:not(.dark) .app-reading-content [style*="color:#fff"],
+:root:not(.dark) .app-reading-content [style*="color: #fff"],
+:root:not(.dark) .app-reading-content [style*="color:white"],
+:root:not(.dark) .app-reading-content [style*="color: white"],
+:root:not(.dark) .app-reading-content [style*="color:rgb(255"],
+:root:not(.dark) .app-reading-content [style*="color: rgb(255"] {
+  color: var(--c-text) !important;
 }
