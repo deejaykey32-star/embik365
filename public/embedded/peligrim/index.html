@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pieligrim365 — Całoroczna Pielgrzymka Piesza i Cyfrowa</title>
+  <meta name="description"
+    content="Darmowa, całoroczna aplikacja pielgrzymkowa łącząca Mapa AON, Via Air, WW Trinity i Peligrim Nav 3D. Trasa piesza bez promów od 14 czerwca do 13 czerwca, darmowy lektor offline TTS, mapy OpenStreetMap, zdjęcia szlaku oraz codzienne czytania WnR365, RHZ365 i Biblia365." />
+  <meta name="theme-color" content="#FAF9F6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
+  <meta property="og:title" content="Pieligrim365 — Całoroczna Pielgrzymka Piesza i Cyfrowa" />
+  <meta property="og:description"
+    content="Z Kochłowic przez Jasną Górę, Pustynię Błędowską, Ojców, Łagiewniki, Kalwarię, Panewniki, Santiago, Watykan i Egipt do Jerozolimy i z powrotem." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var urlTheme = params.get('theme') || params.get('mode');
+        var urlDark = params.get('dark');
+        var stored = localStorage.getItem('drogowskazy_theme');
+        var mode = urlTheme || (urlDark === '1' || urlDark === 'true' ? 'dark' : urlDark === '0' || urlDark === 'false' ? 'light' : stored);
+        var dark =
+          mode === 'dark' ||
+          ((!mode || mode === 'system') &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      } catch (e) { }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <script type="module" crossorigin src="/embedded/peligrim/assets/index-BzcSSqAa.js"></script>
+  <link rel="stylesheet" crossorigin href="/embedded/peligrim/assets/index-VoJsHpkr.css">
+<script src="/universal-translator.js" defer></script>
+</head>
+
+<body
+  class="bg-[#FAF9F6] text-[#1C1917] dark:bg-[#0B0F17] dark:text-[#F5F5F4] antialiased selection:bg-[#065F46]/15 selection:text-[#065F46]">
+  <div id="root"></div>
+</body>
+
+</html>

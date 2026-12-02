@@ -13,6 +13,7 @@ import {
   ScrollText
 } from 'lucide-react';
 import { SectionMeta } from '../types';
+import { embeddedSectionSrc } from '../utils/embeddedSections';
 
 interface Props {
   section?: SectionMeta;
@@ -20,13 +21,13 @@ interface Props {
   theme?: 'light' | 'dark';
 }
 
-export const MszaView: React.FC<Props> = () => {
+export const MszaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'light' }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const mszaUrl = `https://msza.pages.dev/?lang=${encodeURIComponent(currentLang)}&theme=${theme}`;
+  const mszaUrl = embeddedSectionSrc('msza', currentLang, theme);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

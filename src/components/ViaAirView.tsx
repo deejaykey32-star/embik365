@@ -14,6 +14,7 @@ import {
   ShieldCheck 
 } from 'lucide-react';
 import { SectionMeta } from '../types';
+import { embeddedSectionSrc } from '../utils/embeddedSections';
 
 interface Props {
   section?: SectionMeta;
@@ -27,7 +28,7 @@ export const ViaAirView: React.FC<Props> = ({ currentLang = 'pl', theme = 'light
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const viaUrl = 'https://via-air.pages.dev';
+  const viaUrl = embeddedSectionSrc('via', currentLang, theme);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

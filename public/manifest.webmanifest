@@ -86,6 +86,24 @@
       ]
     },
     {
+      "name": "Mszał i Lekcjonarz",
+      "short_name": "Msza",
+      "url": "/msza",
+      "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Peligrim365",
+      "short_name": "Pielgrzymka",
+      "url": "/peligrim365",
+      "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Histada",
+      "short_name": "Histada",
+      "url": "/histada",
+      "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
       "name": "Radio 24/7",
       "short_name": "Radio",
       "url": "/radio",

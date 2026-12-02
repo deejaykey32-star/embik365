@@ -13,6 +13,7 @@ import {
   Volume2
 } from 'lucide-react';
 import { SectionMeta } from '../types';
+import { embeddedSectionSrc } from '../utils/embeddedSections';
 
 interface Props {
   section?: SectionMeta;
@@ -20,13 +21,13 @@ interface Props {
   theme?: 'light' | 'dark';
 }
 
-export const Peligrim365View: React.FC<Props> = () => {
+export const Peligrim365View: React.FC<Props> = ({ currentLang = 'pl', theme = 'light' }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const targetUrl = `https://peligrim365.pages.dev/?lang=${encodeURIComponent(currentLang)}&theme=${theme}`;
+  const targetUrl = embeddedSectionSrc('peligrim', currentLang, theme);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

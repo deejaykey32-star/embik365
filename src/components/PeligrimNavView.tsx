@@ -15,6 +15,7 @@ import {
   Sparkles 
 } from 'lucide-react';
 import { SectionMeta } from '../types';
+import { embeddedSectionSrc } from '../utils/embeddedSections';
 
 interface Props {
   section?: SectionMeta;
@@ -28,7 +29,7 @@ export const PeligrimNavView: React.FC<Props> = ({ currentLang = 'pl', theme = '
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const navUrl = 'https://peligrim-nav.pages.dev';
+  const navUrl = embeddedSectionSrc('nav', currentLang, theme);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

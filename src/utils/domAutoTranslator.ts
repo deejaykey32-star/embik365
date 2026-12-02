@@ -105,6 +105,26 @@ function isTranslatableString(text: string): boolean {
   return true;
 }
 
+const offlinePackLoaded = new Set<string>();
+
+async function ensureOfflinePack(lang: string): Promise<void> {
+  if (!lang || lang === 'pl' || offlinePackLoaded.has(lang)) return;
+  offlinePackLoaded.add(lang);
+  try {
+    const res = await fetch(`/i18n/dom/${encodeURIComponent(lang)}.json`);
+    if (!res.ok) return;
+    const data = (await res.json()) as Record<string, string>;
+    const cache = getLangCache(lang);
+    for (const [source, translated] of Object.entries(data)) {
+      if (source && typeof translated === 'string' && translated.trim() && !cache.has(source)) {
+        cache.set(source, translated);
+      }
+    }
+  } catch {
+    // Offline pack is optional until the build has generated it.
+  }
+}
+
 async function fetchBatchTranslation(texts: string[], targetLang: string): Promise<string[] | null> {
   if (texts.length === 0) return [];
 
@@ -156,6 +176,7 @@ async function fetchBatchTranslation(texts: string[], targetLang: string): Promi
 }
 
 async function translateStringsCached(uniqueTexts: string[], targetLang: string): Promise<void> {
+  await ensureOfflinePack(targetLang);
   const cache = getLangCache(targetLang);
   const missing: string[] = [];
   const waiting: Promise<string | null>[] = [];

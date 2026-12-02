@@ -35,8 +35,8 @@ android {
         applicationId twa.applicationId
         minSdk 21
         targetSdk 35
-        versionCode 4
-        versionName '3.1.0'
+        versionCode 5
+        versionName '3.2.0'
 
         manifestPlaceholders = [
             hostName   : twa.hostName,
@@ -82,6 +82,16 @@ android {
     }
 }
 
+def webDist = rootProject.file('../dist')
+tasks.register('copyWebDist', Copy) {
+    onlyIf { webDist.exists() }
+    from webDist
+    into 'src/main/assets'
+    exclude 'downloads/**', '**/*.apk', '**/*.aab', '**/*.ipa', '**/*.zip', '**/*.mp4', '**/*.webm', '**/*.docx'
+}
+preBuild.dependsOn copyWebDist
+
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
 }

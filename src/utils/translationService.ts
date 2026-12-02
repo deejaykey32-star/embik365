@@ -1,4 +1,5 @@
 import { SectionEntry, SectionMeta, SUPPORTED_LANGUAGES } from '../types';
+import { EXTRA_UI_TRANSLATIONS } from './uiTranslationsExtra';
 
 // UI Dictionary for all supported languages
 export const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
@@ -588,6 +589,9 @@ export function getTranslatedSectionMeta(sec: SectionMeta, lang: string = 'pl'):
 export function getUIText(key: string, lang: string = 'pl'): string {
   if (UI_TRANSLATIONS[lang] && UI_TRANSLATIONS[lang][key]) {
     return UI_TRANSLATIONS[lang][key];
+  }
+  if (EXTRA_UI_TRANSLATIONS[lang] && EXTRA_UI_TRANSLATIONS[lang][key]) {
+    return EXTRA_UI_TRANSLATIONS[lang][key];
   }
   if (UI_TRANSLATIONS.en && UI_TRANSLATIONS.en[key]) {
     return UI_TRANSLATIONS.en[key];

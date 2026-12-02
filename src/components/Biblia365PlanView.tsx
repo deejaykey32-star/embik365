@@ -14,6 +14,7 @@ import {
   Globe
 } from 'lucide-react';
 import { SectionMeta } from '../types';
+import { embeddedSectionSrc } from '../utils/embeddedSections';
 
 interface Props {
   section?: SectionMeta;
@@ -27,7 +28,7 @@ export const Biblia365PlanView: React.FC<Props> = ({ currentLang = 'pl', theme =
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const planUrl = `https://biblia365plan.pages.dev/?lang=${encodeURIComponent(currentLang)}&theme=${theme}`;
+  const planUrl = embeddedSectionSrc('plan', currentLang, theme);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

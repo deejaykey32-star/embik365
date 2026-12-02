@@ -1,4 +1,4 @@
-const VERSION = 'v10-2026-12-02-v3.4-workers-ai';
+const VERSION = 'v11-2026-12-02-offline-sections';
 const SHELL_CACHE = `droga365-shell-${VERSION}`;
 const ASSET_CACHE = `droga365-assets-${VERSION}`;
 const RUNTIME_CACHE = `droga365-runtime-${VERSION}`;
@@ -16,10 +16,34 @@ const SHELL_ASSETS = [
 // Never cache: API, installers and large media (they are fetched on demand)
 const BYPASS = /^\/(api|downloads)\/|\.(apk|aab|ipa|zip|mp4|webm|docx)$/i;
 
+async function precacheOfflineSections(cache) {
+  let urls = [];
+  try {
+    const res = await fetch('/precache-manifest.json', { cache: 'no-cache' });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.urls)) urls = data.urls;
+    }
+  } catch {
+    urls = [];
+  }
+  await Promise.all(urls.map(async (url) => {
+    try {
+      const res = await fetch(url);
+      if (res && res.ok) await cache.put(url, res);
+    } catch {
+      // A single missing section file must not block installation.
+    }
+  }));
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then(async (cache) => {
+        await cache.addAll(SHELL_ASSETS);
+        await precacheOfflineSections(cache);
+      })
       .then(() => self.skipWaiting())
   );
 });

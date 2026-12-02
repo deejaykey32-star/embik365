@@ -24,6 +24,7 @@ import { SectionMeta } from '../types';
 import { generateAndDownloadQrBadgePng } from '../utils/qrCodeService';
 import { QrImageDisplay } from './QrImageDisplay';
 import { SectionGuidePlayerBar } from './SectionGuidePlayerBar';
+import { embeddedSectionSrc } from '../utils/embeddedSections';
 
 interface Props {
   section?: SectionMeta;
@@ -37,7 +38,7 @@ export const HistadaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const histadaUrl = `https://histada-app.pages.dev/?lang=${encodeURIComponent(currentLang)}&theme=${theme}`;
+  const histadaUrl = embeddedSectionSrc('histada', currentLang, theme);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

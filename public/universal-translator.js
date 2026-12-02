@@ -31,6 +31,23 @@
     return 'pl';
   }
 
+  var packLoaded = {};
+
+  function ensurePack(lang) {
+    if (!lang || lang === 'pl' || packLoaded[lang]) return Promise.resolve();
+    packLoaded[lang] = true;
+    return fetch('/i18n/dom/' + encodeURIComponent(lang) + '.json')
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (!data) return;
+        var cache = getCache(lang);
+        Object.keys(data).forEach(function (key) {
+          if (key && data[key] && !cache[key]) cache[key] = data[key];
+        });
+      })
+      .catch(function () {});
+  }
+
   function getCache(lang) {
     if (memoryCache[lang]) return memoryCache[lang];
     var map = {};
@@ -118,6 +135,7 @@
   async function runPass() {
     var lang = currentLang;
     if (!document.body) return;
+    if (lang && lang !== 'pl') await ensurePack(lang);
     if (!lang || lang === 'pl') {
       restoreOriginal();
       return;

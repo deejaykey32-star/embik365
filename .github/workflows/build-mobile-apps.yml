@@ -8,6 +8,10 @@ on:
     paths:
       - 'android-twa/**'
       - 'ios-app/**'
+      - 'public/**'
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/build-mobile-apps.yml'
 
 permissions:
@@ -15,7 +19,7 @@ permissions:
 
 jobs:
   build-android:
-    name: Build Android APK & AAB (v3.1.0)
+    name: Build Android APK & AAB (v3.2.0)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -27,6 +31,22 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build offline PWA (all sections + language packs)
+        run: |
+          npm ci
+          npm run pages:build
+          node scripts/write-precache-manifest.mjs
+          rm -rf android-twa/app/src/main/assets/index.html android-twa/app/src/main/assets/assets android-twa/app/src/main/assets/embedded android-twa/app/src/main/assets/i18n
+          cp -a dist/. android-twa/app/src/main/assets/
+          rm -rf android-twa/app/src/main/assets/downloads
+          find android-twa/app/src/main/assets -type f \( -name '*.apk' -o -name '*.aab' -o -name '*.ipa' -o -name '*.zip' -o -name '*.mp4' \) -delete
 
       - name: Decode Android Keystore (if configured in secrets)
         if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
@@ -56,17 +76,33 @@ jobs:
       - name: Upload Android APK & AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: droga365-android-v3.1.0
+          name: droga365-android-v3.2.0
           path: |
             mobile-dist/droga365.apk
             mobile-dist/droga365.aab
 
   build-ios-ipa:
-    name: Build iOS IPA (v3.1.0)
+    name: Build iOS IPA (v3.2.0)
     runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Bundle offline PWA into the iOS app
+        run: |
+          npm ci
+          npm run pages:build
+          rm -rf ios-app/Resources/www
+          mkdir -p ios-app/Resources/www
+          cp -a dist/. ios-app/Resources/www/
+          rm -rf ios-app/Resources/www/downloads
+          find ios-app/Resources/www -type f \( -name '*.apk' -o -name '*.aab' -o -name '*.ipa' -o -name '*.zip' -o -name '*.mp4' \) -delete
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -97,37 +133,37 @@ jobs:
       - name: Upload iOS IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: droga365-ios-ipa-v3.1.0
+          name: droga365-ios-ipa-v3.2.0
           path: mobile-dist/droga365.ipa
 
   publish-release:
-    name: Publish Mobile Release (v3.0.0)
+    name: Publish Mobile Release (v3.2.0)
     needs: [build-android, build-ios-ipa]
     runs-on: ubuntu-latest
     steps:
       - name: Download Android artifact
         uses: actions/download-artifact@v4
         with:
-          name: droga365-android-v3.1.0
+          name: droga365-android-v3.2.0
           path: release-files
 
       - name: Download iOS IPA artifact
         uses: actions/download-artifact@v4
         with:
-          name: droga365-ios-ipa-v3.1.0
+          name: droga365-ios-ipa-v3.2.0
           path: release-files
 
-      - name: Create or Update GitHub Release v3.1.0
+      - name: Create or Update GitHub Release v3.2.0
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.1.0
-          name: "Droga365 v3.1.0 — Android (APK/AAB) + iOS (IPA) + PWA (16 języków)"
+          tag_name: v3.2.0
+          name: "Droga365 v3.2.0 — APK/AAB/IPA/PWA offline (sekcje + tłumaczenia)"
           body: |
-            Pakiet aplikacji mobilnych **Droga365 – Widoki na Raj (v3.1.0 — 16 języków w każdej sekcji)**:
-            - **Android APK** (`droga365.apk`) — bezpośrednia instalacja na telefonach, tabletach i składanych urządzeniach Android 5+
-            - **Android AAB** (`droga365.aab`) — pakiet do publikacji w Google Play
-            - **iOS / iPhone / iPad IPA** (`droga365.ipa`) — natywny wrapper SwiftUI/WKWebView (do podpisu przez AltStore / SideStore / Sideloadly / Xcode / TestFlight)
-            - **PWA** — responsywna aplikacja na każdą rozdzielczość ekranu dostępna bezpośrednio pod https://widokinaraj.pl/ oraz https://viewsofparadise.pl/
+            Pakiet **Droga365 v3.2.0**. Aplikacja działa bez internetu: sekcje są w paczce, a tłumaczenia interfejsu i osadzonych sekcji są w plikach `/i18n/dom/`.
+            - **Android APK** (`droga365.apk`)
+            - **Android AAB** (`droga365.aab`)
+            - **iOS IPA** (`droga365.ipa`) — podpis przez AltStore / SideStore / Sideloadly / Xcode
+            - **PWA** — service worker zapisuje sekcje i słowniki przy instalacji (https://widokinaraj.pl/ oraz https://viewsofparadise.pl/)
           files: |
             release-files/droga365.apk
             release-files/droga365.aab

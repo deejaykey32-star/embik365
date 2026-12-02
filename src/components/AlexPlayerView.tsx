@@ -14,6 +14,7 @@ import {
   Sparkles 
 } from 'lucide-react';
 import { SectionMeta } from '../types';
+import { embeddedSectionSrc } from '../utils/embeddedSections';
 
 interface Props {
   section?: SectionMeta;
@@ -27,7 +28,7 @@ export const AlexPlayerView: React.FC<Props> = ({ currentLang = 'pl', theme = 'l
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const playerUrl = `https://widoki-alex-player.pages.dev/?lang=${encodeURIComponent(currentLang)}&theme=${theme}`;
+  const playerUrl = embeddedSectionSrc('alex', currentLang, theme);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

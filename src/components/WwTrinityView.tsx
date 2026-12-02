@@ -14,6 +14,7 @@ import {
   Sparkles 
 } from 'lucide-react';
 import { SectionMeta } from '../types';
+import { embeddedSectionSrc } from '../utils/embeddedSections';
 
 interface Props {
   section?: SectionMeta;
@@ -27,7 +28,7 @@ export const WwTrinityView: React.FC<Props> = ({ currentLang = 'pl', theme = 'li
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const trinityUrl = 'https://ww-trinity.pages.dev';
+  const trinityUrl = embeddedSectionSrc('trinity', currentLang, theme);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

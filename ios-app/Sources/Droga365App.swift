@@ -20,20 +20,33 @@ struct Droga365App: App {
     }
 }
 
+final class OfflineRuntime {
+    static let shared = OfflineRuntime()
+    let server = LocalWebServer()
+    let startURL: URL
+
+    private init() {
+        let supported: Set<String> = ["pl", "en", "es", "it", "de", "fr", "pt", "uk", "la", "cs", "sk", "hu", "ro", "lt", "el", "ru"]
+        let raw = Locale.preferredLanguages.first?.lowercased() ?? "pl"
+        let code = String(raw.prefix(2))
+        let lang = supported.contains(code) ? code : "pl"
+        if let server, let port = try? server.start() {
+            startURL = URL(string: "http://127.0.0.1:\(port)/?source=ios&lang=\(lang)")!
+            return
+        }
+        if lang == "pl" {
+            startURL = URL(string: "https://widokinaraj.pl/?source=ios&lang=pl")!
+        } else {
+            startURL = URL(string: "https://viewsofparadise.pl/?source=ios&lang=\(lang)")!
+        }
+    }
+}
+
 struct ContentView: View {
     @State private var isOffline = false
     @State private var reloadTrigger = UUID()
 
-    private let startURL: URL = {
-        let supported: Set<String> = ["pl", "en", "es", "it", "de", "fr", "pt", "uk", "la", "cs", "sk", "hu", "ro", "lt", "el", "ru"]
-        let raw = Locale.preferredLanguages.first?.lowercased() ?? "pl"
-        let code = String(raw.prefix(2))
-        let lang = supported.contains(code) ? code : "en"
-        if lang == "pl" {
-            return URL(string: "https://widokinaraj.pl/?source=ios&lang=pl")!
-        }
-        return URL(string: "https://viewsofparadise.pl/?source=ios&lang=\(lang)")!
-    }()
+    private let startURL = OfflineRuntime.shared.startURL
 
     var body: some View {
         ZStack {
@@ -106,7 +119,9 @@ struct WebViewContainer: UIViewRepresentable {
             "widokinaraj.pl",
             "www.widokinaraj.pl",
             "viewsofparadise.pl",
-            "www.viewsofparadise.pl"
+            "www.viewsofparadise.pl",
+            "127.0.0.1",
+            "localhost"
         ]
 
         init(_ parent: WebViewContainer) {

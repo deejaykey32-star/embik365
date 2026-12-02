@@ -1,0 +1,5 @@
+Resources/www/**
+!Resources/www/.gitkeep
+build/
+*.xcodeproj
+*.ipa
