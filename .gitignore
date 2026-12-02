@@ -14,3 +14,18 @@ bun.lock*
 .claude/
 .env
 .env.*
+
+# Book archives and duplicate media stay on main. They exceed the
+# hosted-app pack limit and are not required to build the reader.
+generator_qr/
+src/pdf/
+public/pdf/
+public/uploads/
+public/pliki/
+public/*.docx
+*.pdf
+src/pliki/*.gif
+src/pliki/*.mp4
+src/pliki/*.png
+!src/pliki/okładki-komplet.png
+!src/pliki/widoki-misja-main.png
