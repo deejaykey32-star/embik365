@@ -714,19 +714,35 @@ export function updateBrowserUrlSlug(route: {
   pdfId?: string;
   flipbookPage?: number;
   packageId?: string;
+  lang?: string;
 }): void {
   if (typeof window === 'undefined') return;
   const path = buildUrlSlug(route);
-  let targetUrl = path;
+  const currentParams = new URLSearchParams(window.location.search);
+  const activeLang =
+    route.lang ||
+    currentParams.get('lang') ||
+    (() => {
+      try { return localStorage.getItem('drogowskazy_lang') || ''; } catch { return ''; }
+    })();
+  if (activeLang) {
+    currentParams.set('lang', activeLang);
+  }
+  const search = currentParams.toString() ? `?${currentParams.toString()}` : '';
+  let targetUrl = `${path}${search}`;
   if (route.subview === 'aistudio' && route.packageId) {
-    targetUrl = `${path}#paczka/${route.packageId}`;
+    targetUrl = `${path}${search}#paczka/${route.packageId}`;
   } else if (window.location.hash && window.location.hash.startsWith('#')) {
     const cleanHash = window.location.hash.replace(/^#\/?/, '').split('/')[0];
     if (cleanHash === route.sectionId || (route.subview && cleanHash === route.subview)) {
       return;
     }
   }
-  if (window.location.pathname !== path || (route.packageId && !window.location.hash.includes(route.packageId))) {
+  if (
+    window.location.pathname !== path ||
+    window.location.search !== search ||
+    (route.packageId && !window.location.hash.includes(route.packageId))
+  ) {
     window.history.replaceState(null, '', targetUrl);
   }
 }

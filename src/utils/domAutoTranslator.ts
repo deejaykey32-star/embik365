@@ -525,10 +525,11 @@ export function attachDomAutoTranslator(
   const schedulePass = () => {
     if (cancelled || isApplying) return;
     if (debounceTimer !== null) window.clearTimeout(debounceTimer);
+    // Fast 60ms debounce so newly opened section subpages translate immediately & smoothly
     debounceTimer = window.setTimeout(() => {
       debounceTimer = null;
       runPass().catch(() => onStatusChange?.(false));
-    }, 350);
+    }, 60);
   };
 
   runPass().catch(() => onStatusChange?.(false));

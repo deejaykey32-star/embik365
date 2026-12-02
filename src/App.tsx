@@ -82,12 +82,16 @@ export default function App() {
     });
   }, [theme]);
 
-  // 2. Language state (supports all 16 languages)
+  // 2. Language state (supports all 16 languages, remembered across all subpages)
   const [currentLang, setCurrentLang] = useState<string>(() => {
     try {
       const hostLang = detectInitialLanguageFromHost();
       const params = new URLSearchParams(window.location.search);
-      if (params.get('lang')) return hostLang;
+      const urlLang = (params.get('lang') || '').trim().toLowerCase();
+      if (urlLang) {
+        localStorage.setItem('drogowskazy_lang', urlLang);
+        return urlLang;
+      }
       const saved = localStorage.getItem('drogowskazy_lang');
       if (saved) return saved;
       return hostLang;
@@ -111,18 +115,28 @@ export default function App() {
   const [activeSectionId, setActiveSectionId] = useState<SectionId>(initialRoute.sectionId);
   const [currentDate, setCurrentDate] = useState<CycleDate>(initialRoute.date);
 
-  // Universal auto-translation across ALL sections, headers, navigation, modals, iframes and footer
+  // Persistent universal auto-translation across ALL sections, headers, navigation, modals, iframes and footer
+  // Stays alive when switching between sections so cached translations apply immediately without re-initializing.
   const [isDomTranslating, setIsDomTranslating] = useState(false);
   useEffect(() => {
     const rootEl = document.getElementById('root');
     if (!rootEl) return;
-    // Also notify any embedded section iframes of the active language without reloading them
-    document.querySelectorAll('iframe').forEach((frame) => {
-      try {
-        frame.contentWindow?.postMessage({ type: 'DROGA365_SET_LANG', lang: currentLang }, '*');
-      } catch {}
-    });
+    document.documentElement.lang = currentLang === 'pl' ? 'pl-PL' : currentLang;
     return attachDomAutoTranslator(rootEl, currentLang, setIsDomTranslating);
+  }, [currentLang]);
+
+  // Notify any embedded section iframes whenever language or active section changes
+  useEffect(() => {
+    const notifyFrames = () => {
+      document.querySelectorAll('iframe').forEach((frame) => {
+        try {
+          frame.contentWindow?.postMessage({ type: 'DROGA365_SET_LANG', lang: currentLang }, '*');
+        } catch {}
+      });
+    };
+    notifyFrames();
+    const timer = window.setTimeout(notifyFrames, 600);
+    return () => window.clearTimeout(timer);
   }, [currentLang, activeSectionId]);
 
   // 4. Modals state initialized from URL slug subview
