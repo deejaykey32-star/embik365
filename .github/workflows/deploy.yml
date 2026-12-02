@@ -30,20 +30,16 @@ jobs:
       - name: Build Project
         run: npm run build
 
-      - name: Publish to Cloudflare Pages (embik365)
-        uses: cloudflare/pages-action@v1
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          projectName: embik365
-          directory: dist
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Publish to Cloudflare Pages (wnr365.pages.dev)
-        uses: cloudflare/pages-action@v1
+        uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          projectName: wnr365
-          directory: dist
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: pages deploy dist --project-name=wnr365 --branch=main --commit-dirty=true
+
+      - name: Publish to Cloudflare Pages (embik365)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=embik365 --branch=main --commit-dirty=true
