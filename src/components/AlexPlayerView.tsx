@@ -27,8 +27,10 @@ export const AlexPlayerView: React.FC<Props> = ({ currentLang = 'pl', theme = 'l
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const initialLangRef = useRef(currentLang);
+  const initialThemeRef = useRef(theme);
 
-  const playerUrl = embeddedSectionSrc('alex', currentLang, theme);
+  const playerUrl = embeddedSectionSrc('alex', initialLangRef.current, initialThemeRef.current);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

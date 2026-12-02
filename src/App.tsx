@@ -112,16 +112,17 @@ export default function App() {
   const [currentDate, setCurrentDate] = useState<CycleDate>(initialRoute.date);
 
   // Universal auto-translation across ALL sections, headers, navigation, modals, iframes and footer
+  const [isDomTranslating, setIsDomTranslating] = useState(false);
   useEffect(() => {
     const rootEl = document.getElementById('root');
     if (!rootEl) return;
-    // Also notify any embedded section iframes of the active language
+    // Also notify any embedded section iframes of the active language without reloading them
     document.querySelectorAll('iframe').forEach((frame) => {
       try {
         frame.contentWindow?.postMessage({ type: 'DROGA365_SET_LANG', lang: currentLang }, '*');
       } catch {}
     });
-    return attachDomAutoTranslator(rootEl, currentLang);
+    return attachDomAutoTranslator(rootEl, currentLang, setIsDomTranslating);
   }, [currentLang, activeSectionId]);
 
   // 4. Modals state initialized from URL slug subview
@@ -616,10 +617,11 @@ export default function App() {
           currentLang={currentLang}
           onLanguageChange={handleLanguageChange}
           sectionName={activeSection.name}
+          isTranslating={isTranslating || isDomTranslating}
         />
         {activeSectionId === 'info365' ? (
           <Info365View
-            key={`info365-${currentLang}`}
+            key="info365"
             onSelectSection={(id) => setActiveSectionId(id)}
             adminUser={adminUser}
             onLogin={(user) => {
@@ -632,7 +634,7 @@ export default function App() {
           />
         ) : activeSectionId === 'ustawienia' ? (
           <AppSettingsView
-            key={`ustawienia-${currentLang}`}
+            key="ustawienia"
             theme={theme}
             themeMode={themeMode}
             onChangeThemeMode={setThemeMode}
@@ -642,55 +644,55 @@ export default function App() {
           />
         ) : activeSectionId === 'peligrim365' || activeSectionId === 'mapa' || activeSectionId === 'via_air' || activeSectionId === 'ww_trinity' || activeSectionId === 'peligrim_nav' ? (
           <Peligrim365View
-            key={`peligrim365-${currentLang}`}
+            key="peligrim365"
             section={activeSection}
             currentLang={currentLang}
             theme={theme}
           />
         ) : activeSectionId === 'histada' ? (
           <HistadaView
-            key={`histada-${currentLang}`}
+            key="histada"
             section={activeSection}
             currentLang={currentLang}
             theme={theme}
           />
         ) : activeSectionId === 'biblia365plan' ? (
           <Biblia365PlanView
-            key={`biblia365plan-${currentLang}`}
+            key="biblia365plan"
             section={activeSection}
             currentLang={currentLang}
             theme={theme}
           />
         ) : activeSectionId === 'ksiazki_amazon' ? (
           <KsiazkiAmazonView
-            key={`ksiazki_amazon-${currentLang}`}
+            key="ksiazki_amazon"
             currentLang={currentLang}
             theme={theme}
           />
         ) : activeSectionId === 'msza' ? (
           <MszaView
-            key={`msza-${currentLang}`}
+            key="msza"
             section={activeSection}
             currentLang={currentLang}
             theme={theme}
           />
         ) : activeSectionId === 'pieklo_niebo' ? (
           <PiekloNieboView
-            key={`pieklo_niebo-${currentLang}`}
+            key="pieklo_niebo"
             section={activeSection}
             currentLang={currentLang}
             theme={theme}
           />
         ) : activeSectionId === 'alexplayer' ? (
           <AlexPlayerView
-            key={`alexplayer-${currentLang}`}
+            key="alexplayer"
             section={activeSection}
             currentLang={currentLang}
             theme={theme}
           />
         ) : activeSectionId === 'nowyRHZ' ? (
           <NowyRhzView
-            key={`nowyrhz-${currentLang}`}
+            key="nowyrhz"
             section={activeSection}
             currentDate={currentDate}
             onSelectDate={setCurrentDate}
@@ -699,21 +701,21 @@ export default function App() {
           />
         ) : activeSectionId === 'radio' ? (
           <RadioView
-            key={`radio-${currentLang}`}
+            key="radio"
             onOpenLectorSettings={() => setIsLectorModalOpen(true)}
             currentLang={currentLang}
             theme={theme}
           />
         ) : activeSectionId === 'wideo' ? (
           <VideoStudioView
-            key={`wideo-${currentLang}`}
+            key="wideo"
             onBackToHome={() => setActiveSectionId('info365')}
             currentLang={currentLang}
             theme={theme}
           />
         ) : activeSectionId === 'grafika' ? (
           <MediaGallerySectionView
-            key={`grafika-${currentLang}`}
+            key="grafika"
             section={activeSection}
             adminUser={adminUser}
             onLogin={(user) => {
@@ -729,7 +731,7 @@ export default function App() {
         ) : activeSection.type === 'flipbook' ? (
 
           <FlipbookReader
-            key={`flipbook-${activeSectionId}-${currentLang}`}
+            key={`flipbook-${activeSectionId}`}
             section={activeSection}
             currentDate={currentDate}
             entry={displayedEntry}
@@ -744,7 +746,7 @@ export default function App() {
           />
         ) : (
           <StandardReader
-            key={`reader-${activeSectionId}-${currentDate.dateKey}-${currentLang}`}
+            key={`reader-${activeSectionId}-${currentDate.dateKey}`}
             section={activeSection}
             currentDate={currentDate}
             entry={displayedEntry}

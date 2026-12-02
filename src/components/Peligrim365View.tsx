@@ -26,8 +26,10 @@ export const Peligrim365View: React.FC<Props> = ({ currentLang = 'pl', theme = '
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const initialLangRef = useRef(currentLang);
+  const initialThemeRef = useRef(theme);
 
-  const targetUrl = embeddedSectionSrc('peligrim', currentLang, theme);
+  const targetUrl = embeddedSectionSrc('peligrim', initialLangRef.current, initialThemeRef.current);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

@@ -26,8 +26,10 @@ export const PiekloNieboView: React.FC<Props> = ({ currentLang = 'pl', theme = '
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const initialLangRef = useRef(currentLang);
+  const initialThemeRef = useRef(theme);
 
-  const targetUrl = embeddedSectionSrc('pieklo', currentLang, theme);
+  const targetUrl = embeddedSectionSrc('pieklo', initialLangRef.current, initialThemeRef.current);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);

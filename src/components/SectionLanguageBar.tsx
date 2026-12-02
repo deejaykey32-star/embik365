@@ -1,17 +1,19 @@
 import React from 'react';
-import { Globe } from 'lucide-react';
+import { Globe, Loader2 } from 'lucide-react';
 import { SUPPORTED_LANGUAGES } from '../types';
 
 interface SectionLanguageBarProps {
   currentLang: string;
   onLanguageChange: (lang: string) => void;
   sectionName?: string;
+  isTranslating?: boolean;
 }
 
 export const SectionLanguageBar: React.FC<SectionLanguageBarProps> = ({
   currentLang,
   onLanguageChange,
-  sectionName
+  sectionName,
+  isTranslating = false
 }) => {
   const activeLang = SUPPORTED_LANGUAGES.find(l => l.code === currentLang) || SUPPORTED_LANGUAGES[0];
 
@@ -24,7 +26,11 @@ export const SectionLanguageBar: React.FC<SectionLanguageBarProps> = ({
     >
       <div className="max-w-7xl mx-auto flex items-center gap-2 min-w-0">
         <label className="inline-flex items-center gap-1.5 shrink-0 text-xs font-semibold text-[var(--c-text)] bg-[var(--c-card)] border border-[var(--c-border)] rounded-lg px-2 py-1">
-          <Globe className="w-3.5 h-3.5 ui-accent shrink-0" />
+          {isTranslating ? (
+            <Loader2 className="w-3.5 h-3.5 ui-accent shrink-0 animate-spin" />
+          ) : (
+            <Globe className="w-3.5 h-3.5 ui-accent shrink-0" />
+          )}
           <span className="sr-only">Język dla sekcji {sectionName || ''}</span>
           <select
             aria-label="Wybierz język (16 języków)"

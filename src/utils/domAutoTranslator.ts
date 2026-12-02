@@ -209,7 +209,11 @@ async function fetchBatchTranslation(texts: string[], targetLang: string): Promi
   return null;
 }
 
-async function translateStringsCached(uniqueTexts: string[], targetLang: string): Promise<void> {
+async function translateStringsCached(
+  uniqueTexts: string[],
+  targetLang: string,
+  onBatchReady?: () => void
+): Promise<void> {
   await ensureOfflinePack(targetLang);
   const cache = getLangCache(targetLang);
   const missing: string[] = [];
@@ -240,7 +244,7 @@ async function translateStringsCached(uniqueTexts: string[], targetLang: string)
     let currentLen = 0;
 
     for (const str of pieces) {
-      if (currentBatch.length >= 25 || (currentLen + str.length > 1500 && currentBatch.length > 0)) {
+      if (currentBatch.length >= 12 || (currentLen + str.length > 1000 && currentBatch.length > 0)) {
         batches.push(currentBatch);
         currentBatch = [];
         currentLen = 0;
@@ -251,9 +255,9 @@ async function translateStringsCached(uniqueTexts: string[], targetLang: string)
     if (currentBatch.length > 0) batches.push(currentBatch);
 
     let anySaved = false;
-    // Run up to 2 batches concurrently to stay gentle on upstream engines
-    for (let i = 0; i < batches.length; i += 2) {
-      const slice = batches.slice(i, i + 2);
+    // Stream up to 3 smaller batches concurrently and paint each batch immediately on arrival
+    for (let i = 0; i < batches.length; i += 3) {
+      const slice = batches.slice(i, i + 3);
       await Promise.all(
         slice.map(async (batch) => {
           const batchPromise = fetchBatchTranslation(batch, targetLang);
@@ -266,11 +270,13 @@ async function translateStringsCached(uniqueTexts: string[], targetLang: string)
           try {
             const results = await batchPromise;
             if (results) {
+              let batchChanged = false;
               batch.forEach((src, idx) => {
                 const translated = results[idx];
                 if (translated && translated.trim()) {
                   cache.set(src, translated);
                   anySaved = true;
+                  batchChanged = true;
                 }
               });
               assembly.forEach((chunks, source) => {
@@ -278,8 +284,10 @@ async function translateStringsCached(uniqueTexts: string[], targetLang: string)
                 if (chunks.every((chunk) => cache.get(chunk)?.trim())) {
                   cache.set(source, chunks.map((chunk) => cache.get(chunk)!.trim()).join(' '));
                   anySaved = true;
+                  batchChanged = true;
                 }
               });
+              if (batchChanged) onBatchReady?.();
             }
           } finally {
             batch.forEach((src) => inflightStrings.delete(`${targetLang}::${src}`));
@@ -292,6 +300,7 @@ async function translateStringsCached(uniqueTexts: string[], targetLang: string)
 
   if (waiting.length > 0) {
     await Promise.allSettled(waiting);
+    onBatchReady?.();
   }
 }
 
@@ -396,33 +405,41 @@ export function attachDomAutoTranslator(
       }
     });
 
+    const applyCachedToDom = () => {
+      if (cancelled) return;
+      isApplying = true;
+      try {
+        for (const item of textNodes) {
+          const translated = cache.get(item.core);
+          if (!translated) continue;
+          const formatted = preserveEdgeWhitespace(item.orig, translated);
+          if (item.node.nodeValue !== formatted) {
+            item.node.nodeValue = formatted;
+          }
+        }
+        for (const item of attrTargets) {
+          const translated = cache.get(item.core);
+          if (!translated) continue;
+          if (item.el.getAttribute(item.attr) !== translated) {
+            item.el.setAttribute(item.attr, translated);
+          }
+        }
+      } finally {
+        isApplying = false;
+      }
+    };
+
+    // 1. Instant 0ms pass for all already-cached strings (smooth immediate switch!)
+    applyCachedToDom();
+
+    // 2. Fetch remaining missing strings and stream each batch directly into DOM
     const missingCount = Array.from(uniqueToTranslate).filter((s) => !cache.has(s)).length;
     if (missingCount > 0) {
       onStatusChange?.(true);
-      await translateStringsCached(Array.from(uniqueToTranslate), targetLang);
+      await translateStringsCached(Array.from(uniqueToTranslate), targetLang, applyCachedToDom);
       if (cancelled) return;
       onStatusChange?.(false);
-    }
-
-    isApplying = true;
-    try {
-      for (const item of textNodes) {
-        const translated = cache.get(item.core);
-        if (!translated) continue;
-        const formatted = preserveEdgeWhitespace(item.orig, translated);
-        if (item.node.nodeValue !== formatted) {
-          item.node.nodeValue = formatted;
-        }
-      }
-      for (const item of attrTargets) {
-        const translated = cache.get(item.core);
-        if (!translated) continue;
-        if (item.el.getAttribute(item.attr) !== translated) {
-          item.el.setAttribute(item.attr, translated);
-        }
-      }
-    } finally {
-      isApplying = false;
+      applyCachedToDom();
     }
   };
 

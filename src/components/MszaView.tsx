@@ -26,8 +26,10 @@ export const MszaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'light' 
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const initialLangRef = useRef(currentLang);
+  const initialThemeRef = useRef(theme);
 
-  const mszaUrl = embeddedSectionSrc('msza', currentLang, theme);
+  const mszaUrl = embeddedSectionSrc('msza', initialLangRef.current, initialThemeRef.current);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);
