@@ -213,15 +213,15 @@ export default function App() {
     },
     {
       id: 'pdf-wnr365-full',
-      filename: '!WnR365 - całość poprawiana 7.11.2026.pdf',
-      originalName: '!WnR365 - całość poprawiana 7.11.2026.pdf',
+      filename: '!WnR365 - całość poprawiana 03.12.2026.pdf',
+      originalName: '!WnR365 - całość poprawiana 03.12.2026.pdf',
       format: 'pdf',
-      url: '/pdf/!WnR365 - całość poprawiana 7.11.2026.pdf',
-      size: 7101937,
+      url: '/pdf/!WnR365 - całość poprawiana 03.12.2026.pdf',
+      size: 7368789,
       sectionId: 'ebook_wnr',
       title: 'Widoki na Raj (WnR365) – Druk KDP Amazon & E-book (PDF 1:1)',
-      description: 'Oficjalny plik PDF książki WnR365 (1172 strony, format A5/6x9, marginesy KDP, kody QR /z/1-/z/62). Gotowy do publikacji w Amazon KDP i do pobrania.',
-      uploadedAt: '2026-11-07T10:34:00.000Z'
+      description: 'Oficjalny plik PDF książki WnR365 (1218 stron, aktualizacja 03.12.2026, format A5/6x9, marginesy KDP, kody QR /z/1-/z/100). Gotowy do publikacji w Amazon KDP i do pobrania.',
+      uploadedAt: '2026-12-03T05:27:00.000Z'
     },
     {
       id: 'pdf-rhz365-full',

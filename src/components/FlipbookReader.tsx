@@ -27,7 +27,7 @@ import { getEntryForSectionAndDate } from '../data/sampleEntries';
 import { DigitalRosary } from './DigitalRosary';
 import { getRhzEntryForDay } from '../data/rhz365Data';
 import { getDayDetails365 } from '../utils/nowyRhzCalendar';
-import { getWnrEntryForDay, getWnrStartPdfPageForDay, getWnrDayForPdfPage, getWnrPagePosition } from '../data/wnr365Data';
+import { getWnrEntryForDay, getWnrStartPdfPageForDay, getWnrDayForPdfPage, getWnrPagePosition, WNR365_TOTAL_PDF_PAGES } from '../data/wnr365Data';
 import { getWnrPdfPage } from '../data/wnrPdfPagesData';
 import { getBibliaEntryForDayAndYear, getBibliaFourYearsForDay } from '../data/biblia365Data';
 import { playLectorSpeech, stopLectorSpeech, getLectorConfig, unlockMobileAudio, getSerialLectorState, saveSerialLectorState } from '../utils/audioLectorService';
@@ -174,7 +174,7 @@ function getPdfPageData(
 ) {
   const isBiblia = sectionId === 'ebook_biblia' || sectionId === 'biblia365';
   const isWnr = sectionId === 'ebook_wnr' || sectionId === 'wnr365' || sectionId === 'wnr366';
-  const maxP = isBiblia ? 365 : (isWnr ? 1172 : 1460);
+  const maxP = isBiblia ? 365 : (isWnr ? WNR365_TOTAL_PDF_PAGES : 1460);
   const safeP = Math.max(1, Math.min(maxP, P));
   const wnrPos = isWnr ? getWnrPagePosition(safeP) : null;
   const dayNum = isBiblia ? safeP : (isWnr ? wnrPos!.dayNumber : (Math.floor((safeP - 1) / 4) + 1)); // 1 to 365
@@ -294,7 +294,7 @@ function getPdfPageData(
     };
   }
 
-  // 2. Direct handling for WnR365 / ebook_wnr (1:1 with 1172 PDF pages):
+  // 2. Direct handling for WnR365 / ebook_wnr (1:1 with 1218 PDF pages):
   if (isWnr && wnrPos) {
     const pageData = getWnrPdfPage(safeP);
     const wnr = getWnrEntryForDay(wnrPos.dayNumber);
@@ -328,7 +328,7 @@ function getPdfPageData(
       displayDate: wnr.displayDate || pageData.displayDate,
       season: dateObj.season,
       title: wnr.title || pageData.title || `Widoki na Raj • Dzień ${wnrPos.dayNumber}`,
-      subtitle: `${wnr.displayDate || pageData.displayDate} • Dzień ${wnrPos.dayNumber} z 365 (Strona PDF ${safeP} z 1172)`,
+      subtitle: `${wnr.displayDate || pageData.displayDate} • Dzień ${wnrPos.dayNumber} z 365 (Strona PDF ${safeP} z ${WNR365_TOTAL_PDF_PAGES})`,
       chunk: chunk || pageData.text || '',
       prayer: '',
       mystery: '',
@@ -476,15 +476,15 @@ export const FlipbookReader: React.FC<Props> = ({
 
   const defaultWnrPdf: UploadedPdf = {
     id: 'pdf-wnr365-full',
-    filename: '!WnR365 - całość poprawiana 7.11.2026.pdf',
-    originalName: '!WnR365 - całość poprawiana 7.11.2026.pdf',
+    filename: '!WnR365 - całość poprawiana 03.12.2026.pdf',
+    originalName: '!WnR365 - całość poprawiana 03.12.2026.pdf',
     format: 'pdf',
-    url: '/pdf/!WnR365 - całość poprawiana 7.11.2026.pdf',
-    size: 7101937,
+    url: '/pdf/!WnR365 - całość poprawiana 03.12.2026.pdf',
+    size: 7368789,
     sectionId: 'ebook_wnr',
     title: 'Widoki na Raj (WnR365) – Druk KDP Amazon & E-book (PDF 1:1)',
-    description: 'Oficjalny plik PDF książki WnR365 (1172 strony, format A5/6x9, marginesy KDP, kody QR /z/1-/z/62). Gotowy do publikacji w Amazon KDP i do czytnika.',
-    uploadedAt: '2026-11-07T10:34:00.000Z'
+    description: 'Oficjalny plik PDF książki WnR365 (1218 stron, aktualizacja 03.12.2026, format A5/6x9, marginesy KDP, kody QR /z/1-/z/100). Gotowy do publikacji w Amazon KDP i do czytnika.',
+    uploadedAt: '2026-12-03T05:27:00.000Z'
   };
 
   const defaultRhzPdf: UploadedPdf = {
@@ -555,7 +555,7 @@ export const FlipbookReader: React.FC<Props> = ({
 
   const isBibliaSection = section.id === 'ebook_biblia' || section.id === 'biblia365';
   const isWnrSection = section.id === 'ebook_wnr' || section.id === 'wnr365' || section.id === 'wnr366';
-  const maxBookPages = isBibliaSection ? 365 : (isWnrSection ? 1172 : 1460);
+  const maxBookPages = isBibliaSection ? 365 : (isWnrSection ? WNR365_TOTAL_PDF_PAGES : 1460);
 
   // Sync reading position when currentDate or section changes from outside (calendar, navigation)
   useEffect(() => {
