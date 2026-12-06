@@ -13,6 +13,7 @@ export const onRequest: any = async (context: PagesFunctionContext<Env>) => {
 
   // 1. Static redirect map matching public/_redirects
   const redirectMap: Record<string, string> = {
+    '/z/98': 'https://wnr365.pages.dev/peligrim365',
     '/z/99': 'https://www.youtube.com/live/Orc7lHFSqNY?si=ZhCwg052pUofDXN4',
     '/z/100': 'https://youtube.com/shorts/iuyFCULGBzc?is=mLguO2_OpUAfjR8I',
     '/z/1': 'https://youtu.be/kFdLgWrUt10?si=MtS86vPE4ddts2Am',
