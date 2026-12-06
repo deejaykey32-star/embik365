@@ -1431,7 +1431,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
             <div className="p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-200 text-xs flex items-center gap-2.5">
               <Info className="w-4 h-4 text-sky-600 shrink-0" />
               <span>
-                <strong>Czas przerwy modlitewnej ({todayCalendarStatus.breakInfo?.title || 'Przerwa'}):</strong> W kalendarzu przewidziano czas na wyciszenie i podsumowanie. Możesz jednak w dowolnym momencie wybrać dowolny dzień z Cyklu 1 lub 2 poniżej.
+                <strong>Czas przerwy modlitewnej ({todayCalendarStatus.breakInfo?.title || 'Przerwa'}):</strong> Przeznacz na kontemplację ciszy jeden stały zakres <strong>30 minut</strong> (tak jak podczas przerwy zimowej, przerwy letniej i 2. części Etapu 4). Możesz również w dowolnym momencie wybrać dowolny dzień z Cyklu 1 lub 2 poniżej.
               </span>
             </div>
           )}

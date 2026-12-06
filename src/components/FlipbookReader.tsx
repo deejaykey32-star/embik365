@@ -191,6 +191,18 @@ function getPdfPageData(
     else if (subPage === 3) chunk = rhz.page3;
     else chunk = rhz.page4;
 
+    const isSummerBreakDay = dayNum >= 176 && dayNum <= 182;
+    const isWinterBreakDay = dayNum >= 358 && dayNum <= 365;
+    const isSilencePart = !rhz.smallBeads || rhz.smallBeads.length === 0;
+    if (subPage === 3 && (isSilencePart || isSummerBreakDay || isWinterBreakDay) && !chunk.includes('30 minut')) {
+      const breakBanner = isSummerBreakDay
+        ? '### Przerwa Letnia (18–24 VI) — Kontemplacja Ciszy (30 minut)\n\n*Przeznacz na kontemplację ciszy jeden stały zakres 30 minut w obecności Pana.*\n\n---\n\n'
+        : isWinterBreakDay
+        ? '### Przerwa Zimowa (17–24 XII) — Kontemplacja Ciszy (30 minut)\n\n*Przeznacz na kontemplację ciszy jeden stały zakres 30 minut w obecności Pana.*\n\n---\n\n'
+        : '### Kontemplacja Ciszy (30 minut)\n\n*Pozostań w modlitewnym wyciszeniu przed Panem przez jeden stały zakres 30 minut.*\n\n';
+      chunk = `${breakBanner}${chunk}`;
+    }
+
     let fullContent = rhz.fullText;
     let prayer = `${rhz.gloryBe}\n\n${rhz.fatimaPrayer}`;
     if (dayNum !== 175) {
@@ -246,11 +258,11 @@ function getPdfPageData(
         'który króluje w naszych sercach na wieki.'
       ];
       if (subPage === 1) {
-        chunk = `### ${details.breakTitle || 'Przerwa Modlitewna'}\n#### ${details.displayShort} • ${details.dateFormatted}\n\nCzas modlitewnego wytchnienia, kontemplacji i wdzięczności za miniony etap drogi wiary w Nowym Różańcu Historii Zbawienia.\n\n> „Odpocznijcie nieco na miejscu pustynnym...” (Mk 6,31)\n\nZatrzymaj się w obecności Pana, podziękuj za otrzymane łaski i przygotuj serce na kolejne dni wspólnej modlitwy.`;
+        chunk = `### ${details.breakTitle || 'Przerwa Modlitewna'}\n#### ${details.displayShort} • ${details.dateFormatted} • Kontemplacja Ciszy: 30 minut\n\nCzas modlitewnego wytchnienia, **30-minutowej kontemplacji ciszy** i wdzięczności za miniony etap drogi wiary w Nowym Różańcu Historii Zbawienia.\n\n> „Odpocznijcie nieco na miejscu pustynnym...” (Mk 6,31)\n\nZatrzymaj się w obecności Pana na jeden stały zakres **30 minut kontemplacji**, podziękuj za otrzymane łaski i przygotuj serce na kolejne dni wspólnej modlitwy.`;
       } else if (subPage === 2) {
-        chunk = `### Rozważanie na czas przerwy\n\n${details.breakTitle === 'Adwentowa Przerwa Przedświąteczna' ? 'Czas Adwentu przypomina nam o tęsknocie za przyjściem Zbawiciela. Niech te dni będą czasem wewnętrznej ciszy, otwarcia serca na dar Bożego Narodzenia i radosnego oczekiwania.' : 'Dni letniego odpoczynku to okazja, by wpatrywać się w dzieła Bożej Opatrzności. Z wdzięcznością wspominamy 175 tajemnic Cyklu Pierwszego i umacniamy wiarę na drugą część roku.'}\n\n---\n\n### Modlitwa Pańska (Ojcze nasz)\n\nOjcze nasz, któryś jest w niebie, święć się imię Twoje; przyjdź królestwo Twoje; bądź wola Twoja jako w niebie, tak i na ziemi. Chleba naszego powszedniego daj nam dzisiaj; i odpuść nam nasze winy, jako i my odpuszczamy naszym winowajcom; i nie wódź nas na pokuszenie, ale nas zbaw ode złego. Amen.`;
+        chunk = `### Rozważanie na czas przerwy\n\n${details.breakTitle === 'Adwentowa Przerwa Przedświąteczna' ? 'Czas Adwentu (Przerwa Zimowa 17–24 grudnia) przypomina nam o tęsknocie za przyjściem Zbawiciela. Niech te dni będą czasem 30-minutowej kontemplacji ciszy, otwarcia serca na dar Bożego Narodzenia i radosnego oczekiwania.' : 'Dni Przerwy Letniej (18–24 czerwca) to okazja, by podczas 30-minutowej kontemplacji ciszy wpatrywać się w dzieła Bożej Opatrzności. Z wdzięcznością wspominamy 175 tajemnic Cyklu Pierwszego i umacniamy wiarę na drugą część roku.'}\n\n---\n\n### Modlitwa Pańska (Ojcze nasz)\n\nOjcze nasz, któryś jest w niebie, święć się imię Twoje; przyjdź królestwo Twoje; bądź wola Twoja jako w niebie, tak i na ziemi. Chleba naszego powszedniego daj nam dzisiaj; i odpuść nam nasze winy, jako i my odpuszczamy naszym winowajcom; i nie wódź nas na pokuszenie, ale nas zbaw ode złego. Amen.`;
       } else if (subPage === 3) {
-        chunk = `### 10 Modlitw Zdrowaś Maryjo (w pełnym brzmieniu)\n\n*Odmawiając dziesiątek różańca w czasie przerwy, prosimy Matkę Najświętszą o dar stałości, głębokiej wiary i pokoju serca:*\n\n${breakClauses.map((c, idx) => fullHailMaryMd(idx + 1, c)).join('\n\n')}`;
+        chunk = `### Kontemplacja Ciszy (30 minut)\n\n*Przeznacz na kontemplację ciszy jeden stały zakres **30 minut** — tak jak podczas przerwy zimowej, przerwy letniej oraz 2. części Etapu 4. Pozostań w modlitewnym wyciszeniu przed Panem, otwierając serce na Jego obecność i pokój.*\n\n---\n\n#### 10 Modlitw Zdrowaś Maryjo (opcjonalnie po kontemplacji)\n\n${breakClauses.map((c, idx) => fullHailMaryMd(idx + 1, c)).join('\n\n')}`;
       } else {
         chunk = `### Zakończenie Dziesiątka i Uwielbienie\n\n#### Modlitwa Uwielbienia (Chwała Ojcu)\n\nChwała Ojcu i Synowi, i Duchowi Świętemu, jak była na początku, teraz i zawsze, i na wieki wieków. Amen.\n\n---\n\n#### Modlitwa Fatimska (O mój Jezu)\n\nO mój Jezu, przebacz nam nasze grzechy, zachowaj nas od ognia piekielnego, zaprowadź wszystkie dusze do nieba i dopomóż szczególnie tym, którzy najbardziej potrzebują Twojego miłosierdzia. Amen.\n\n---\n\n#### Modlitwa Dziękczynna\n\nBoże Wszechmogący, dziękujemy Ci za ten czas wytchnienia i modlitwy. Umacniaj naszą wierność w codziennym rozważaniu tajemnic Historii Zbawienia i uczyń nasze serca świątynią Twojego Ducha. Przez Chrystusa, Pana naszego. Amen.`;
       }

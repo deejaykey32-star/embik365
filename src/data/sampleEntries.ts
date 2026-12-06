@@ -223,7 +223,7 @@ ${rhz?.fatimaPrayer || MODLITWA_FATIMSKA_PELNA}`.trim();
           mystery: breakInfo.title,
           intention: breakInfo.subtitle,
           passage: `Przerwa modlitewna • Kolejny cykl rozpocznie się: ${breakInfo.nextCycleDate}`,
-          content: `### ${breakInfo.title}\n#### ${breakInfo.subtitle}\n\n${breakInfo.description}\n\nW dniach przerwy zapraszamy do odmówienia Modlitw Wstępnych Różańca (Tajemnica 0), rozważenia dowolnej tajemnicy z Cyklu 1 lub Cyklu 2, bądź cichej adoracji Najświętszego Sakramentu.`,
+          content: `### ${breakInfo.title}\n#### ${breakInfo.subtitle}\n\n${breakInfo.description}\n\n### Kontemplacja Ciszy (30 minut)\n\nPrzeznacz na kontemplację ciszy jeden stały zakres **30 minut** (wspólny dla przerwy zimowej, przerwy letniej oraz 2. części Etapu 4). W dniach przerwy zapraszamy także do odmówienia Modlitw Wstępnych Różańca (Tajemnica 0) lub cichej adoracji Najświętszego Sakramentu.`,
           prayer: `#### Modlitwa Uwielbienia (Chwała Ojcu)\n\n${CHWALA_OJCU_PELNE}\n\n#### Modlitwa Fatimska (O mój Jezu)\n\n${MODLITWA_FATIMSKA_PELNA}`
         };
       }

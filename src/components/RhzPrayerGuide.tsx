@@ -521,7 +521,35 @@ export const RhzPrayerGuide: React.FC<Props> = ({
 
         {showDecade && (
           <div className="p-4 sm:p-6 space-y-4">
-            {(rhzEntry.smallBeads || []).map((bead) => {
+            {(rhzEntry.dayNumber >= 176 && rhzEntry.dayNumber <= 182) ||
+            (rhzEntry.dayNumber >= 358 && rhzEntry.dayNumber <= 365) ? (
+              <div className="p-4 sm:p-5 rounded-2xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-300/60 dark:border-sky-800/60 text-center space-y-1.5">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-600/15 text-sky-900 dark:text-sky-300 text-xs font-bold uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>
+                    {rhzEntry.dayNumber >= 176 && rhzEntry.dayNumber <= 182
+                      ? 'Przerwa Letnia (18–24 VI) • Kontemplacja Ciszy: 30 minut'
+                      : 'Przerwa Zimowa (17–24 XII) • Kontemplacja Ciszy: 30 minut'}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-sky-950/90 dark:text-sky-100/90 max-w-2xl mx-auto">
+                  W czasie przerwy przeznacz na kontemplację ciszy jeden stały zakres <strong>30 minut</strong> — trwając w obecności Jezusa Chrystusa bez rozproszeń.
+                </p>
+              </div>
+            ) : null}
+
+            {(!rhzEntry.smallBeads || rhzEntry.smallBeads.length === 0) ? (
+              <div className="p-6 sm:p-7 rounded-2xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-500/35 text-center space-y-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-600/15 text-amber-900 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>2. część Etapu 4 • Kontemplacja Ciszy: 30 minut</span>
+                </div>
+                <p className="font-serif-book text-[#2e2319] dark:text-[#f3e8d2] leading-relaxed max-w-2xl mx-auto">
+                  Przeznacz na kontemplację ciszy jeden zakres <strong>30 minut</strong>. Pozostań w modlitewnym wyciszeniu przed Panem, otwierając serce na Jego obecność i pokój.
+                </p>
+              </div>
+            ) : (
+            (rhzEntry.smallBeads || []).map((bead) => {
               const beadId = `bead_${bead.beadNumber}`;
               const isDone = !!completedSteps[beadId];
 
@@ -594,7 +622,7 @@ export const RhzPrayerGuide: React.FC<Props> = ({
                   </div>
                 </div>
               );
-            })}
+            }))}
           </div>
         )}
       </div>

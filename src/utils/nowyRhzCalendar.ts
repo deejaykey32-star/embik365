@@ -84,8 +84,8 @@ export function getNowyRhzCalendarStatus(month: number, day: number): NowyRhzCal
       dayInBreak,
       totalBreakDays: 7,
       title: 'Letnia Przerwa Modlitewna (7 dni)',
-      subtitle: `Dzień ${dayInBreak} z 7 dni przerwy (18 – 24 czerwca)`,
-      description: 'Czas dziękczynienia za owoce Cyklu 1, wyciszenia i modlitwy przygotowawczej. Cykl 2 rozpocznie się 25 czerwca (kolejnych 7 ksiąg historycznych, brakujące tematy mądrościowe i prorockie, nowe rozważania życia Jezusa i Maryi oraz dzieje Kościoła).',
+      subtitle: `Dzień ${dayInBreak} z 7 dni przerwy (18 – 24 czerwca · Kontemplacja Ciszy: 30 minut)`,
+      description: 'Czas dziękczynienia za owoce Cyklu 1 i codziennej kontemplacji ciszy — jeden stały zakres 30 minut (jak podczas przerwy zimowej i 2. części Etapu 4). Cykl 2 rozpocznie się 25 czerwca (kolejnych 7 ksiąg historycznych, brakujące tematy mądrościowe i prorockie, nowe rozważania życia Jezusa i Maryi oraz dzieje Kościoła).',
       nextCycleDate: '25 czerwca (Cykl 2)'
     };
     return {
@@ -120,8 +120,8 @@ export function getNowyRhzCalendarStatus(month: number, day: number): NowyRhzCal
     dayInBreak,
     totalBreakDays: 8,
     title: 'Adwentowa Przerwa Przedświąteczna (8 dni)',
-    subtitle: `Dzień ${dayInBreak} z 8 dni przerwy (17 – 24 grudnia)`,
-    description: 'Czas bezpośredniego przygotowania serc na Uroczystość Narodzenia Pańskiego wraz z Wielkimi Antyfonami Adwentowymi. Od 25 grudnia rozpocznie się powtórzenie Cyklu 1 (od Stworzenia Świata do Paruzji).',
+    subtitle: `Dzień ${dayInBreak} z 8 dni przerwy (17 – 24 grudnia · Kontemplacja Ciszy: 30 minut)`,
+    description: 'Czas bezpośredniego przygotowania serc na Uroczystość Narodzenia Pańskiego: codzienna kontemplacja ciszy — jeden stały zakres 30 minut (jak podczas przerwy letniej i 2. części Etapu 4) wraz z Wielkimi Antyfonami Adwentowymi. Od 25 grudnia rozpocznie się powtórzenie Cyklu 1 (od Stworzenia Świata do Paruzji).',
     nextCycleDate: '25 grudnia (Cykl 1)'
   };
   return {
