@@ -387,7 +387,11 @@ export function normalizePolishTextForSpeech(rawText: string): string {
              .replace(/&ndash;|&mdash;/gi, ', ')
              .replace(/&[a-zA-Z0-9#]+;/g, ' ');
 
-  // 2. Usunięcie linków, adresów URL i znaków markdown
+  // 2. Usunięcie linków, adresów URL, powtarzającej się stopki PDF i znaków markdown
+  text = text.replace(
+    /Widoki na Raj\s*[—–\-|•,]\s*(?:WnR365|Widoki na Raj 365)(?:\s*[—–\-|•,]?\s*eMBiK365(?:\s*[—–\-|•,]\s*(?:widokinaraj\.pl|Widoki na Raj,?\s*pl))?|\s*\(Dzień\s*\d+\))?/gi,
+    ' '
+  );
   text = text.replace(/https?:\/\/\S+/gi, ' ');
   text = text.replace(/www\.\S+/gi, ' ');
   text = text.replace(/[*#_~^|\\]/g, ' ');
