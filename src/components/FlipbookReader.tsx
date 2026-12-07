@@ -30,6 +30,7 @@ import { getDayDetails365 } from '../utils/nowyRhzCalendar';
 import { getWnrEntryForDay, getWnrStartPdfPageForDay, getWnrDayForPdfPage, getWnrPagePosition, WNR365_TOTAL_PDF_PAGES } from '../data/wnr365Data';
 import { getWnrPdfPage } from '../data/wnrPdfPagesData';
 import { getBibliaEntryForDayAndYear, getBibliaFourYearsForDay } from '../data/biblia365Data';
+import { cleanBibliaContentForSpeech } from '../utils/bibliaSpeech';
 import { playLectorSpeech, stopLectorSpeech, getLectorConfig, unlockMobileAudio, getSerialLectorState, saveSerialLectorState } from '../utils/audioLectorService';
 import { SectionGuidePlayerBar } from './SectionGuidePlayerBar';
 import { getQrCodeForSection, generateAndDownloadQrBadgePng } from '../utils/qrCodeService';
@@ -639,18 +640,32 @@ export const FlipbookReader: React.FC<Props> = ({
     const pageText = isSpread
       ? `${leftPageData.chunk || ''} ${rightPageData.chunk || ''}`.trim()
       : (singlePageData.chunk || singlePageData.fullContent || entry.content || '');
-    const cleanContent = (pageText || entry.content || '')
-      .replace(/<[^>]*>/g, '')
-      .replace(/#{1,6}\s*Dziesiątek Różańca\s*\([^)]*\)/gi, '')
-      .replace(/#{1,6}\s*10 Modlitw Zdrowaś Maryjo\s*\([^)]*\)/gi, '')
-      .replace(/^\s*(?:\*{1,2})?Paciorek\s*#?\d+(?:\s*z\s*10)?(?:\*{1,2})?\s*[:.—–-]?\s*/gim, '')
-      .replace(/(?:^|\n)\s*(?:\*{1,2})?\d{1,2}\.(?:\*{1,2})?\s*(?=Zdrowaś Maryjo)/gi, '\n')
-      .replace(/\*\*([^*]+)\*\*/g, '$1')
-      .replace(/#{1,6}\s+/g, '')
-      .replace(/---+/g, ' ')
-      .trim();
-    const pageTitle = singlePageData.title || entry.title;
-    const textToSpeak = `${pageTitle}. ${cleanContent}. ${singlePageData.prayer ? 'Modlitwa: ' + singlePageData.prayer.replace(/<[^>]*>/g, '') : (entry.prayer ? 'Modlitwa: ' + entry.prayer.replace(/<[^>]*>/g, '') : '')}`;
+    const isBibliaSection = section.id === 'ebook_biblia' || section.id === 'biblia365';
+    let textToSpeak: string;
+
+    if (isBibliaSection) {
+      // W Biblia365 i ebook Biblia365 lektor czyta wyłącznie czystą treść bez tytułów, numerów rozdziałów i wersetów
+      const rawBiblia = isSpread
+        ? [leftPageData.chunk || '', rightPageData.chunk || '']
+            .map(part => cleanBibliaContentForSpeech(part))
+            .filter(Boolean)
+            .join('\n\n')
+        : cleanBibliaContentForSpeech(singlePageData.chunk || singlePageData.fullContent || entry.content || '');
+      textToSpeak = rawBiblia;
+    } else {
+      const cleanContent = (pageText || entry.content || '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/#{1,6}\s*Dziesiątek Różańca\s*\([^)]*\)/gi, '')
+        .replace(/#{1,6}\s*10 Modlitw Zdrowaś Maryjo\s*\([^)]*\)/gi, '')
+        .replace(/^\s*(?:\*{1,2})?Paciorek\s*#?\d+(?:\s*z\s*10)?(?:\*{1,2})?\s*[:.—–-]?\s*/gim, '')
+        .replace(/(?:^|\n)\s*(?:\*{1,2})?\d{1,2}\.(?:\*{1,2})?\s*(?=Zdrowaś Maryjo)/gi, '\n')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/#{1,6}\s+/g, '')
+        .replace(/---+/g, ' ')
+        .trim();
+      const pageTitle = singlePageData.title || entry.title;
+      textToSpeak = `${pageTitle}. ${cleanContent}. ${singlePageData.prayer ? 'Modlitwa: ' + singlePageData.prayer.replace(/<[^>]*>/g, '') : (entry.prayer ? 'Modlitwa: ' + entry.prayer.replace(/<[^>]*>/g, '') : '')}`;
+    }
     const lectorCfg = getLectorConfig();
 
     await playLectorSpeech({

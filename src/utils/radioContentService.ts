@@ -810,9 +810,8 @@ export function getRadioBroadcastItem(
       .map(p => p.trim())
       .filter(Boolean);
 
-    // Jedynie na początku informacja jaka księga i rozdział jest odczytywany, a potem sam czysty tekst bez dodatkowych tytułów i nazw
+    // Lektor odczytuje wyłącznie samą czystą treść (bez tytułów, numerów rozdziałów i numerów wersetów)
     const sectionDefs: SectionDef[] = [
-      { id: 'intro', title: headlineTitle, type: 'intro', rawText: speechParts.intro },
       { id: 'scripture', title: headlineTitle, type: 'general', rawText: speechParts.scripture },
       ...commentaryParagraphs.map((p, i) => ({
         id: `commentary_${i + 1}`,
