@@ -180,7 +180,24 @@ export const StandardReader: React.FC<Props> = ({
     }
 
     // Biblia365: lektor czyta tylko nazwę księgi i rozdział, tekst bez numerów wersetów oraz komentarz
-    const rawContent = (displayedContent || entry.content || '').replace(/<[^>]*>/g, '');
+    // RHZ365 / Nowy RHZ365: usuń nagłówki techniczne paciorków i numerację przed „Zdrowaś Maryjo”, aby lektor odmawiał pełne modlitwy jak na różańcu
+    const cleanRosarySpeech = (raw: string) =>
+      raw
+        .replace(/<[^>]*>/g, '')
+        .replace(/#{1,6}\s*Dziesiątek Różańca\s*\([^)]*\)/gi, '')
+        .replace(/#{1,6}\s*10 Modlitw Zdrowaś Maryjo\s*\([^)]*\)/gi, '')
+        .replace(/^\s*(?:\*{1,2})?Paciorek\s*#?\d+(?:\s*z\s*10)?(?:\*{1,2})?\s*[:.—–-]?\s*/gim, '')
+        .replace(/(?:^|\n)\s*(?:\*{1,2})?\d{1,2}\.(?:\*{1,2})?\s*(?=Zdrowaś Maryjo)/gi, '\n')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/#{1,6}\s+/g, '')
+        .replace(/---+/g, ' ')
+        .trim();
+
+    const isRosarySection =
+      section.id === 'rhz365' || section.id === 'nowyRHZ' || section.id === 'ebook_rhz' || section.id === 'ebook_nowyrhz';
+    const rawContent = isRosarySection
+      ? cleanRosarySpeech(displayedContent || entry.content || '')
+      : (displayedContent || entry.content || '').replace(/<[^>]*>/g, '');
     const textToSpeak = activeBibliaEntry
       ? buildBibliaSpeechText(activeBibliaEntry)
       : `${displayedTitle || entry.title}. ${rawContent}. ${entry.prayer ? 'Modlitwa: ' + entry.prayer.replace(/<[^>]*>/g, '') : ''}`;

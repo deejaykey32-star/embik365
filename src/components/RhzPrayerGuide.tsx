@@ -23,7 +23,7 @@ import { COMMON_PRAYERS } from '../data/rosaryData';
 import { playLectorSpeech, stopLectorSpeech, getLectorConfig, unlockMobileAudio } from '../utils/audioLectorService';
 import { RosaryDecadeProgressTracker } from './RosaryDecadeProgressTracker';
 import { VideoYouTubeExportModal } from './VideoYouTubeExportModal';
-import { getRadioBroadcastItem } from '../utils/radioContentService';
+import { getRadioBroadcastItem, buildFullHailMary } from '../utils/radioContentService';
 
 interface Props {
   rhzEntry: RhzDayEntry;
@@ -602,7 +602,13 @@ export const RhzPrayerGuide: React.FC<Props> = ({
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          speakText(beadId, bead.text);
+                          const fullBeadSpeech =
+                            bead.text &&
+                            bead.text.toLowerCase().includes('zdrowaś maryjo') &&
+                            bead.text.toLowerCase().includes('święta maryjo')
+                              ? bead.text
+                              : buildFullHailMary(bead.dopowiedzenie || bead.text);
+                          speakText(beadId, fullBeadSpeech);
                         }}
                         className="p-1.5 rounded-lg hover:bg-amber-600/20 text-amber-800 dark:text-amber-300 transition-colors"
                         title="Odsłuchaj lektorem"

@@ -639,7 +639,16 @@ export const FlipbookReader: React.FC<Props> = ({
     const pageText = isSpread
       ? `${leftPageData.chunk || ''} ${rightPageData.chunk || ''}`.trim()
       : (singlePageData.chunk || singlePageData.fullContent || entry.content || '');
-    const cleanContent = (pageText || entry.content || '').replace(/<[^>]*>/g, '');
+    const cleanContent = (pageText || entry.content || '')
+      .replace(/<[^>]*>/g, '')
+      .replace(/#{1,6}\s*Dziesiątek Różańca\s*\([^)]*\)/gi, '')
+      .replace(/#{1,6}\s*10 Modlitw Zdrowaś Maryjo\s*\([^)]*\)/gi, '')
+      .replace(/^\s*(?:\*{1,2})?Paciorek\s*#?\d+(?:\s*z\s*10)?(?:\*{1,2})?\s*[:.—–-]?\s*/gim, '')
+      .replace(/(?:^|\n)\s*(?:\*{1,2})?\d{1,2}\.(?:\*{1,2})?\s*(?=Zdrowaś Maryjo)/gi, '\n')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/#{1,6}\s+/g, '')
+      .replace(/---+/g, ' ')
+      .trim();
     const pageTitle = singlePageData.title || entry.title;
     const textToSpeak = `${pageTitle}. ${cleanContent}. ${singlePageData.prayer ? 'Modlitwa: ' + singlePageData.prayer.replace(/<[^>]*>/g, '') : (entry.prayer ? 'Modlitwa: ' + entry.prayer.replace(/<[^>]*>/g, '') : '')}`;
     const lectorCfg = getLectorConfig();
