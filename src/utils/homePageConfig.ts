@@ -8,6 +8,7 @@ import alexPlayerImg from '../pliki/widoki-alex-player-main.jpg';
 import jezusMainImg from '../pliki/jezus-main.jpg';
 import peligrim365Img from '../pliki/peligrim365-main.jpg';
 import mszaMainImg from '../pliki/msza-main.jpg';
+import spowiedzMainImg from '../pliki/spowiedz-main.jpg';
 import rozaniecTradycyjnyMainImg from '../pliki/rozaniec-tradycyjny-main.jpg';
 import piekloNieboMainImg from '../pliki/pieklo-niebo-main.jpg';
 import widokiMisjaImg from '../pliki/widoki-misja-main.png';
@@ -27,6 +28,7 @@ export const SECTION_ICONS_MAP: Record<string, any> = {
   ww_trinity: Globe,
   peligrim_nav: Navigation,
   msza: Church,
+  spowiedz: HeartHandshake,
   pieklo_niebo: Layers,
   ksiazki_amazon: ShoppingBag,
   mapa: Map,
@@ -196,6 +198,21 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       bgGradient: 'from-rose-950/20 via-amber-900/10 to-transparent',
       qrId: 'qr_msza',
       externalUrl: 'https://msza.pages.dev',
+      openInNewTab: true,
+      hidden: false
+    },
+    {
+      id: 'spowiedz',
+      name: 'Spowiedź',
+      badge: 'Rachunek Sumienia • spowiedz.pages.dev',
+      shortDesc: 'Prywatny, lokalnie szyfrowany (AES-256) cyfrowy rachunek sumienia z darmowym lektorem TTS i przygotowaniem do spowiedzi.',
+      fullDesc: 'Prywatny, lokalnie szyfrowany w przeglądarce (AES-256) cyfrowy rachunek sumienia z darmowym lektorem TTS i trybem nocnym, opracowany w oparciu o nauczanie Katechizmu Kościoła Katolickiego i papieży, rady ewangeliczne oraz czystość małżeńską. Dostępny na spowiedz.pages.dev.',
+      imageUrl: spowiedzMainImg,
+      imageAlt: 'Spowiedź — Rachunek Sumienia i Przygotowanie do Spowiedzi (spowiedz.pages.dev)',
+      color: '#6d28d9',
+      bgGradient: 'from-violet-950/20 via-purple-900/10 to-transparent',
+      qrId: 'qr_spowiedz',
+      externalUrl: 'https://spowiedz.pages.dev',
       openInNewTab: true,
       hidden: false
     },
@@ -416,10 +433,10 @@ export function getHomePageConfig(): HomePageConfig {
         const found = (parsed.showcases || []).find((s: any) => s.id === def.id);
         const isOldUnsplash = typeof found?.imageUrl === 'string' && (found.imageUrl.includes('unsplash.com') || !found.imageUrl);
         const imageUrl = (isOldUnsplash || def.id === 'peligrim365') ? def.imageUrl : (found?.imageUrl || def.imageUrl);
-        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'biblia365', 'biblia365plan', 'peligrim365', 'msza', 'pieklo_niebo', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
+        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'biblia365', 'biblia365plan', 'peligrim365', 'msza', 'spowiedz', 'pieklo_niebo', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
         const hidden = isPublicSection ? false : (found?.hidden !== undefined ? found.hidden : Boolean(def.hidden));
         const rawExtUrl = def.externalUrl || found?.externalUrl;
-        const externalUrl = def.id === 'histada' ? 'https://histada-app.pages.dev' : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : rawExtUrl));
+        const externalUrl = def.id === 'histada' ? 'https://histada-app.pages.dev' : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl)));
         const openInNewTab = def.openInNewTab !== undefined ? def.openInNewTab : found?.openInNewTab;
         return found ? { ...def, ...found, imageUrl, hidden, externalUrl, openInNewTab } : { ...def, hidden: isPublicSection ? false : Boolean(def.hidden) };
       });

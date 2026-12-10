@@ -123,6 +123,18 @@ export const SECTIONS: SectionMeta[] = [
     bgGradient: 'from-rose-950/20 via-amber-900/10 to-transparent'
   },
   {
+    id: 'spowiedz',
+    name: 'Spowiedź',
+    shortTitle: 'Rachunek Sumienia i Spowiedź',
+    subtitle: 'Prywatny, szyfrowany rachunek sumienia i przygotowanie do spowiedzi (spowiedz.pages.dev)',
+    type: 'info',
+    description: 'Prywatny, lokalnie szyfrowany (AES-256) cyfrowy rachunek sumienia z darmowym lektorem TTS, opracowany w oparciu o nauczanie KKK, papieży, rady ewangeliczne i czystość małżeńską (spowiedz.pages.dev).',
+    badge: 'Rachunek Sumienia • spowiedz.pages.dev',
+    icon: 'HeartHandshake',
+    accentColor: '#6d28d9', // violet-700
+    bgGradient: 'from-violet-950/20 via-purple-900/10 to-transparent'
+  },
+  {
     id: 'pieklo_niebo',
     name: 'Piekło – Niebo',
     shortTitle: 'Kreator Origami A4',
