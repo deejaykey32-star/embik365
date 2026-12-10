@@ -637,21 +637,20 @@ export const FlipbookReader: React.FC<Props> = ({
     }
 
     const isSpread = layoutMode === 'spread' && (typeof window !== 'undefined' ? window.innerWidth >= 768 : true);
-    const pageText = isSpread
+    const hasDistinctRightPage =
+      isSpread &&
+      rightPdfPageNum !== leftPdfPageNum &&
+      Boolean(rightPageData.chunk) &&
+      rightPageData.chunk !== leftPageData.chunk;
+    const pageText = hasDistinctRightPage
       ? `${leftPageData.chunk || ''} ${rightPageData.chunk || ''}`.trim()
       : (singlePageData.chunk || singlePageData.fullContent || entry.content || '');
     const isBibliaSection = section.id === 'ebook_biblia' || section.id === 'biblia365';
     let textToSpeak: string;
 
     if (isBibliaSection) {
-      // W Biblia365 i ebook Biblia365 lektor czyta wyłącznie czystą treść bez tytułów, numerów rozdziałów i wersetów
-      const rawBiblia = isSpread
-        ? [leftPageData.chunk || '', rightPageData.chunk || '']
-            .map(part => cleanBibliaContentForSpeech(part))
-            .filter(Boolean)
-            .join('\n\n')
-        : cleanBibliaContentForSpeech(singlePageData.chunk || singlePageData.fullContent || entry.content || '');
-      textToSpeak = rawBiblia;
+      // W Biblia365 i ebook Biblia365 lektor czyta WYŁĄCZNIE bieżący jeden rozdział (nigdy 2 stron naraz ani tego samego rozdziału 2x)
+      textToSpeak = cleanBibliaContentForSpeech(singlePageData.chunk || singlePageData.fullContent || entry.content || '');
     } else {
       const cleanContent = (pageText || entry.content || '')
         .replace(/<[^>]*>/g, '')

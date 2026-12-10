@@ -25,6 +25,7 @@ import {
   saveSerialLectorState,
   SerialLectorState
 } from '../utils/audioLectorService';
+import { cleanBibliaContentForSpeech } from '../utils/bibliaSpeech';
 import {
   globalRadioManager,
   RADIO_PLAYBACK_EVENT_NAME,
@@ -142,8 +143,11 @@ export const FloatingAudioPlayer: React.FC<Props> = ({
       return;
     }
 
+    const isBiblia = activeSection.id === 'biblia365' || activeSection.id === 'ebook_biblia';
     const title = serialState.lastTitle || displayedEntry.title || activeSection.name;
-    const textToSpeak = `${title}. ${displayedEntry.content.replace(/<[^>]*>/g, '')}. ${displayedEntry.prayer ? 'Modlitwa: ' + displayedEntry.prayer.replace(/<[^>]*>/g, '') : ''}`;
+    const textToSpeak = isBiblia
+      ? cleanBibliaContentForSpeech(displayedEntry.content || '')
+      : `${title}. ${displayedEntry.content.replace(/<[^>]*>/g, '')}. ${displayedEntry.prayer ? 'Modlitwa: ' + displayedEntry.prayer.replace(/<[^>]*>/g, '') : ''}`;
     const lectorCfg = { ...getLectorConfig(), mode: 'online' as const };
 
     await playLectorSpeech({
@@ -168,9 +172,17 @@ export const FloatingAudioPlayer: React.FC<Props> = ({
           setTimeout(() => {
             const freshSerial = getSerialLectorState();
             if (freshSerial.isActive) {
-              triggerPlayCurrentEntry();
+              const readerBtn =
+                document.getElementById('btn-lector-read') ||
+                document.getElementById('btn-flipbook-lector-play') ||
+                document.getElementById('btn-flipbook-lector-read');
+              if (readerBtn) {
+                readerBtn.click();
+              } else {
+                saveSerialLectorState({ isActive: false });
+              }
             }
-          }, 400);
+          }, 450);
         } else {
           saveSerialLectorState({ isActive: false });
         }

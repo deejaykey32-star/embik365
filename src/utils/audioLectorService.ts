@@ -622,8 +622,12 @@ export async function playLectorSpeech(options: PlayLectorOptions): Promise<void
   const currentSession = activePlaybackSessionId;
   const isCurrentSession = () => currentSession === activePlaybackSessionId;
 
+  let startFired = false;
+  let endFired = false;
+
   const wrappedOnStart = () => {
-    if (!isCurrentSession()) return;
+    if (!isCurrentSession() || startFired) return;
+    startFired = true;
     lectorPlaybackState = 'playing';
     if (typeof window !== 'undefined' && 'mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = 'playing'; } catch {}
@@ -633,7 +637,8 @@ export async function playLectorSpeech(options: PlayLectorOptions): Promise<void
   };
 
   const wrappedOnEnd = () => {
-    if (!isCurrentSession()) return;
+    if (!isCurrentSession() || endFired) return;
+    endFired = true;
     lectorPlaybackState = 'idle';
     if (typeof window !== 'undefined' && 'mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = 'none'; } catch {}
@@ -643,7 +648,8 @@ export async function playLectorSpeech(options: PlayLectorOptions): Promise<void
   };
 
   const wrappedOnError = (err: any) => {
-    if (!isCurrentSession()) return;
+    if (!isCurrentSession() || endFired) return;
+    endFired = true;
     lectorPlaybackState = 'idle';
     if (typeof window !== 'undefined' && 'mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = 'none'; } catch {}
@@ -926,7 +932,18 @@ export function splitTextForTts(text: string, maxLen: number = 320): string[] {
     }
   }
 
-  return chunks.filter(c => c.trim().length > 0);
+  // Deduplikacja kolejnych identycznych fragmentów, aby lektor nigdy nie powtarzał tego samego zdania
+  const deduped: string[] = [];
+  for (const raw of chunks) {
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const norm = trimmed.toLowerCase().replace(/\s+/g, ' ');
+    const prevNorm = deduped.length > 0 ? deduped[deduped.length - 1].toLowerCase().replace(/\s+/g, ' ') : '';
+    if (norm !== prevNorm) {
+      deduped.push(trimmed);
+    }
+  }
+  return deduped;
 }
 
 export function concatenateAudioBuffers(audioCtx: AudioContext, buffers: AudioBuffer[]): AudioBuffer {
@@ -1162,25 +1179,13 @@ function playLocalSpeechFallback(options: LocalSpeechOptions): void {
 
   let chunkIndex = 0;
 
-  // Rozwiązanie błędu Chromium Bug #679437: Chrome wstrzymuje odtwarzanie po ~14-15s mowy
-  // Wywołanie pause() i od razu resume() co 5 sekund resetuje wewnętrzny licznik Chrome bez przerywania dźwięku
-  if (chromeKeepAliveInterval) clearInterval(chromeKeepAliveInterval);
-  chromeKeepAliveInterval = setInterval(() => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      if (window.speechSynthesis.speaking && lectorPlaybackState !== 'paused') {
-        if (!window.speechSynthesis.paused) {
-          try {
-            window.speechSynthesis.pause();
-            window.speechSynthesis.resume();
-          } catch {}
-        } else {
-          try {
-            window.speechSynthesis.resume();
-          } catch {}
-        }
-      }
-    }
-  }, 5000);
+  // NIE używamy pause()/resume() w interwale, bo w Chrome/Edge na Windows i Android
+  // powoduje to restart bieżącego zdania od początku co kilka sekund (powtarzanie fragmentów).
+  // Krótkie chunki (~160 znaków) naturalnie mieszczą się poniżej 15-sekundowego limitu Chrome.
+  if (chromeKeepAliveInterval) {
+    clearInterval(chromeKeepAliveInterval);
+    chromeKeepAliveInterval = null;
+  }
 
   const speakNextChunk = () => {
     if (!isCurrentSession()) {
