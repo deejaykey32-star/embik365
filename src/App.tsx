@@ -14,6 +14,7 @@ import { Biblia365PlanView } from './components/Biblia365PlanView';
 import { AlexPlayerView } from './components/AlexPlayerView';
 import { Peligrim365View } from './components/Peligrim365View';
 import { MszaView } from './components/MszaView';
+import { RozaniecTradycyjnyView } from './components/RozaniecTradycyjnyView';
 import { PiekloNieboView } from './components/PiekloNieboView';
 import { KsiazkiAmazonView } from './components/KsiazkiAmazonView';
 import { NowyRhzView } from './components/NowyRhzView';
@@ -687,6 +688,13 @@ export default function App() {
         ) : activeSectionId === 'msza' ? (
           <MszaView
             key="msza"
+            section={activeSection}
+            currentLang={currentLang}
+            theme={theme}
+          />
+        ) : activeSectionId === 'rozaniec_tradycyjny' ? (
+          <RozaniecTradycyjnyView
+            key="rozaniec_tradycyjny"
             section={activeSection}
             currentLang={currentLang}
             theme={theme}

@@ -8,6 +8,7 @@ import alexPlayerImg from '../pliki/widoki-alex-player-main.jpg';
 import jezusMainImg from '../pliki/jezus-main.jpg';
 import peligrim365Img from '../pliki/peligrim365-main.jpg';
 import mszaMainImg from '../pliki/msza-main.jpg';
+import rozaniecTradycyjnyMainImg from '../pliki/rozaniec-tradycyjny-main.jpg';
 import piekloNieboMainImg from '../pliki/pieklo-niebo-main.jpg';
 import widokiMisjaImg from '../pliki/widoki-misja-main.png';
 import okladkiKompletImg from '../pliki/okładki-komplet.png';
@@ -17,6 +18,7 @@ export const SECTION_ICONS_MAP: Record<string, any> = {
   wnr366: Feather,
   rhz365: Cross,
   nowyRHZ: Sparkles,
+  rozaniec_tradycyjny: Cross,
   biblia365: BookOpen,
   biblia365plan: BookOpen,
   peligrim365: Compass,
@@ -92,6 +94,21 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       color: '#b8892b',
       bgGradient: 'from-amber-950/20 via-sky-900/10 to-transparent',
       qrId: 'qr_nowyrhz',
+      hidden: false
+    },
+    {
+      id: 'rozaniec_tradycyjny',
+      name: 'Różaniec Tradycyjny',
+      badge: 'Rosarium • rosa-pomp.pages.dev',
+      shortDesc: 'Różaniec Tradycyjny i Ilustrowany (18 wariantów), edytor paciorków, stoper 30 minut ciszy oraz 54-dniowa Nowenna Pompejańska.',
+      fullDesc: 'Interaktywne schematy odmawiania różańca tradycyjnego i ilustrowanego w 18 wariantach, wizualny edytor kolorów i liter na paciorkach, stoper 30 minut ciszy oraz pełna 54-dniowa Nowenna Pompejańska. Dostępny na dedykowanej platformie rosa-pomp.pages.dev.',
+      imageUrl: rozaniecTradycyjnyMainImg,
+      imageAlt: 'Różaniec Tradycyjny — Rosarium i Nowenna Pompejańska (rosa-pomp.pages.dev)',
+      color: '#be123c',
+      bgGradient: 'from-rose-950/20 via-amber-900/10 to-transparent',
+      qrId: 'qr_rozaniec_tradycyjny',
+      externalUrl: 'https://rosa-pomp.pages.dev',
+      openInNewTab: true,
       hidden: false
     },
     {
@@ -399,10 +416,10 @@ export function getHomePageConfig(): HomePageConfig {
         const found = (parsed.showcases || []).find((s: any) => s.id === def.id);
         const isOldUnsplash = typeof found?.imageUrl === 'string' && (found.imageUrl.includes('unsplash.com') || !found.imageUrl);
         const imageUrl = (isOldUnsplash || def.id === 'peligrim365') ? def.imageUrl : (found?.imageUrl || def.imageUrl);
-        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'biblia365', 'biblia365plan', 'peligrim365', 'msza', 'pieklo_niebo', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
+        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'biblia365', 'biblia365plan', 'peligrim365', 'msza', 'pieklo_niebo', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
         const hidden = isPublicSection ? false : (found?.hidden !== undefined ? found.hidden : Boolean(def.hidden));
         const rawExtUrl = def.externalUrl || found?.externalUrl;
-        const externalUrl = def.id === 'histada' ? 'https://histada-app.pages.dev' : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : rawExtUrl);
+        const externalUrl = def.id === 'histada' ? 'https://histada-app.pages.dev' : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : rawExtUrl));
         const openInNewTab = def.openInNewTab !== undefined ? def.openInNewTab : found?.openInNewTab;
         return found ? { ...def, ...found, imageUrl, hidden, externalUrl, openInNewTab } : { ...def, hidden: isPublicSection ? false : Boolean(def.hidden) };
       });

@@ -9,6 +9,7 @@ const SECTION_PATH_MAP: Partial<Record<SectionId, string>> = {
   wnr366: '/wnr365',
   rhz365: '/rhz365',
   nowyRHZ: '/nowyrhz',
+  rozaniec_tradycyjny: '/rozaniec-tradycyjny',
   biblia365: '/biblia365',
   biblia365plan: '/biblia365plan',
   ebook_wnr: '/ebook-wnr',

@@ -50,6 +50,18 @@ export const SECTIONS: SectionMeta[] = [
     bgGradient: 'from-amber-950/20 via-sky-900/10 to-transparent'
   },
   {
+    id: 'rozaniec_tradycyjny',
+    name: 'Różaniec Tradycyjny',
+    shortTitle: 'Różaniec Tradycyjny & Nowenna Pompejańska',
+    subtitle: 'Różaniec ilustrowany (18 wariantów) i 54-dniowa Nowenna Pompejańska (rosa-pomp.pages.dev)',
+    type: 'info',
+    description: 'Interaktywne schematy odmawiania różańca tradycyjnego i ilustrowanego w 18 wariantach, wizualny edytor kolorów i liter na paciorkach, stoper 30 minut ciszy oraz 54-dniowa Nowenna Pompejańska (rosa-pomp.pages.dev).',
+    badge: 'Różaniec • rosa-pomp.pages.dev',
+    icon: 'Cross',
+    accentColor: '#be123c', // rose-700
+    bgGradient: 'from-rose-950/20 via-amber-900/10 to-transparent'
+  },
+  {
     id: 'biblia365',
     name: 'Biblia365',
     shortTitle: 'Pismo Święte i Apokryfy',
