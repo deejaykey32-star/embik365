@@ -588,6 +588,15 @@ export default function App() {
   };
 
   // Count PDFs per section for badge indicators
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      if (window.scrollX !== 0) window.scrollTo({ left: 0, behavior: 'auto' });
+      if (document.documentElement.scrollLeft !== 0) document.documentElement.scrollLeft = 0;
+      const rootEl = document.getElementById('root');
+      if (rootEl && rootEl.scrollLeft !== 0) rootEl.scrollLeft = 0;
+    }
+  }, [activeSectionId]);
+
   const pdfCounts: Record<string, number> = {};
   uploads.forEach(u => {
     pdfCounts[u.sectionId] = (pdfCounts[u.sectionId] || 0) + 1;
@@ -596,7 +605,7 @@ export default function App() {
   const uploadedDateKeys = new Set(uploads.map(u => u.dateKey).filter(Boolean) as string[]);
 
   return (
-    <div className="min-h-dvh bg-[var(--c-bg)] text-[var(--c-text)] flex flex-col font-sans-ui selection:bg-[#d4b996]/40 dark:selection:bg-amber-600/30 transition-colors duration-200">
+    <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-[var(--c-bg)] text-[var(--c-text)] flex flex-col font-sans-ui selection:bg-[#d4b996]/40 dark:selection:bg-amber-600/30 transition-colors duration-200">
       {/* 1. Header with date navigation, Theme Toggle & Google Admin status */}
       <NavigationHeader
         currentDate={currentDate}

@@ -78,10 +78,15 @@ export const SectionNav: React.FC<Props> = ({
 
   const scrollerRef = useRef<HTMLDivElement>(null);
 
-  // Keep the active tab visible inside the horizontally scrolling row
+  // Keep the active tab visible inside the horizontally scrolling row ONLY (never scroll #root or window)
   useEffect(() => {
-    const el = scrollerRef.current?.querySelector<HTMLElement>(`#nav-section-${activeSection}`);
-    el?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    if (scroller.scrollWidth <= scroller.clientWidth + 1) return;
+    const el = scroller.querySelector<HTMLElement>(`#nav-section-${activeSection}`);
+    if (!el) return;
+    const targetLeft = el.offsetLeft - (scroller.clientWidth - el.offsetWidth) / 2;
+    scroller.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
   }, [activeSection]);
 
   const badgeFor = (sec: typeof SECTIONS[number]) => {
@@ -95,7 +100,7 @@ export const SectionNav: React.FC<Props> = ({
       <div className="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8">
         <div
           ref={scrollerRef}
-          className="flex items-stretch gap-1.5 sm:gap-2 py-2 px-3 sm:px-0 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-proximity scroll-fade-x xl:flex-wrap xl:overflow-visible xl:[mask-image:none]"
+          className="relative flex items-stretch gap-1.5 sm:gap-2 py-2 px-3 sm:px-0 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-proximity scroll-fade-x xl:flex-wrap xl:overflow-visible xl:[mask-image:none]"
         >
           {visibleSections.map((sec) => {
             const IconComponent = ICONS[sec.icon] || BookOpen;

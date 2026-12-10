@@ -67,13 +67,13 @@ export const RozaniecTradycyjnyView: React.FC<Props> = ({ currentLang = 'pl', th
   };
 
   return (
-    <div className={`w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 animate-fade-in ${isFullscreen ? 'fixed inset-0 z-50 p-0 max-w-none bg-slate-950' : ''}`}>
+    <div className={`w-full max-w-7xl min-w-0 mx-auto px-3 sm:px-6 py-4 overflow-x-clip animate-fade-in ${isFullscreen ? 'fixed inset-0 z-50 p-0 max-w-none bg-slate-950' : ''}`}>
       {/* Baner Nagłówkowy */}
       {!isFullscreen && (
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rose-950 via-stone-900 to-amber-950 border border-rose-500/30 text-white p-5 sm:p-7 mb-6 shadow-xl">
           <div className="absolute -top-16 -right-16 w-64 h-64 bg-rose-500/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0">
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/20 text-rose-200 border border-rose-400/40 flex items-center gap-1.5 shadow-xs">
                   <Cross className="w-3.5 h-3.5 text-rose-300" />
@@ -193,13 +193,13 @@ export const RozaniecTradycyjnyView: React.FC<Props> = ({ currentLang = 'pl', th
       )}
 
       {/* Główny kontener iframe */}
-      <div className={`relative w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-rose-900/30 dark:border-rose-500/20 bg-stone-950 shadow-2xl ${isFullscreen ? 'h-full rounded-none border-none' : 'h-[78vh] min-h-[640px]'}`}>
+      <div className={`relative w-full max-w-full min-w-0 rounded-2xl sm:rounded-3xl overflow-hidden border border-rose-900/30 dark:border-rose-500/20 bg-stone-950 shadow-2xl ${isFullscreen ? 'h-full rounded-none border-none' : 'h-[78vh] min-h-[640px]'}`}>
         <iframe
           key={iframeKey}
           ref={iframeRef}
           src={initialUrlRef.current}
           title="Różaniec Tradycyjny — Rosarium i Nowenna Pompejańska"
-          className="w-full h-full border-0"
+          className="block w-full max-w-full h-full border-0"
           allow="clipboard-write; autoplay; fullscreen"
           loading="lazy"
         />
