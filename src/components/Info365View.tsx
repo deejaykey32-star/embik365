@@ -42,7 +42,9 @@ import {
   MonitorPlay,
   ShoppingBag,
   Truck,
-  Clock
+  Clock,
+  Phone,
+  Mail
 } from 'lucide-react';
 import { RADIO_STATIONS, RadioStationId, getRadioBroadcastItem, RadioBroadcastItem } from '../utils/radioContentService';
 import { generateAndDownloadQrBadgePng, getSavedQrCodes, getQrCodeForSection } from '../utils/qrCodeService';
@@ -1060,6 +1062,36 @@ export const Info365View: React.FC<Info365ViewProps> = ({
 
           </div>
 
+        </div>
+      </section>
+
+      {/* Sekcja Kontakt na stronie głównej */}
+      <section aria-label="Kontakt" className="mt-8 rounded-3xl ui-card border border-[var(--c-border)] p-5 sm:p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="font-heading-cinzel text-lg sm:text-xl font-bold text-[var(--c-text)]">
+              Kontakt
+            </h2>
+            <p className="text-xs sm:text-sm ui-muted">
+              Masz pytania, uwagi lub świadectwo? Skontaktuj się telefonicznie lub mailowo.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="tel:+48502115374"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--c-accent-soft)] hover:bg-[var(--c-accent)] text-[var(--c-accent)] hover:text-[var(--c-accent-contrast)] border border-[var(--c-border-strong)] font-semibold text-sm transition-colors"
+            >
+              <Phone className="w-4 h-4 shrink-0" />
+              <span>(+48) 502 115 374</span>
+            </a>
+            <a
+              href="mailto:deejaykey365@gmail.com"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--c-card-muted)] hover:bg-[var(--c-accent)] text-[var(--c-text)] hover:text-[var(--c-accent-contrast)] border border-[var(--c-border-strong)] font-semibold text-sm transition-colors"
+            >
+              <Mail className="w-4 h-4 shrink-0" />
+              <span>deejaykey365@gmail.com</span>
+            </a>
+          </div>
         </div>
       </section>
 

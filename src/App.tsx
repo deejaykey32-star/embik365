@@ -834,6 +834,21 @@ export default function App() {
           <p>
             Roczny cykl czytań od <span className="font-semibold ui-accent">25 grudnia</span> do <span className="font-semibold ui-accent">24 grudnia</span>
           </p>
+          <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-1">
+            <a
+              href="tel:+48502115374"
+              className="font-semibold text-[var(--c-text-soft)] hover:text-[var(--c-accent)] hover:underline underline-offset-2"
+            >
+              (+48) 502 115 374
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="mailto:deejaykey365@gmail.com"
+              className="font-semibold text-[var(--c-text-soft)] hover:text-[var(--c-accent)] hover:underline underline-offset-2"
+            >
+              deejaykey365@gmail.com
+            </a>
+          </p>
         </div>
       </footer>
 
