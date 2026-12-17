@@ -14,6 +14,18 @@ export const SECTIONS: SectionMeta[] = [
     bgGradient: 'from-violet-900/20 via-purple-800/10 to-transparent'
   },
   {
+    id: 'portal_embik365',
+    name: 'Portal eMBiK365',
+    shortTitle: 'Portal eMBiK365 – Przestrzeń Spotkania',
+    subtitle: 'Wytyczne, wizualizacja, RODO (Privacy by Design) i manifest portalu Misji Barw i Kolorów',
+    type: 'info',
+    description: 'Kompleksowe, opisane i zwizualizowane wytyczne dla Portalu eMBiK365 (Widoki na Raj – Przestrzeń Spotkania): koncepcja wizualna, Siedem Barw wspólnoty, mechanizm „Pielgrzym” bez kont użytkowników, minimalizacja danych RODO, 3 modele funkcjonowania, moderacja, architektura techniczna i manifest.',
+    badge: 'Portal • Wytyczne',
+    icon: 'Globe',
+    accentColor: '#b99a53', // gold
+    bgGradient: 'from-amber-950/20 via-slate-900/15 to-transparent'
+  },
+  {
     id: 'wnr365',
     name: 'WnR365',
     shortTitle: 'Widoki na Raj',

@@ -30,6 +30,7 @@ export const SECTION_ICONS_MAP: Record<string, any> = {
   msza: Church,
   spowiedz: HeartHandshake,
   pieklo_niebo: Layers,
+  portal_embik365: Globe,
   ksiazki_amazon: ShoppingBag,
   mapa: Map,
   histada: Gamepad2,
@@ -229,6 +230,18 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       qrId: 'qr_pieklo_niebo',
       externalUrl: 'https://pieklo-niebo.pages.dev',
       openInNewTab: true,
+      hidden: false
+    },
+    {
+      id: 'portal_embik365',
+      name: 'Portal eMBiK365',
+      badge: 'Wytyczne & Wizualizacja • Przestrzeń Spotkania',
+      shortDesc: 'Opisane i zwizualizowane wytyczne dla Portalu eMBiK365 (Widoki na Raj – Przestrzeń Spotkania): 7 barw wspólnoty, mechanizm „Pielgrzym”, RODO i manifest.',
+      fullDesc: 'Kompletna koncepcja i wizualizacja Portalu eMBiK365 — społeczności bez profili społecznościowych, opartej na zasadzie Privacy by Design (RODO), Siedmiu Barwach Misji, moderowanym kręgu dialogu wokół filmów, architekturze technicznej oraz manifeście wspólnoty.',
+      imageUrl: widokiMisjaImg,
+      imageAlt: 'Portal eMBiK365 — Widoki na Raj – Przestrzeń Spotkania',
+      color: '#b99a53',
+      bgGradient: 'from-amber-950/20 via-slate-900/15 to-transparent',
       hidden: false
     },
     {
@@ -433,7 +446,7 @@ export function getHomePageConfig(): HomePageConfig {
         const found = (parsed.showcases || []).find((s: any) => s.id === def.id);
         const isOldUnsplash = typeof found?.imageUrl === 'string' && (found.imageUrl.includes('unsplash.com') || !found.imageUrl);
         const imageUrl = (isOldUnsplash || def.id === 'peligrim365') ? def.imageUrl : (found?.imageUrl || def.imageUrl);
-        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'biblia365', 'biblia365plan', 'peligrim365', 'msza', 'spowiedz', 'pieklo_niebo', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
+        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'biblia365', 'biblia365plan', 'peligrim365', 'msza', 'spowiedz', 'pieklo_niebo', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
         const hidden = isPublicSection ? false : (found?.hidden !== undefined ? found.hidden : Boolean(def.hidden));
         const rawExtUrl = def.externalUrl || found?.externalUrl;
         const externalUrl = def.id === 'histada' ? 'https://histada-app.pages.dev' : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl)));

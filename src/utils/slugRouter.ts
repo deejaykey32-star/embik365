@@ -140,6 +140,13 @@ const SECTION_SLUG_MAP: Record<string, SectionId> = {
   'pieklo-niebo': 'pieklo_niebo',
   'piekloniebo': 'pieklo_niebo',
   'origami': 'pieklo_niebo',
+
+  'portal_embik365': 'portal_embik365',
+  'portal-embik365': 'portal_embik365',
+  'portalembik365': 'portal_embik365',
+  'portal': 'portal_embik365',
+  'embik365': 'portal_embik365',
+  'przestrzen-spotkania': 'portal_embik365',
   'viatrinitalis': 'peligrim365',
   'via': 'peligrim365',
   'marsz': 'peligrim365',
