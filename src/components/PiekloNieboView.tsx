@@ -13,7 +13,6 @@ import {
   Palette
 } from 'lucide-react';
 import { SectionMeta } from '../types';
-import { embeddedSectionSrc } from '../utils/embeddedSections';
 
 interface Props {
   section?: SectionMeta;
@@ -21,16 +20,25 @@ interface Props {
   theme?: 'light' | 'dark';
 }
 
+const PIEKLO_NIEBO_URL = 'https://pieklo-niebo.pages.dev';
+
 export const PiekloNieboView: React.FC<Props> = ({ currentLang = 'pl', theme = 'light' }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const initialLangRef = useRef(currentLang);
-  const initialThemeRef = useRef(theme);
 
-  const targetUrl = embeddedSectionSrc('pieklo', initialLangRef.current, initialThemeRef.current);
-  const liveUrl = embeddedSectionSrc('pieklo', currentLang, theme);
+  const buildUrl = (lang: string, mode: 'light' | 'dark') => {
+    const params = new URLSearchParams();
+    if (lang) params.set('lang', lang);
+    if (mode) params.set('theme', mode);
+    const q = params.toString();
+    return q ? `${PIEKLO_NIEBO_URL}/?${q}` : PIEKLO_NIEBO_URL;
+  };
+
+  const initialUrlRef = useRef(buildUrl(currentLang, theme));
+  const targetUrl = initialUrlRef.current;
+  const liveUrl = buildUrl(currentLang, theme);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);
