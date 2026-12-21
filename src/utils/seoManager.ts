@@ -17,6 +17,7 @@ const SECTION_PATH_MAP: Partial<Record<SectionId, string>> = {
   ebook_nowyrhz: '/ebook-nowyrhz',
   ebook_biblia: '/ebook-biblia',
   peligrim365: '/peligrim365',
+  widoki_peligrim: '/widoki',
   msza: '/msza',
   spowiedz: '/spowiedz',
   pieklo_niebo: '/pieklo-niebo',

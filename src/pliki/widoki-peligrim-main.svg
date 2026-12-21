@@ -1,0 +1,102 @@
+<svg viewBox="0 0 1280 720" width="1280" height="720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Widoki na Raj · Peligrim365 — Droga przez Słowo">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f2d27" />
+      <stop offset="42%" stop-color="#1b5446" />
+      <stop offset="76%" stop-color="#c99352" />
+      <stop offset="100%" stop-color="#f4d599" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="54%" r="42%">
+      <stop offset="0%" stop-color="#fff6d1" stop-opacity="0.95" />
+      <stop offset="35%" stop-color="#f7cf7d" stop-opacity="0.55" />
+      <stop offset="75%" stop-color="#e59e4c" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#153f36" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="farMount" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c6055" />
+      <stop offset="100%" stop-color="#1b433b" />
+    </linearGradient>
+    <linearGradient id="midMount" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d4940" />
+      <stop offset="100%" stop-color="#112f29" />
+    </linearGradient>
+    <linearGradient id="nearHill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#143730" />
+      <stop offset="100%" stop-color="#0a1f1b" />
+    </linearGradient>
+    <linearGradient id="goldPath" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#d4a759" />
+      <stop offset="55%" stop-color="#f4d991" />
+      <stop offset="100%" stop-color="#fff4cc" />
+    </linearGradient>
+    <linearGradient id="pageGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffdf4" />
+      <stop offset="100%" stop-color="#efe1bd" />
+    </linearGradient>
+  </defs>
+
+  <!-- Niebo i blask słońca -->
+  <rect width="1280" height="720" fill="url(#skyGrad)" />
+  <rect width="1280" height="720" fill="url(#sunGlow)" />
+
+  <!-- Subtelny łuk Siedmiu Barw Misji -->
+  <g fill="none" stroke-linecap="round" opacity="0.38">
+    <path d="M 190 455 A 460 460 0 0 1 1090 455" stroke="#e44343" stroke-width="7" />
+    <path d="M 205 458 A 445 445 0 0 1 1075 458" stroke="#ef9639" stroke-width="7" />
+    <path d="M 220 461 A 430 430 0 0 1 1060 461" stroke="#e6ce42" stroke-width="7" />
+    <path d="M 235 464 A 415 415 0 0 1 1045 464" stroke="#44a96b" stroke-width="7" />
+    <path d="M 250 467 A 400 400 0 0 1 1030 467" stroke="#429bd8" stroke-width="7" />
+    <path d="M 265 470 A 385 385 0 0 1 1015 470" stroke="#5356ad" stroke-width="7" />
+    <path d="M 280 473 A 370 370 0 0 1 1000 473" stroke="#9a57bd" stroke-width="7" />
+  </g>
+
+  <!-- Słońce na horyzoncie -->
+  <circle cx="640" cy="360" r="102" fill="#ffe7a6" opacity="0.95" />
+  <circle cx="640" cy="360" r="136" fill="#ffd982" opacity="0.22" />
+
+  <!-- Dalekie pasmo górskie -->
+  <path d="M0 470 L185 320 L355 415 L535 280 L670 370 L840 275 L1035 395 L1190 315 L1280 375 L1280 720 L0 720 Z" fill="url(#farMount)" opacity="0.88" />
+
+  <!-- Środkowe wzgórza -->
+  <path d="M0 530 Q210 415 430 495 T880 475 T1280 495 L1280 720 L0 720 Z" fill="url(#midMount)" />
+
+  <!-- Pierwszy plan wzgórz -->
+  <path d="M0 610 Q280 510 560 565 T1280 540 L1280 720 L0 720 Z" fill="url(#nearHill)" />
+
+  <!-- Złota ścieżka pielgrzyma -->
+  <path d="M510 720 C565 655 715 620 680 555 C655 510 595 495 636 458 C655 442 666 432 644 418"
+        fill="none" stroke="url(#goldPath)" stroke-width="46" stroke-linecap="round" opacity="0.9" />
+  <path d="M510 720 C565 655 715 620 680 555 C655 510 595 495 636 458 C655 442 666 432 644 418"
+        fill="none" stroke="#fff9e2" stroke-width="10" stroke-linecap="round" opacity="0.55" />
+
+  <!-- Otwarta Księga Słowa na pierwszym planie (lewa strona) -->
+  <g transform="translate(150, 485)">
+    <ellipse cx="135" cy="146" rx="135" ry="20" fill="#061210" opacity="0.55" />
+    <!-- Okładka -->
+    <path d="M12 126 Q75 112 135 130 Q195 112 258 126 L246 138 Q190 124 135 140 Q80 124 24 138 Z" fill="#8f6d31" />
+    <!-- Lewa strona księgi -->
+    <path d="M22 44 Q80 30 135 50 L135 130 Q80 112 22 124 Z" fill="url(#pageGrad)" stroke="#c7a967" stroke-width="2" />
+    <!-- Prawa strona księgi -->
+    <path d="M248 44 Q190 30 135 50 L135 130 Q190 112 248 124 Z" fill="url(#pageGrad)" stroke="#c7a967" stroke-width="2" />
+    <!-- Linie tekstu na stronach -->
+    <g stroke="#b99a53" stroke-width="3" stroke-linecap="round" opacity="0.65">
+      <line x1="42" y1="64" x2="112" y2="69" />
+      <line x1="42" y1="79" x2="115" y2="84" />
+      <line x1="42" y1="94" x2="108" y2="98" />
+      <line x1="158" y1="69" x2="228" y2="64" />
+      <line x1="155" y1="84" x2="228" y2="79" />
+      <line x1="162" y1="98" x2="224" y2="94" />
+    </g>
+    <!-- Złoty krzyżyk światła nad księgą -->
+    <path d="M135 0 V32 M122 12 H148" stroke="#ffe7a6" stroke-width="4.5" stroke-linecap="round" />
+  </g>
+
+  <!-- Symbol kompasu / pielgrzyma (prawy górny akcent) -->
+  <g transform="translate(1055, 115)" opacity="0.88">
+    <circle cx="0" cy="0" r="54" fill="#102d27" fill-opacity="0.55" stroke="#f4d991" stroke-width="2.5" />
+    <circle cx="0" cy="0" r="42" fill="none" stroke="#f4d991" stroke-width="1" stroke-dasharray="4 4" opacity="0.7" />
+    <polygon points="0,-34 9,0 0,34 -9,0" fill="#f4d991" />
+    <polygon points="-34,0 0,-9 34,0 0,9" fill="#ffffff" opacity="0.55" />
+    <circle cx="0" cy="0" r="5" fill="#153f36" stroke="#fff4cc" stroke-width="2" />
+  </g>
+</svg>

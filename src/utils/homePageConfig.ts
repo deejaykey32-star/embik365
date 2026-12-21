@@ -1,5 +1,5 @@
 import { HomePageConfig, SectionShowcaseConfig, SectionId } from '../types';
-import { Feather, Cross, BookOpen, Book, Compass, Library, HeartHandshake, Image as ImageIcon, Map, Gamepad2, Sparkles, Radio, Video, Smartphone, Headphones, Globe, Navigation, ShoppingBag, Church, Layers } from 'lucide-react';
+import { Feather, Cross, BookOpen, Book, Compass, Library, HeartHandshake, Image as ImageIcon, Map, Gamepad2, Sparkles, Radio, Video, Smartphone, Headphones, Globe, Navigation, ShoppingBag, Church, Layers, Sun } from 'lucide-react';
 import rhzMainImg from '../pliki/rhz-main.jpg';
 import wnrMainImg from '../pliki/wnr-main.jpg';
 import bibliaMainImg from '../pliki/biblia-main.jpg';
@@ -7,6 +7,7 @@ import bibliaPlanImg from '../pliki/biblia365plan-main.jpg';
 import alexPlayerImg from '../pliki/widoki-alex-player-main.jpg';
 import jezusMainImg from '../pliki/jezus-main.jpg';
 import peligrim365Img from '../pliki/peligrim365-main.jpg';
+import widokiPeligrimImg from '../pliki/widoki-peligrim-main.svg';
 import mszaMainImg from '../pliki/msza-main.jpg';
 import spowiedzMainImg from '../pliki/spowiedz-main.jpg';
 import rozaniecTradycyjnyMainImg from '../pliki/rozaniec-tradycyjny-main.jpg';
@@ -23,6 +24,7 @@ export const SECTION_ICONS_MAP: Record<string, any> = {
   biblia365: BookOpen,
   biblia365plan: BookOpen,
   peligrim365: Compass,
+  widoki_peligrim: Sun,
   via_air: Compass,
   alexplayer: Headphones,
   ww_trinity: Globe,
@@ -154,6 +156,20 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       bgGradient: 'from-emerald-950/20 via-teal-900/10 to-transparent',
       qrId: 'qr_peligrim365',
       externalUrl: 'https://peligrim365.pages.dev',
+      openInNewTab: true,
+      hidden: false
+    },
+    {
+      id: 'widoki_peligrim',
+      name: 'Widoki · Peligrim365',
+      badge: 'Droga przez Słowo • widoki.pages.dev',
+      shortDesc: '365 dni pielgrzymowania przez Słowo, świat i życie — program dnia od jutrzni do komplety, filmy dnia, mapa, lektor i biblioteka.',
+      fullDesc: 'Widoki na Raj · Peligrim365 (widoki.pages.dev) — codzienny program pielgrzymowania przez Słowo, świat i życie w rytmie pełnym lub skróconym, od jutrzni do komplety, z osadzonymi filmami dnia, interaktywną mapą szlaku, kalendarzem 365 dni, lektorem głosowym oraz biblioteką.',
+      imageUrl: widokiPeligrimImg,
+      imageAlt: 'Widoki na Raj · Peligrim365 — Droga przez Słowo (widoki.pages.dev)',
+      color: '#153f36',
+      bgGradient: 'from-emerald-950/25 via-amber-900/15 to-transparent',
+      externalUrl: 'https://widoki.pages.dev',
       openInNewTab: true,
       hidden: false
     },
@@ -446,10 +462,10 @@ export function getHomePageConfig(): HomePageConfig {
         const found = (parsed.showcases || []).find((s: any) => s.id === def.id);
         const isOldUnsplash = typeof found?.imageUrl === 'string' && (found.imageUrl.includes('unsplash.com') || !found.imageUrl);
         const imageUrl = (isOldUnsplash || def.id === 'peligrim365') ? def.imageUrl : (found?.imageUrl || def.imageUrl);
-        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'biblia365', 'biblia365plan', 'peligrim365', 'msza', 'spowiedz', 'pieklo_niebo', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
+        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'biblia365', 'biblia365plan', 'peligrim365', 'widoki_peligrim', 'msza', 'spowiedz', 'pieklo_niebo', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
         const hidden = isPublicSection ? false : (found?.hidden !== undefined ? found.hidden : Boolean(def.hidden));
         const rawExtUrl = def.externalUrl || found?.externalUrl;
-        const externalUrl = def.id === 'histada' ? 'https://histada-app.pages.dev' : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl)));
+        const externalUrl = def.id === 'histada' ? 'https://histada-app.pages.dev' : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl))));
         const openInNewTab = def.openInNewTab !== undefined ? def.openInNewTab : found?.openInNewTab;
         return found ? { ...def, ...found, imageUrl, hidden, externalUrl, openInNewTab } : { ...def, hidden: isPublicSection ? false : Boolean(def.hidden) };
       });

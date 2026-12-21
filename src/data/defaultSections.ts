@@ -123,6 +123,18 @@ export const SECTIONS: SectionMeta[] = [
     bgGradient: 'from-emerald-950/20 via-teal-900/10 to-transparent'
   },
   {
+    id: 'widoki_peligrim',
+    name: 'Widoki · Peligrim365',
+    shortTitle: 'Widoki na Raj · Peligrim365',
+    subtitle: '365 dni pielgrzymowania przez Słowo, świat i życie (widoki.pages.dev)',
+    type: 'info',
+    description: '365 dni pielgrzymowania przez Słowo, świat i życie — program pielgrzymowania od jutrzni do komplety, rytm pełny lub skrócony, filmy dnia w ramce, mapa szlaku, kalendarz 365 dni, lektor głosowy i biblioteka (widoki.pages.dev).',
+    badge: '365 dni • widoki.pages.dev',
+    icon: 'Sun',
+    accentColor: '#153f36', // deep emerald
+    bgGradient: 'from-emerald-950/25 via-amber-900/15 to-transparent'
+  },
+  {
     id: 'msza',
     name: 'Msza',
     shortTitle: 'Mszał Rzymski i Lekcjonarz',

@@ -669,12 +669,13 @@ export default function App() {
             onNavigateSection={(secId) => setActiveSectionId(secId as any)}
             onOpenLectorModal={() => setIsLectorModalOpen(true)}
           />
-        ) : activeSectionId === 'peligrim365' || activeSectionId === 'mapa' || activeSectionId === 'via_air' || activeSectionId === 'ww_trinity' || activeSectionId === 'peligrim_nav' ? (
+        ) : activeSectionId === 'peligrim365' || activeSectionId === 'widoki_peligrim' || activeSectionId === 'mapa' || activeSectionId === 'via_air' || activeSectionId === 'ww_trinity' || activeSectionId === 'peligrim_nav' ? (
           <Peligrim365View
-            key="peligrim365"
+            key={activeSectionId === 'widoki_peligrim' ? 'widoki_peligrim' : 'peligrim365'}
             section={activeSection}
             currentLang={currentLang}
             theme={theme}
+            initialTab={activeSectionId === 'widoki_peligrim' ? 'widoki' : 'peligrim'}
           />
         ) : activeSectionId === 'histada' ? (
           <HistadaView

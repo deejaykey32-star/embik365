@@ -21,6 +21,7 @@ export type SectionId =
   | 'via_air'       // Via Trinitatis 365 – Pure Walk Edition (via-air.pages.dev)
   | 'ww_trinity'    // WW Trinity — Worldwide Trinity | Ogólnoświatowa Trójjedyna Pielgrzymka Gwiaździsta (ww-trinity.pages.dev)
   | 'peligrim365'   // Peligrim365 — Całoroczna Pielgrzymka Piesza i Cyfrowa (peligrim365.pages.dev)
+  | 'widoki_peligrim' // Widoki na Raj · Peligrim365 — 365 dni pielgrzymowania przez Słowo (widoki.pages.dev)
   | 'peligrim_nav'  // legacy alias -> Peligrim365
   | 'msza'          // Msza — Mszał Rzymski i Lekcjonarz (msza.pages.dev)
   | 'spowiedz'      // Spowiedź — Rachunek Sumienia i Przygotowanie do Spowiedzi (spowiedz.pages.dev)
