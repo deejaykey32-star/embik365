@@ -59,6 +59,7 @@ import {
   SECTION_ICONS_MAP 
 } from '../utils/homePageConfig';
 import { SectionGuidePlayerBar } from './SectionGuidePlayerBar';
+import { HomeYoutubePlayer } from './HomeYoutubePlayer';
 import jezusMainImg from '../pliki/jezus-main.jpg';
 import widokiMisjaImg from '../pliki/widoki-misja-main.png';
 import okladkiKompletImg from '../pliki/okładki-komplet.png';
@@ -326,6 +327,13 @@ export const Info365View: React.FC<Info365ViewProps> = ({
           />
         </div>
       </div>
+
+      {/* Film YouTube z oknem sterującym odtwarzaniem zaraz pod grafiką z napisem Jezus */}
+      <HomeYoutubePlayer
+        videoId="e9b32KIOAU0"
+        title="Film Biograficzny"
+        channelName="Widoki na Raj"
+      />
 
       {/* Top Banner / Hero */}
       <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-amber-500/15 via-orange-500/10 to-violet-500/10 dark:from-amber-950/40 dark:via-[#131b2e] dark:to-purple-950/30 p-6 sm:p-10 border border-amber-500/30 shadow-xl mb-10">
