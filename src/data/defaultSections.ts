@@ -171,6 +171,18 @@ export const SECTIONS: SectionMeta[] = [
     bgGradient: 'from-indigo-950/20 via-amber-900/10 to-transparent'
   },
   {
+    id: 'swiatynia',
+    name: 'Świątynia',
+    shortTitle: 'Świątynia — Makiety biblijne 2D i 3D',
+    subtitle: 'Nowe Jeruzalem i Świątynia Salomona w 3D • wymiary, rzuty i przekroje (temple365.pages.dev)',
+    type: 'info',
+    description: 'Obejrzyj Nowe Jeruzalem i Świątynię Salomona w interaktywnym 3D oraz na rzutach i przekrojach 2D. Poznaj biblijne wymiary, proporcje oraz strukturę Świątyni na temple365.pages.dev.',
+    badge: 'Makiety 2D/3D • temple365.pages.dev',
+    icon: 'Landmark',
+    accentColor: '#14675f', // teal-emerald
+    bgGradient: 'from-teal-950/25 via-amber-900/15 to-transparent'
+  },
+  {
     id: 'histada',
     name: 'Histada',
     shortTitle: 'Gra: Histada',

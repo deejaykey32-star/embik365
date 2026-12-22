@@ -26,6 +26,7 @@ export type SectionId =
   | 'msza'          // Msza — Mszał Rzymski i Lekcjonarz (msza.pages.dev)
   | 'spowiedz'      // Spowiedź — Rachunek Sumienia i Przygotowanie do Spowiedzi (spowiedz.pages.dev)
   | 'pieklo_niebo'  // Piekło – Niebo — Kreator Origami A4 (pieklo-niebo.pages.dev)
+  | 'swiatynia'     // Świątynia — Jeruzalem • Makiety biblijne 2D i 3D (temple365.pages.dev)
   | 'ksiazki_amazon' // Seria książkowa „Widoki na Raj” na Amazon.pl (Amazon.pl)
   | 'portal_embik365' // Portal eMBiK365 — Widoki na Raj – Przestrzeń Spotkania (wytyczne i wizualizacja)
   | 'ustawienia';   // Ustawienia aplikacji, wersje natywne (Android APK/AAB, iOS IPA, PWA) oraz personalizacja

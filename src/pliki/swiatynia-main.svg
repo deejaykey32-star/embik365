@@ -1,0 +1,127 @@
+<svg viewBox="0 0 1280 720" width="1280" height="720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Świątynia — Jeruzalem • Makiety biblijne 2D i 3D (temple365.pages.dev)">
+  <defs>
+    <radialGradient id="templeBg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#21465c" />
+      <stop offset="55%" stop-color="#132d40" />
+      <stop offset="100%" stop-color="#0a1924" />
+    </radialGradient>
+    <radialGradient id="shekinahGlow" cx="50%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.92" />
+      <stop offset="40%" stop-color="#ffda8b" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#132d40" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="goldFacade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff0bc" />
+      <stop offset="45%" stop-color="#e3b659" />
+      <stop offset="100%" stop-color="#9e7226" />
+    </linearGradient>
+    <linearGradient id="stoneWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#efe8d5" />
+      <stop offset="100%" stop-color="#bfb397" />
+    </linearGradient>
+    <linearGradient id="stepGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d8ccb0" />
+      <stop offset="100%" stop-color="#8b7f67" />
+    </linearGradient>
+    <linearGradient id="cubeTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff6d1" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#f2c464" stop-opacity="0.65" />
+    </linearGradient>
+  </defs>
+
+  <!-- Tło architektoniczne z siatką rzutów -->
+  <rect width="1280" height="720" fill="url(#templeBg)" />
+  <rect width="1280" height="720" fill="url(#shekinahGlow)" />
+
+  <!-- Subtelna siatka kreślarska 2D/3D -->
+  <g stroke="#7fb3b0" stroke-opacity="0.12" stroke-width="1">
+    <path d="M0 120 H1280 M0 240 H1280 M0 360 H1280 M0 480 H1280 M0 600 H1280" />
+    <path d="M160 0 V720 M320 0 V720 M480 0 V720 M640 0 V720 M800 0 V720 M960 0 V720 M1120 0 V720" />
+  </g>
+
+  <!-- Linie wymiarowe architektoniczne -->
+  <g stroke="#ffda8b" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="6 6">
+    <line x1="250" y1="595" x2="1030" y2="595" />
+    <line x1="250" y1="580" x2="250" y2="610" />
+    <line x1="1030" y1="580" x2="1030" y2="610" />
+    <line x1="190" y1="220" x2="190" y2="555" />
+    <line x1="178" y1="220" x2="202" y2="220" />
+    <line x1="178" y1="555" x2="202" y2="555" />
+  </g>
+
+  <!-- Nowe Jeruzalem — świetlisty izometryczny sześcian w koronie nieba -->
+  <g transform="translate(640, 148)" opacity="0.92">
+    <circle cx="0" cy="0" r="96" fill="none" stroke="#ffda8b" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.55" />
+    <!-- Sześcian Nowego Jeruzalem -->
+    <polygon points="0,-64 68,-26 0,12 -68,-26" fill="url(#cubeTop)" stroke="#fff4cc" stroke-width="2" />
+    <polygon points="-68,-26 0,12 0,76 -68,38" fill="#d4a348" fill-opacity="0.72" stroke="#ffe5a3" stroke-width="1.8" />
+    <polygon points="68,-26 0,12 0,76 68,38" fill="#a87928" fill-opacity="0.78" stroke="#ffe5a3" stroke-width="1.8" />
+    <!-- 12 świetlistych bram (po 3 na widocznych ścianach) -->
+    <g fill="#fff8dc">
+      <rect x="-52" y="16" width="8" height="16" rx="4" />
+      <rect x="-34" y="26" width="8" height="16" rx="4" />
+      <rect x="-16" y="36" width="8" height="16" rx="4" />
+      <rect x="8" y="36" width="8" height="16" rx="4" />
+      <rect x="26" y="26" width="8" height="16" rx="4" />
+      <rect x="44" y="16" width="8" height="16" rx="4" />
+    </g>
+  </g>
+
+  <!-- Świątynia Salomona — fasada i dziedziniec -->
+  <g transform="translate(0, 20)">
+    <!-- Podstawa / taras świątynny -->
+    <polygon points="220,545 1060,545 1105,575 175,575" fill="url(#stepGrad)" />
+    <rect x="255" y="518" width="770" height="28" fill="#cfc3a7" stroke="#8f8164" stroke-width="2" />
+
+    <!-- Boczne komory świątynne (3 kondygnacje) -->
+    <rect x="295" y="355" width="150" height="163" fill="url(#stoneWall)" stroke="#8c7d5e" stroke-width="2" />
+    <rect x="835" y="355" width="150" height="163" fill="url(#stoneWall)" stroke="#8c7d5e" stroke-width="2" />
+    <!-- Podziały kondygnacji i okna -->
+    <g fill="#163447" opacity="0.85">
+      <rect x="320" y="378" width="24" height="30" rx="2" />
+      <rect x="360" y="378" width="24" height="30" rx="2" />
+      <rect x="400" y="378" width="24" height="30" rx="2" />
+      <rect x="320" y="438" width="24" height="32" rx="2" />
+      <rect x="360" y="438" width="24" height="32" rx="2" />
+      <rect x="400" y="438" width="24" height="32" rx="2" />
+
+      <rect x="856" y="378" width="24" height="30" rx="2" />
+      <rect x="896" y="378" width="24" height="30" rx="2" />
+      <rect x="936" y="378" width="24" height="30" rx="2" />
+      <rect x="856" y="438" width="24" height="32" rx="2" />
+      <rect x="896" y="438" width="24" height="32" rx="2" />
+      <rect x="936" y="438" width="24" height="32" rx="2" />
+    </g>
+
+    <!-- Główny korpus Świątyni (Ulam / Hekal) -->
+    <rect x="445" y="258" width="390" height="260" fill="url(#stoneWall)" stroke="#9b8963" stroke-width="2.5" />
+    <!-- Złoty gzyms i fryz koronujący -->
+    <rect x="430" y="242" width="420" height="20" fill="url(#goldFacade)" stroke="#7c5617" stroke-width="1.5" />
+    <rect x="445" y="262" width="390" height="12" fill="#b9903d" opacity="0.65" />
+
+    <!-- Złote wrota do Miejsca Świętego -->
+    <rect x="572" y="330" width="136" height="188" fill="#172d3d" stroke="#d4a448" stroke-width="4" />
+    <rect x="584" y="342" width="112" height="176" fill="url(#goldFacade)" opacity="0.88" />
+    <line x1="640" y1="342" x2="640" y2="518" stroke="#7c5617" stroke-width="3" />
+    <!-- Światło ze Świątyni -->
+    <ellipse cx="640" cy="426" rx="44" ry="62" fill="#fff7d1" opacity="0.45" />
+
+    <!-- Dwie kolumny z brązu: Jachin i Boaz -->
+    <g>
+      <!-- Lewa kolumna -->
+      <rect x="492" y="318" width="34" height="200" fill="url(#goldFacade)" stroke="#7a5216" stroke-width="2" />
+      <rect x="484" y="294" width="50" height="26" rx="6" fill="url(#goldFacade)" stroke="#7a5216" stroke-width="2" />
+      <rect x="486" y="506" width="46" height="12" fill="#9e7226" />
+      <!-- Prawa kolumna -->
+      <rect x="754" y="318" width="34" height="200" fill="url(#goldFacade)" stroke="#7a5216" stroke-width="2" />
+      <rect x="746" y="294" width="50" height="26" rx="6" fill="url(#goldFacade)" stroke="#7a5216" stroke-width="2" />
+      <rect x="748" y="506" width="46" height="12" fill="#9e7226" />
+    </g>
+
+    <!-- Schody prowadzące do wejścia -->
+    <rect x="540" y="518" width="200" height="10" fill="#efe6cf" />
+    <rect x="524" y="528" width="232" height="10" fill="#e2d6ba" />
+    <rect x="508" y="538" width="264" height="10" fill="#d2c4a3" />
+    <rect x="492" y="548" width="296" height="12" fill="#c0b08e" />
+  </g>
+</svg>

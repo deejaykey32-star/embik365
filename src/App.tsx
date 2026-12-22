@@ -17,6 +17,7 @@ import { MszaView } from './components/MszaView';
 import { SpowiedzView } from './components/SpowiedzView';
 import { RozaniecTradycyjnyView } from './components/RozaniecTradycyjnyView';
 import { PiekloNieboView } from './components/PiekloNieboView';
+import { SwiatyniaView } from './components/SwiatyniaView';
 import { PortalEmbik365View } from './components/PortalEmbik365View';
 import { KsiazkiAmazonView } from './components/KsiazkiAmazonView';
 import { NowyRhzView } from './components/NowyRhzView';
@@ -721,6 +722,13 @@ export default function App() {
         ) : activeSectionId === 'pieklo_niebo' ? (
           <PiekloNieboView
             key="pieklo_niebo"
+            section={activeSection}
+            currentLang={currentLang}
+            theme={theme}
+          />
+        ) : activeSectionId === 'swiatynia' ? (
+          <SwiatyniaView
+            key="swiatynia"
             section={activeSection}
             currentLang={currentLang}
             theme={theme}

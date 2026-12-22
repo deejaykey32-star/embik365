@@ -21,6 +21,7 @@ const SECTION_PATH_MAP: Partial<Record<SectionId, string>> = {
   msza: '/msza',
   spowiedz: '/spowiedz',
   pieklo_niebo: '/pieklo-niebo',
+  swiatynia: '/swiatynia',
   ksiazki_amazon: '/ksiazki',
   portal_embik365: '/portal-embik365',
   radio: '/radio',

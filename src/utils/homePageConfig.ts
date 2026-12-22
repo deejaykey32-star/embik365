@@ -1,5 +1,5 @@
 import { HomePageConfig, SectionShowcaseConfig, SectionId } from '../types';
-import { Feather, Cross, BookOpen, Book, Compass, Library, HeartHandshake, Image as ImageIcon, Map, Gamepad2, Sparkles, Radio, Video, Smartphone, Headphones, Globe, Navigation, ShoppingBag, Church, Layers, Sun } from 'lucide-react';
+import { Feather, Cross, BookOpen, Book, Compass, Library, HeartHandshake, Image as ImageIcon, Map, Gamepad2, Sparkles, Radio, Video, Smartphone, Headphones, Globe, Navigation, ShoppingBag, Church, Layers, Sun, Landmark } from 'lucide-react';
 import rhzMainImg from '../pliki/rhz-main.jpg';
 import wnrMainImg from '../pliki/wnr-main.jpg';
 import bibliaMainImg from '../pliki/biblia-main.jpg';
@@ -12,6 +12,7 @@ import mszaMainImg from '../pliki/msza-main.jpg';
 import spowiedzMainImg from '../pliki/spowiedz-main.jpg';
 import rozaniecTradycyjnyMainImg from '../pliki/rozaniec-tradycyjny-main.jpg';
 import piekloNieboMainImg from '../pliki/pieklo-niebo-main.jpg';
+import swiatyniaMainImg from '../pliki/swiatynia-main.svg';
 import widokiMisjaImg from '../pliki/widoki-misja-main.png';
 import okladkiKompletImg from '../pliki/okładki-komplet.png';
 
@@ -32,6 +33,7 @@ export const SECTION_ICONS_MAP: Record<string, any> = {
   msza: Church,
   spowiedz: HeartHandshake,
   pieklo_niebo: Layers,
+  swiatynia: Landmark,
   portal_embik365: Globe,
   ksiazki_amazon: ShoppingBag,
   mapa: Map,
@@ -249,6 +251,20 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       hidden: false
     },
     {
+      id: 'swiatynia',
+      name: 'Świątynia',
+      badge: 'Makiety 2D i 3D • temple365.pages.dev',
+      shortDesc: 'Obejrzyj Nowe Jeruzalem i Świątynię Salomona w 3D — poznaj biblijne wymiary, rzuty oraz przekroje architektoniczne.',
+      fullDesc: 'Jeruzalem • Makiety biblijne 2D i 3D (temple365.pages.dev): interaktywne wizualizacje 3D oraz precyzyjne rzuty i przekroje Nowego Jeruzalem i Świątyni Salomona wraz z wymiarami i opisami biblijnymi.',
+      imageUrl: swiatyniaMainImg,
+      imageAlt: 'Świątynia — Jeruzalem • Makiety biblijne 2D i 3D (temple365.pages.dev)',
+      color: '#14675f',
+      bgGradient: 'from-teal-950/25 via-amber-900/15 to-transparent',
+      externalUrl: 'https://temple365.pages.dev',
+      openInNewTab: true,
+      hidden: false
+    },
+    {
       id: 'portal_embik365',
       name: 'Portal eMBiK365',
       badge: 'Wytyczne & Wizualizacja • Przestrzeń Spotkania',
@@ -462,10 +478,10 @@ export function getHomePageConfig(): HomePageConfig {
         const found = (parsed.showcases || []).find((s: any) => s.id === def.id);
         const isOldUnsplash = typeof found?.imageUrl === 'string' && (found.imageUrl.includes('unsplash.com') || !found.imageUrl);
         const imageUrl = (isOldUnsplash || def.id === 'peligrim365') ? def.imageUrl : (found?.imageUrl || def.imageUrl);
-        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'biblia365', 'biblia365plan', 'peligrim365', 'widoki_peligrim', 'msza', 'spowiedz', 'pieklo_niebo', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
+        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'biblia365', 'biblia365plan', 'peligrim365', 'widoki_peligrim', 'msza', 'spowiedz', 'pieklo_niebo', 'swiatynia', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
         const hidden = isPublicSection ? false : (found?.hidden !== undefined ? found.hidden : Boolean(def.hidden));
         const rawExtUrl = def.externalUrl || found?.externalUrl;
-        const externalUrl = def.id === 'histada' ? 'https://histada-app.pages.dev' : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl))));
+        const externalUrl = def.id === 'histada' ? 'https://histada-app.pages.dev' : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'swiatynia' ? 'https://temple365.pages.dev' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl)))));
         const openInNewTab = def.openInNewTab !== undefined ? def.openInNewTab : found?.openInNewTab;
         return found ? { ...def, ...found, imageUrl, hidden, externalUrl, openInNewTab } : { ...def, hidden: isPublicSection ? false : Boolean(def.hidden) };
       });

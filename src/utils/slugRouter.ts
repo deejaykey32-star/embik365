@@ -147,6 +147,12 @@ const SECTION_SLUG_MAP: Record<string, SectionId> = {
   'piekloniebo': 'pieklo_niebo',
   'origami': 'pieklo_niebo',
 
+  'swiatynia': 'swiatynia',
+  'swiatynia365': 'swiatynia',
+  'temple': 'swiatynia',
+  'temple365': 'swiatynia',
+  'jeruzalem': 'swiatynia',
+
   'portal_embik365': 'portal_embik365',
   'portal-embik365': 'portal_embik365',
   'portalembik365': 'portal_embik365',
@@ -608,6 +614,9 @@ export function parseUrlRoute(): ParsedRoute {
         'pieklo-niebo': 'https://pieklo-niebo.pages.dev',
         'pieklo_niebo': 'https://pieklo-niebo.pages.dev',
         'origami': 'https://pieklo-niebo.pages.dev',
+        'swiatynia': 'https://temple365.pages.dev',
+        'temple365': 'https://temple365.pages.dev',
+        'temple': 'https://temple365.pages.dev',
         'viaair': 'https://via-air.pages.dev',
         'widoki-alex-player': 'https://widoki-alex-player.pages.dev',
         'alex-player': 'https://widoki-alex-player.pages.dev',

@@ -23,7 +23,8 @@ import {
   ShoppingBag,
   Church,
   Layers,
-  Sun
+  Sun,
+  Landmark
 } from 'lucide-react';
 import { SectionId, AdminUser } from '../types';
 import { SECTIONS } from '../data/defaultSections';
@@ -61,7 +62,8 @@ const ICONS: Record<string, React.ElementType> = {
   ShoppingBag,
   Church,
   Layers,
-  Sun
+  Sun,
+  Landmark
 };
 
 export const SectionNav: React.FC<Props> = ({
@@ -94,7 +96,7 @@ export const SectionNav: React.FC<Props> = ({
   const badgeFor = (sec: typeof SECTIONS[number]) => {
     if (sec.type === 'flipbook') return 'Kartki';
     if (sec.type !== 'info') return null;
-    return sec.id === 'portal_embik365' ? 'Portal' : sec.id === 'peligrim365' ? 'Pielgrzymka' : sec.id === 'widoki_peligrim' ? '365 dni' : sec.id === 'rozaniec_tradycyjny' ? 'Różaniec' : sec.id === 'msza' ? 'Mszał' : sec.id === 'spowiedz' ? 'Sakrament' : sec.id === 'pieklo_niebo' ? 'Origami' : sec.id === 'histada' ? 'Gra' : sec.id === 'mapa' ? 'Mapa' : sec.id === 'grafika' ? 'Media' : sec.id === 'ustawienia' ? 'PWA' : 'Start';
+    return sec.id === 'portal_embik365' ? 'Portal' : sec.id === 'peligrim365' ? 'Pielgrzymka' : sec.id === 'widoki_peligrim' ? '365 dni' : sec.id === 'rozaniec_tradycyjny' ? 'Różaniec' : sec.id === 'msza' ? 'Mszał' : sec.id === 'spowiedz' ? 'Sakrament' : sec.id === 'pieklo_niebo' ? 'Origami' : sec.id === 'swiatynia' ? '3D' : sec.id === 'histada' ? 'Gra' : sec.id === 'mapa' ? 'Mapa' : sec.id === 'grafika' ? 'Media' : sec.id === 'ustawienia' ? 'PWA' : 'Start';
   };
 
   return (
