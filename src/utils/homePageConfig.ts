@@ -178,16 +178,14 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
     {
       id: 'histada',
       name: 'Gra: Histada',
-      badge: 'Projekt Gry • histada-app.pages.dev',
-      shortDesc: '„Dzieje i historia – historia się dzieje.” Trylogia gier dla ludzi poszukujących prawdy.',
-      fullDesc: 'Autorski projekt gry łączącej historię, kulturę, naukę, filozofię i wiarę. Interaktywny świat zachęcający do odkrywania prawdy, pobudzający do myślenia i motywujący do zgłębiania dorobku ludzkości. Dostępna na dedykowanej platformie histada-app.pages.dev.',
+      badge: 'Wersja 1.0 & 2.0 • histada.pages.dev',
+      shortDesc: '„Dzieje i historia – historia się dzieje.” Trylogia gier dla poszukujących prawdy — wybór wersji 1.0 (histada.pages.dev) oraz 2.0 (histada.pages.dev/v2).',
+      fullDesc: 'Autorski projekt gry łączącej historię, kulturę, naukę, filozofię i wiarę. Kliknij, aby wybrać wersję 1.0 (histada.pages.dev) lub nową wersję 2.0 (histada.pages.dev/v2) z podglądem na żywo.',
       imageUrl: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&auto=format&fit=crop&q=80',
-      imageAlt: 'Projekt gry Histada - Dzieje i historia (histada-app.pages.dev)',
+      imageAlt: 'Projekt gry Histada - Dzieje i historia (histada.pages.dev)',
       color: '#7c3aed',
       bgGradient: 'from-purple-950/20 via-violet-900/10 to-transparent',
       qrId: 'qr_histada',
-      externalUrl: 'https://histada-app.pages.dev',
-      openInNewTab: true,
       hidden: false
     },
     {
@@ -481,7 +479,7 @@ export function getHomePageConfig(): HomePageConfig {
         const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'biblia365', 'biblia365plan', 'peligrim365', 'widoki_peligrim', 'msza', 'spowiedz', 'pieklo_niebo', 'swiatynia', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
         const hidden = isPublicSection ? false : (found?.hidden !== undefined ? found.hidden : Boolean(def.hidden));
         const rawExtUrl = def.externalUrl || found?.externalUrl;
-        const externalUrl = def.id === 'histada' ? 'https://histada-app.pages.dev' : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'swiatynia' ? 'https://temple365.pages.dev' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl)))));
+        const externalUrl = def.id === 'histada' ? undefined : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'swiatynia' ? 'https://temple365.pages.dev' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl)))));
         const openInNewTab = def.openInNewTab !== undefined ? def.openInNewTab : found?.openInNewTab;
         return found ? { ...def, ...found, imageUrl, hidden, externalUrl, openInNewTab } : { ...def, hidden: isPublicSection ? false : Boolean(def.hidden) };
       });

@@ -188,8 +188,8 @@ export const SECTIONS: SectionMeta[] = [
     shortTitle: 'Gra: Histada',
     subtitle: 'Dzieje i historia – historia się dzieje',
     type: 'info',
-    description: 'Trylogia gier dla poszukujących prawdy. Autorski projekt łączący historię, naukę, kulturę, filozofię i wiarę – platforma histada-app.pages.dev pobudzająca do myślenia i odkrywania bogactwa dorobku ludzkości.',
-    badge: 'Gra & Dzieje',
+    description: 'Trylogia gier dla poszukujących prawdy. Autorski projekt łączący historię, naukę, kulturę, filozofię i wiarę – wybór wersji 1.0 (histada.pages.dev) oraz 2.0 (histada.pages.dev/v2).',
+    badge: 'Gra 1.0 & 2.0',
     icon: 'Gamepad2',
     accentColor: '#7c3aed', // purple-600
     bgGradient: 'from-purple-950/20 via-violet-900/10 to-transparent'

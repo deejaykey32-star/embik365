@@ -24,7 +24,6 @@ import { SectionMeta } from '../types';
 import { generateAndDownloadQrBadgePng } from '../utils/qrCodeService';
 import { QrImageDisplay } from './QrImageDisplay';
 import { SectionGuidePlayerBar } from './SectionGuidePlayerBar';
-import { embeddedSectionSrc } from '../utils/embeddedSections';
 
 interface Props {
   section?: SectionMeta;
@@ -32,13 +31,57 @@ interface Props {
   theme?: 'light' | 'dark';
 }
 
+type HistadaVersion = '1.0' | '2.0';
+
+const HISTADA_VERSIONS: Record<HistadaVersion, {
+  id: HistadaVersion;
+  label: string;
+  title: string;
+  subtitle: string;
+  url: string;
+  displayUrl: string;
+  badge: string;
+}> = {
+  '1.0': {
+    id: '1.0',
+    label: 'Wersja 1.0',
+    title: 'Histada 1.0',
+    subtitle: 'Klasyczna edycja gry — stabilne wydanie podstawowe',
+    url: 'https://histada.pages.dev',
+    displayUrl: 'histada.pages.dev',
+    badge: 'Klasyczna'
+  },
+  '2.0': {
+    id: '2.0',
+    label: 'Wersja 2.0',
+    title: 'Histada 2.0',
+    subtitle: 'Nowa rozbudowana odsłona gry (v2)',
+    url: 'https://histada.pages.dev/v2',
+    displayUrl: 'histada.pages.dev/v2',
+    badge: 'Nowa v2'
+  }
+};
+
 export const HistadaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'light' }) => {
+  const [selectedVersion, setSelectedVersion] = useState<HistadaVersion>('2.0');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const previewRef = useRef<HTMLElement>(null);
 
-  const histadaUrl = embeddedSectionSrc('histada', currentLang, theme);
+  const activeVersion = HISTADA_VERSIONS[selectedVersion];
+  const histadaUrl = activeVersion.url;
+
+  const handleSelectVersion = (ver: HistadaVersion, scrollToPreview = false) => {
+    setSelectedVersion(ver);
+    setIframeKey(k => k + 1);
+    if (scrollToPreview) {
+      setTimeout(() => {
+        previewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  };
 
   const handleReload = () => {
     setIframeKey(k => k + 1);
@@ -68,10 +111,10 @@ export const HistadaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
   const handleDownloadQr = () => {
     generateAndDownloadQrBadgePng({
       id: 'histada',
-      title: 'Gra Histada – Dzieje i Historia',
-      displayLabel: 'histada-app.pages.dev',
-      shortUrl: 'https://histada-app.pages.dev',
-      fullUrl: 'https://histada-app.pages.dev',
+      title: `Gra ${activeVersion.title} – Dzieje i Historia`,
+      displayLabel: activeVersion.displayUrl,
+      shortUrl: activeVersion.url,
+      fullUrl: activeVersion.url,
       category: 'histada',
       createdAt: new Date().toISOString()
     });
@@ -161,7 +204,7 @@ export const HistadaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-900 dark:text-amber-300 text-xs font-semibold border border-amber-500/30">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                histada-app.pages.dev
+                {activeVersion.displayUrl}
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-stone-200/80 dark:bg-stone-800/80 text-stone-700 dark:text-stone-300 text-xs font-medium">
                 DevHybrid360 P.S.A.
@@ -191,9 +234,9 @@ export const HistadaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white text-xs font-bold shadow-md hover:shadow-lg transition-all cursor-pointer hover:scale-105 active:scale-95"
-                title="Przejdź do platformy https://histada-app.pages.dev"
+                title={`Przejdź do platformy ${histadaUrl}`}
               >
-                <span>Otwórz grę (histada-app.pages.dev)</span>
+                <span>Otwórz {activeVersion.title} ({activeVersion.displayUrl})</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -220,6 +263,79 @@ export const HistadaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
               uczący odpowiedzialności za losy świata i motywujący do zgłębiania wielkiego dorobku całej ludzkości.
             </p>
 
+            {/* Wybór wersji gry: 1.0 vs 2.0 */}
+            <div className="pt-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-purple-800 dark:text-purple-300 mb-2.5 flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5" />
+                <span>Wybierz wersję gry Histada (1.0 lub 2.0)</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-3xl">
+                {(['1.0', '2.0'] as HistadaVersion[]).map((verId) => {
+                  const ver = HISTADA_VERSIONS[verId];
+                  const isActive = selectedVersion === verId;
+                  return (
+                    <div
+                      key={verId}
+                      className={`rounded-2xl p-4 border transition-all flex flex-col justify-between gap-3 ${
+                        isActive
+                          ? 'bg-purple-600/15 dark:bg-purple-500/20 border-purple-500 shadow-md ring-2 ring-purple-500/30'
+                          : 'bg-white/80 dark:bg-[#141a2b]/90 border-[#e2d6c7] dark:border-[#2a374d] hover:border-purple-400/60'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-base font-extrabold text-[#1f1712] dark:text-white">
+                              {ver.title}
+                            </span>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                              verId === '2.0'
+                                ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40'
+                                : 'bg-purple-500/15 text-purple-800 dark:text-purple-300 border border-purple-500/30'
+                            }`}>
+                              {ver.badge}
+                            </span>
+                          </div>
+                          <p className="text-xs text-[#614e3e] dark:text-[#94a3b8] mt-1">
+                            {ver.subtitle}
+                          </p>
+                          <p className="text-[11px] font-mono text-purple-700 dark:text-purple-300 mt-1">
+                            {ver.displayUrl}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectVersion(verId, true)}
+                          className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                            isActive
+                              ? 'bg-purple-700 text-white shadow'
+                              : 'bg-purple-600/15 hover:bg-purple-600/25 text-purple-900 dark:text-purple-200'
+                          }`}
+                        >
+                          <Gamepad2 className="w-3.5 h-3.5" />
+                          <span>{isActive ? `Aktywna (${ver.label})` : `Uruchom ${ver.label}`}</span>
+                        </button>
+
+                        <a
+                          href={ver.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white dark:bg-[#1e273d] hover:bg-purple-50 dark:hover:bg-[#273350] border border-[#e2d6c7] dark:border-[#334155] text-xs font-semibold text-[#2e241c] dark:text-slate-200 transition-colors"
+                          title={`Otwórz ${ver.url} w nowej karcie`}
+                        >
+                          <span>Otwórz</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Lektor AI Audio Guide Bar */}
             <div className="pt-2">
               <SectionGuidePlayerBar 
@@ -233,19 +349,19 @@ export const HistadaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
       </section>
 
       {/* 2. Interactive Live Frame / View */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+      <section ref={previewRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
         <div className={`relative bg-white dark:bg-[#0f1422] rounded-3xl border border-purple-500/30 shadow-xl overflow-hidden transition-all duration-300 ${
           isFullscreen ? 'fixed inset-2 z-50 rounded-2xl flex flex-col' : ''
         }`}>
           {/* Frame Toolbar */}
-          <div className="px-4 py-3 bg-gradient-to-r from-purple-950/90 via-[#181628] to-[#121929] text-white flex items-center justify-between gap-3 border-b border-purple-500/20">
+          <div className="px-4 py-3 bg-gradient-to-r from-purple-950/90 via-[#181628] to-[#121929] text-white flex flex-wrap items-center justify-between gap-3 border-b border-purple-500/20">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0 border border-purple-400/30">
                 <Gamepad2 className="w-4 h-4" />
               </div>
               <div>
                 <div className="text-xs font-bold text-white flex items-center gap-2">
-                  <span>Podgląd na żywo: Histada</span>
+                  <span>Podgląd na żywo: {activeVersion.title}</span>
                   <span className="hidden sm:inline-block px-2 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                     Online
                   </span>
@@ -256,7 +372,24 @@ export const HistadaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              {/* Szybki przełącznik wersji 1.0 / 2.0 na pasku podglądu */}
+              <div className="inline-flex items-center rounded-xl bg-white/10 p-0.5 border border-white/15">
+                {(['1.0', '2.0'] as HistadaVersion[]).map((verId) => (
+                  <button
+                    key={verId}
+                    type="button"
+                    onClick={() => handleSelectVersion(verId)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      selectedVersion === verId
+                        ? 'bg-amber-400 text-slate-950 shadow-xs'
+                        : 'text-purple-100 hover:bg-white/10'
+                    }`}
+                  >
+                    v{verId}
+                  </button>
+                ))}
+              </div>
               <button
                 onClick={handleReload}
                 className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
@@ -289,10 +422,10 @@ export const HistadaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
           {/* Iframe View */}
           <div className={`relative w-full ${isFullscreen ? 'flex-1' : 'h-[620px] sm:h-[720px]'} bg-slate-950`}>
             <iframe
-              key={iframeKey}
+              key={`${selectedVersion}-${iframeKey}`}
               ref={iframeRef}
               src={histadaUrl}
-              title="Gra Histada – histada-app.pages.dev"
+              title={`Gra ${activeVersion.title} – ${activeVersion.displayUrl}`}
               className="w-full h-full border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-downloads"
@@ -305,15 +438,26 @@ export const HistadaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
               <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>Jeśli podgląd w ramce nie reaguje w Twojej przeglądarce, możesz otworzyć grę bezpośrednio.</span>
             </div>
-            <a
-              href={histadaUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-bold text-purple-700 dark:text-purple-400 hover:underline flex items-center gap-1"
-            >
-              <span>Uruchom pełną wersję na histada-app.pages.dev</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
+            <div className="flex items-center gap-3 flex-wrap">
+              <a
+                href={HISTADA_VERSIONS['1.0'].url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-purple-700 dark:text-purple-400 hover:underline flex items-center gap-1"
+              >
+                <span>Wersja 1.0 (histada.pages.dev)</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <a
+                href={HISTADA_VERSIONS['2.0'].url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1"
+              >
+                <span>Wersja 2.0 (histada.pages.dev/v2)</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -442,15 +586,26 @@ export const HistadaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'ligh
               </p>
             </div>
 
-            <div className="pt-3 flex flex-wrap items-center gap-4">
+            <div className="pt-3 flex flex-wrap items-center gap-3">
               <a
-                href={histadaUrl}
+                href={HISTADA_VERSIONS['1.0'].url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-sm transition-all cursor-pointer"
+              >
+                <Gamepad2 className="w-4 h-4 text-purple-300" />
+                <span>Histada 1.0 (histada.pages.dev)</span>
+                <ExternalLink className="w-4 h-4" />
+              </a>
+
+              <a
+                href={HISTADA_VERSIONS['2.0'].url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg hover:shadow-amber-500/25 transition-all cursor-pointer hover:scale-105 active:scale-95"
               >
                 <Gamepad2 className="w-4 h-4" />
-                <span>Zagraj w Histadę na histada-app.pages.dev</span>
+                <span>Histada 2.0 (histada.pages.dev/v2)</span>
                 <ExternalLink className="w-4 h-4" />
               </a>
 
