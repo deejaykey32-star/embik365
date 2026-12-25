@@ -34,6 +34,36 @@ const SECTION_PATH_MAP: Partial<Record<SectionId, string>> = {
   ustawienia: '/ustawienia',
 };
 
+const SECTION_KEYWORDS_MAP: Partial<Record<SectionId, string>> = {
+  info365: 'widoki na raj, views of paradise, wnr365, droga365, embik365, eseje filozoficzne, biblia365, różaniec, liturgia online, mszał rzymski, spowiedź, peligrim365, świątynia 3d, histada, radio 24/7',
+  wnr365: 'widoki na raj, wnr365, eseje filozoficzne, refleksje o życiu, aforyzmy, rozważania duchowe, sens życia, blog chrześcijański, filozofia codzienności',
+  rhz365: 'rhz365, różaniec historii zbawienia, modlitwa różańcowa, 175 tajemnic, kontemplacja, historia zbawienia',
+  nowyRHZ: 'nowyrhz365, nowy różaniec historii zbawienia, 365 dni modlitwy, dopowiedzenia po słowie Jezus, modlitwa z lektorem',
+  rozaniec_tradycyjny: 'różaniec tradycyjny, nowenna pompejańska, 54 dni, różaniec ilustrowany, jak odmawiać różaniec, rosa-pomp',
+  biblia365: 'biblia365, pismo święte, apokryfy, czytania biblijne na dziś, słowo boże 365 dni',
+  biblia365plan: 'plan czytania biblii, biblia365plan, komentarz hebrajski grecki aramejski, lektor ai biblii, kontekst biblijny',
+  liturgia: 'liturgia online, transmisje mszy świętych online, msza święta na żywo, harmonogram mszy, transmisje diecezje polska, liturgia-biq',
+  msza: 'msza święta, mszał rzymski, lekcjonarz, czytania mszalne na dziś, kalendarz liturgiczny, liturgia słowa',
+  spowiedz: 'spowiedź święta, rachunek sumienia online, przygotowanie do spowiedzi, szyfrowany rachunek sumienia aes-256, kkk',
+  peligrim365: 'peligrim365, całoroczna pielgrzymka piesza, pielgrzymka cyfrowa, mapa aon, via trinitatis, ww trinity, nawigacja 3d, szlak pielgrzymi',
+  widoki_peligrim: 'widoki peligrim365, droga przez słowo, 365 dni pielgrzymowania, od jutrzni do komplety, filmy dnia, widoki.pages.dev',
+  swiatynia: 'świątynia salomona 3d, nowe jeruzalem 3d, makiety biblijne 2d 3d, rzuty i przekroje świątyni, wymiary biblijne, temple365',
+  pieklo_niebo: 'piekło niebo origami a4, kreator origami 3d, wizytówka 85x55, optyka cmyk rgba ryba, wydruk pdf origami',
+  histada: 'histada, histada 1.0, histada 2.0, trylogia gier historycznych, gra filozoficzna chrześcijańska, dzieje i historia',
+  portal_embik365: 'portal embik365, przestrzeń spotkania, misja barw i kolorów, privacy by design, rodo portal społecznościowy bez kont, siedem barw',
+  ksiazki_amazon: 'książki widoki na raj, amazon.pl, tom 1 zima, rhz książka, druk i ebook, literatura duchowa',
+  radio: 'radio katolickie 24/7, radio widoki na raj, lektor ai, modlitwa audio, biblia audio, słuchowiska duchowe',
+  alexplayer: 'widoki alex player, muzyka chrześcijańska youtube, karaoke z tekstem, kanał widokinaraj',
+  ebook_wnr: 'ebook wnr365, flipbook widoki na raj, książka online z przewracanymi kartkami',
+  ebook_rhz: 'ebook rhz365, modlitewnik różańcowy flipbook, różaniec historii zbawienia pdf',
+  ebook_nowyrhz: 'ebook nowyrhz365, nowy modlitewnik różańcowy flipbook, 365 dni modlitwy',
+  ebook_biblia: 'ebook biblia365, księga słowa i apokryfów flipbook, pismo święte online',
+  bio365: 'bio365, biografia flipbook, świadectwo małżeńskie, wspomnienia 365 dni',
+  grafika: 'materiały i ilustracje, galeria zasobów, grafiki widoki na raj, kody qr',
+  wideo: 'generator wideo youtube, mp4 1080p, napisy karaoke, lektor ai wideo',
+  ustawienia: 'ustawienia droga365, instalacja pwa, aplikacja android apk, ios, tryb ciemny'
+};
+
 export function detectInitialLanguageFromHost(): string {
   if (typeof window === 'undefined') return 'pl';
   try {
@@ -153,8 +183,11 @@ export function applyRouteSeo(params: {
       : section.description;
   }
 
+  const sectionKeywords = SECTION_KEYWORDS_MAP[section.id] || SECTION_KEYWORDS_MAP.info365 || '';
+
   document.title = title;
   upsertMeta('name', 'description', description);
+  if (sectionKeywords) upsertMeta('name', 'keywords', sectionKeywords);
   upsertMeta('property', 'og:title', title);
   upsertMeta('property', 'og:description', description);
   upsertMeta('property', 'og:url', canonicalUrl);
@@ -163,45 +196,76 @@ export function applyRouteSeo(params: {
   upsertMeta('name', 'twitter:title', title);
   upsertMeta('name', 'twitter:description', description);
 
-  // 5. Dynamiczny JSON-LD BlogPosting / Article dla aktywnego wpisu/rozważania
+  // 5. Dynamiczny JSON-LD (BreadcrumbList + WebPage / BlogPosting / Article) dla Google, Bing i AI Search
   const dynamicScriptId = 'wnr365-dynamic-jsonld';
   let scriptEl = document.getElementById(dynamicScriptId) as HTMLScriptElement | null;
-  if (!isHome && entry?.content) {
+  if (!isHome) {
     if (!scriptEl) {
       scriptEl = document.createElement('script');
       scriptEl.id = dynamicScriptId;
       scriptEl.type = 'application/ld+json';
       document.head.appendChild(scriptEl);
     }
-    const articleSchema = {
-      '@context': 'https://schema.org',
-      '@type': section.id === 'wnr365' || section.id === 'ebook_wnr' ? 'BlogPosting' : 'Article',
-      headline: cleanEntryTitle || section.name,
-      description,
-      inLanguage: isPolish ? 'pl-PL' : currentLang,
-      mainEntityOfPage: {
-        '@type': 'WebPage',
-        '@id': canonicalUrl,
-      },
-      url: canonicalUrl,
-      author: {
-        '@type': 'Person',
-        name: 'Widoki na Raj / eMBiK365',
-      },
-      publisher: {
-        '@type': 'Organization',
-        name: 'Widoki na Raj / Views of Paradise (WNR365)',
-        url: PL_ORIGIN,
-      },
-      isPartOf: {
-        '@type': 'CreativeWorkSeries',
-        name: isPolish ? 'Widoki na Raj (WnR365)' : 'Views of Paradise (WNR365)',
-      },
-      keywords: isPolish
-        ? 'widoki na raj, eseje filozoficzne, refleksje o życiu, aforyzmy, wnr365, embik, trynity, noweRHZ'
-        : 'views of paradise, philosophical essays, reflections on life, aphorisms, wnr365, embik, trynity, newerhz',
+    const homeOrigin = isPolish && !isEnDomain ? PL_ORIGIN : EN_ORIGIN;
+    const breadcrumbSchema = {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: isPolish ? 'Widoki na Raj (Start)' : 'Views of Paradise (Home)',
+          item: `${homeOrigin}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: section.name,
+          item: canonicalUrl,
+        },
+      ],
     };
-    scriptEl.textContent = JSON.stringify(articleSchema);
+    const pageSchema = entry?.content
+      ? {
+          '@type': section.id === 'wnr365' || section.id === 'ebook_wnr' ? 'BlogPosting' : 'Article',
+          headline: cleanEntryTitle || section.name,
+          description,
+          inLanguage: isPolish ? 'pl-PL' : currentLang,
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': canonicalUrl,
+          },
+          url: canonicalUrl,
+          author: {
+            '@type': 'Person',
+            name: 'Widoki na Raj / eMBiK365',
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Widoki na Raj / Views of Paradise (WNR365)',
+            url: PL_ORIGIN,
+          },
+          isPartOf: {
+            '@type': 'CreativeWorkSeries',
+            name: isPolish ? 'Widoki na Raj (WnR365)' : 'Views of Paradise (WNR365)',
+          },
+          keywords: sectionKeywords,
+        }
+      : {
+          '@type': 'WebPage',
+          name: title,
+          description,
+          url: canonicalUrl,
+          inLanguage: isPolish ? 'pl-PL' : currentLang,
+          keywords: sectionKeywords,
+          isPartOf: {
+            '@type': 'WebSite',
+            '@id': 'https://widokinaraj.pl/#website',
+          },
+        };
+    scriptEl.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [breadcrumbSchema, pageSchema],
+    });
   } else if (scriptEl) {
     scriptEl.remove();
   }
