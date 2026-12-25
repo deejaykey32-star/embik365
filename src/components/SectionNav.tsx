@@ -346,7 +346,7 @@ export const SectionNav: React.FC<Props> = ({
       aria-label="Sekcje aplikacji"
       className="relative z-30 bg-[var(--c-surface)] border-b border-[var(--c-border)] transition-colors duration-300"
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div className="w-full max-w-[min(80rem,100vw)] mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-2 py-2">
           {/* Lewa strona: przycisk Start + rozwijane kategorie (xl+) lub kompaktowy selektor (< xl) */}
           <div className="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
