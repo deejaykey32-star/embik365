@@ -147,6 +147,18 @@ export const SECTIONS: SectionMeta[] = [
     bgGradient: 'from-rose-950/20 via-amber-900/10 to-transparent'
   },
   {
+    id: 'liturgia',
+    name: 'Liturgia Online',
+    shortTitle: 'Liturgia Online — Transmisje Mszy Świętych',
+    subtitle: 'Ogólnopolski katalog transmisji Mszy Świętych online (liturgia-biq.pages.dev)',
+    type: 'info',
+    description: 'Ogólnopolski katalog transmisji Mszy Świętych online z harmonogramem godzina po godzinie oraz kościół po kościele, z filtrowaniem według miasta i diecezji (liturgia-biq.pages.dev).',
+    badge: 'Live • liturgia-biq.pages.dev',
+    icon: 'Tv',
+    accentColor: '#9f1239', // burgundy/rose
+    bgGradient: 'from-rose-950/25 via-amber-900/15 to-transparent'
+  },
+  {
     id: 'spowiedz',
     name: 'Spowiedź',
     shortTitle: 'Rachunek Sumienia i Spowiedź',

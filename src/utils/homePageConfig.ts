@@ -1,5 +1,5 @@
 import { HomePageConfig, SectionShowcaseConfig, SectionId } from '../types';
-import { Feather, Cross, BookOpen, Book, Compass, Library, HeartHandshake, Image as ImageIcon, Map, Gamepad2, Sparkles, Radio, Video, Smartphone, Headphones, Globe, Navigation, ShoppingBag, Church, Layers, Sun, Landmark } from 'lucide-react';
+import { Feather, Cross, BookOpen, Book, Compass, Library, HeartHandshake, Image as ImageIcon, Map, Gamepad2, Sparkles, Radio, Video, Smartphone, Headphones, Globe, Navigation, ShoppingBag, Church, Layers, Sun, Landmark, Tv } from 'lucide-react';
 import rhzMainImg from '../pliki/rhz-main.jpg';
 import wnrMainImg from '../pliki/wnr-main.jpg';
 import bibliaMainImg from '../pliki/biblia-main.jpg';
@@ -9,6 +9,7 @@ import jezusMainImg from '../pliki/jezus-main.jpg';
 import peligrim365Img from '../pliki/peligrim365-main.jpg';
 import widokiPeligrimImg from '../pliki/widoki-peligrim-main.svg';
 import mszaMainImg from '../pliki/msza-main.jpg';
+import liturgiaOnlineImg from '../pliki/liturgia-online-main.svg';
 import spowiedzMainImg from '../pliki/spowiedz-main.jpg';
 import rozaniecTradycyjnyMainImg from '../pliki/rozaniec-tradycyjny-main.jpg';
 import piekloNieboMainImg from '../pliki/pieklo-niebo-main.jpg';
@@ -31,6 +32,7 @@ export const SECTION_ICONS_MAP: Record<string, any> = {
   ww_trinity: Globe,
   peligrim_nav: Navigation,
   msza: Church,
+  liturgia: Tv,
   spowiedz: HeartHandshake,
   pieklo_niebo: Layers,
   swiatynia: Landmark,
@@ -215,6 +217,20 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       bgGradient: 'from-rose-950/20 via-amber-900/10 to-transparent',
       qrId: 'qr_msza',
       externalUrl: 'https://msza.pages.dev',
+      openInNewTab: true,
+      hidden: false
+    },
+    {
+      id: 'liturgia',
+      name: 'Liturgia Online',
+      badge: 'Transmisje Mszy • liturgia-biq.pages.dev',
+      shortDesc: 'Ogólnopolski katalog transmisji Mszy Świętych online z harmonogramem godzina po godzinie oraz kościół po kościele.',
+      fullDesc: 'Liturgia Online — Transmisje Mszy Świętych (liturgia-biq.pages.dev): ogólnopolski katalog transmisji Mszy Świętych na żywo z harmonogramem godzina po godzinie oraz kościół po kościele, z filtrowaniem według miasta i diecezji.',
+      imageUrl: liturgiaOnlineImg,
+      imageAlt: 'Liturgia Online — Transmisje Mszy Świętych (liturgia-biq.pages.dev)',
+      color: '#9f1239',
+      bgGradient: 'from-rose-950/25 via-amber-900/15 to-transparent',
+      externalUrl: 'https://liturgia-biq.pages.dev/',
       openInNewTab: true,
       hidden: false
     },
@@ -476,10 +492,10 @@ export function getHomePageConfig(): HomePageConfig {
         const found = (parsed.showcases || []).find((s: any) => s.id === def.id);
         const isOldUnsplash = typeof found?.imageUrl === 'string' && (found.imageUrl.includes('unsplash.com') || !found.imageUrl);
         const imageUrl = (isOldUnsplash || def.id === 'peligrim365') ? def.imageUrl : (found?.imageUrl || def.imageUrl);
-        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'biblia365', 'biblia365plan', 'peligrim365', 'widoki_peligrim', 'msza', 'spowiedz', 'pieklo_niebo', 'swiatynia', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
+        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'biblia365', 'biblia365plan', 'peligrim365', 'widoki_peligrim', 'msza', 'liturgia', 'spowiedz', 'pieklo_niebo', 'swiatynia', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
         const hidden = isPublicSection ? false : (found?.hidden !== undefined ? found.hidden : Boolean(def.hidden));
         const rawExtUrl = def.externalUrl || found?.externalUrl;
-        const externalUrl = def.id === 'histada' ? undefined : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'swiatynia' ? 'https://temple365.pages.dev' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl)))));
+        const externalUrl = def.id === 'histada' ? undefined : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'swiatynia' ? 'https://temple365.pages.dev' : (def.id === 'liturgia' ? 'https://liturgia-biq.pages.dev/' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl))))));
         const openInNewTab = def.openInNewTab !== undefined ? def.openInNewTab : found?.openInNewTab;
         return found ? { ...def, ...found, imageUrl, hidden, externalUrl, openInNewTab } : { ...def, hidden: isPublicSection ? false : Boolean(def.hidden) };
       });

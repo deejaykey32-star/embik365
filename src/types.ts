@@ -24,6 +24,7 @@ export type SectionId =
   | 'widoki_peligrim' // Widoki na Raj · Peligrim365 — 365 dni pielgrzymowania przez Słowo (widoki.pages.dev)
   | 'peligrim_nav'  // legacy alias -> Peligrim365
   | 'msza'          // Msza — Mszał Rzymski i Lekcjonarz (msza.pages.dev)
+  | 'liturgia'      // Liturgia Online — Transmisje Mszy Świętych (liturgia-biq.pages.dev)
   | 'spowiedz'      // Spowiedź — Rachunek Sumienia i Przygotowanie do Spowiedzi (spowiedz.pages.dev)
   | 'pieklo_niebo'  // Piekło – Niebo — Kreator Origami A4 (pieklo-niebo.pages.dev)
   | 'swiatynia'     // Świątynia — Jeruzalem • Makiety biblijne 2D i 3D (temple365.pages.dev)

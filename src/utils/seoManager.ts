@@ -19,6 +19,7 @@ const SECTION_PATH_MAP: Partial<Record<SectionId, string>> = {
   peligrim365: '/peligrim365',
   widoki_peligrim: '/widoki',
   msza: '/msza',
+  liturgia: '/liturgia-online',
   spowiedz: '/spowiedz',
   pieklo_niebo: '/pieklo-niebo',
   swiatynia: '/swiatynia',
