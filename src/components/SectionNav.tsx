@@ -26,6 +26,7 @@ import {
   Sun,
   Landmark,
   Tv,
+  Flame,
   ChevronDown,
   Home,
   X
@@ -68,7 +69,8 @@ const ICONS: Record<string, React.ElementType> = {
   Layers,
   Sun,
   Landmark,
-  Tv
+  Tv,
+  Flame
 };
 
 interface NavGroupDef {
@@ -92,7 +94,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     label: 'Modlitwa & Liturgia',
     shortLabel: 'Modlitwa',
     icon: Church,
-    sectionIds: ['liturgia', 'msza', 'spowiedz', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny']
+    sectionIds: ['liturgia', 'msza', 'spowiedz', 'pompejanka', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny']
   },
   {
     id: 'pilgrimage',
@@ -202,6 +204,8 @@ export const SectionNav: React.FC<Props> = ({
       ? '365 dni'
       : sec.id === 'rozaniec_tradycyjny'
       ? 'Różaniec'
+      : sec.id === 'pompejanka'
+      ? '54 dni'
       : sec.id === 'msza'
       ? 'Mszał'
       : sec.id === 'liturgia'

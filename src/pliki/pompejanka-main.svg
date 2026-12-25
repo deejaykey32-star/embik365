@@ -1,0 +1,80 @@
+<svg viewBox="0 0 1280 720" width="1280" height="720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pompejanka — 54-dniowa Nowenna Pompejańska (rosa-pomp.pages.dev)">
+  <defs>
+    <radialGradient id="pompBg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#5a1530" />
+      <stop offset="55%" stop-color="#2a0d22" />
+      <stop offset="100%" stop-color="#110814" />
+    </radialGradient>
+    <radialGradient id="pompGlow" cx="50%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.9" />
+      <stop offset="40%" stop-color="#f5b856" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#2a0d22" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="goldCross" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff4c4" />
+      <stop offset="50%" stop-color="#e3b149" />
+      <stop offset="100%" stop-color="#966517" />
+    </linearGradient>
+    <linearGradient id="roseBead" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fda4af" />
+      <stop offset="50%" stop-color="#e11d48" />
+      <stop offset="100%" stop-color="#881337" />
+    </linearGradient>
+  </defs>
+
+  <!-- Tło maryjne i złota poświata -->
+  <rect width="1280" height="720" fill="url(#pompBg)" />
+  <rect width="1280" height="720" fill="url(#pompGlow)" />
+
+  <!-- Dwa koncentryczne kręgi 54 dni (27 błagalna + 27 dziękczynna) -->
+  <g transform="translate(640, 340)">
+    <circle cx="0" cy="0" r="245" fill="none" stroke="#f5c15d" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="8 8" />
+    <!-- Półkole błagalne (27 dni — złoto-bursztynowe) -->
+    <path d="M -215 0 A 215 215 0 0 1 215 0" fill="none" stroke="#f5b856" stroke-width="10" stroke-linecap="round" opacity="0.72" />
+    <!-- Półkole dziękczynne (27 dni — różano-rubinowe) -->
+    <path d="M 215 0 A 215 215 0 0 1 -215 0" fill="none" stroke="#fb7185" stroke-width="10" stroke-linecap="round" opacity="0.72" />
+
+    <!-- Paciorki różańca na okręgu -->
+    <g>
+      <circle cx="0" cy="-215" r="14" fill="url(#goldCross)" stroke="#fff4cc" stroke-width="2" />
+      <circle cx="152" cy="-152" r="12" fill="url(#roseBead)" stroke="#ffe4e6" stroke-width="1.5" />
+      <circle cx="215" cy="0" r="14" fill="url(#goldCross)" stroke="#fff4cc" stroke-width="2" />
+      <circle cx="152" cy="152" r="12" fill="url(#roseBead)" stroke="#ffe4e6" stroke-width="1.5" />
+      <circle cx="0" cy="215" r="14" fill="url(#goldCross)" stroke="#fff4cc" stroke-width="2" />
+      <circle cx="-152" cy="152" r="12" fill="url(#roseBead)" stroke="#ffe4e6" stroke-width="1.5" />
+      <circle cx="-215" cy="0" r="14" fill="url(#goldCross)" stroke="#fff4cc" stroke-width="2" />
+      <circle cx="-152" cy="-152" r="12" fill="url(#roseBead)" stroke="#ffe4e6" stroke-width="1.5" />
+    </g>
+
+    <!-- Drobniejsze paciorki między głównymi -->
+    <g fill="#ffe4e6" opacity="0.8">
+      <circle cx="82" cy="-199" r="6" />
+      <circle cx="199" cy="-82" r="6" />
+      <circle cx="199" cy="82" r="6" />
+      <circle cx="82" cy="199" r="6" />
+      <circle cx="-82" cy="199" r="6" />
+      <circle cx="-199" cy="82" r="6" />
+      <circle cx="-199" cy="-82" r="6" />
+      <circle cx="-82" cy="-199" r="6" />
+    </g>
+
+    <!-- Medalion centralny z krzyżem i symbolem 54 dni -->
+    <circle cx="0" cy="0" r="118" fill="#1e0a1a" fill-opacity="0.88" stroke="url(#goldCross)" stroke-width="4" />
+    <circle cx="0" cy="0" r="102" fill="none" stroke="#fda4af" stroke-opacity="0.35" stroke-width="1.5" />
+
+    <!-- Złoty Krzyż Różańcowy -->
+    <rect x="-10" y="-76" width="20" height="152" rx="5" fill="url(#goldCross)" />
+    <rect x="-54" y="-36" width="108" height="20" rx="5" fill="url(#goldCross)" />
+    <circle cx="0" cy="-26" r="11" fill="#fffaf0" opacity="0.92" />
+  </g>
+
+  <!-- Subtelne odznaki 27 + 27 = 54 DNI -->
+  <g transform="translate(96, 610)">
+    <rect x="0" y="0" width="248" height="46" rx="23" fill="#1e0a1a" fill-opacity="0.82" stroke="#f5b856" stroke-opacity="0.55" stroke-width="1.5" />
+    <text x="124" y="29" text-anchor="middle" fill="#fde68a" font-family="system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="1">27 DNI BŁAGALNEJ</text>
+  </g>
+  <g transform="translate(936, 610)">
+    <rect x="0" y="0" width="248" height="46" rx="23" fill="#1e0a1a" fill-opacity="0.82" stroke="#fb7185" stroke-opacity="0.55" stroke-width="1.5" />
+    <text x="124" y="29" text-anchor="middle" fill="#fecdd3" font-family="system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="1">27 DNI DZIĘKCZYNNEJ</text>
+  </g>
+</svg>

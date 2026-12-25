@@ -1,5 +1,5 @@
 import { HomePageConfig, SectionShowcaseConfig, SectionId } from '../types';
-import { Feather, Cross, BookOpen, Book, Compass, Library, HeartHandshake, Image as ImageIcon, Map, Gamepad2, Sparkles, Radio, Video, Smartphone, Headphones, Globe, Navigation, ShoppingBag, Church, Layers, Sun, Landmark, Tv } from 'lucide-react';
+import { Feather, Cross, BookOpen, Book, Compass, Library, HeartHandshake, Image as ImageIcon, Map, Gamepad2, Sparkles, Radio, Video, Smartphone, Headphones, Globe, Navigation, ShoppingBag, Church, Layers, Sun, Landmark, Tv, Flame } from 'lucide-react';
 import rhzMainImg from '../pliki/rhz-main.jpg';
 import wnrMainImg from '../pliki/wnr-main.jpg';
 import bibliaMainImg from '../pliki/biblia-main.jpg';
@@ -12,6 +12,7 @@ import mszaMainImg from '../pliki/msza-main.jpg';
 import liturgiaOnlineImg from '../pliki/liturgia-online-main.svg';
 import spowiedzMainImg from '../pliki/spowiedz-main.jpg';
 import rozaniecTradycyjnyMainImg from '../pliki/rozaniec-tradycyjny-main.jpg';
+import pompejankaMainImg from '../pliki/pompejanka-main.svg';
 import piekloNieboMainImg from '../pliki/pieklo-niebo-main.jpg';
 import swiatyniaMainImg from '../pliki/swiatynia-main.svg';
 import widokiMisjaImg from '../pliki/widoki-misja-main.png';
@@ -23,6 +24,7 @@ export const SECTION_ICONS_MAP: Record<string, any> = {
   rhz365: Cross,
   nowyRHZ: Sparkles,
   rozaniec_tradycyjny: Cross,
+  pompejanka: Flame,
   biblia365: BookOpen,
   biblia365plan: BookOpen,
   peligrim365: Compass,
@@ -117,6 +119,20 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       bgGradient: 'from-rose-950/20 via-amber-900/10 to-transparent',
       qrId: 'qr_rozaniec_tradycyjny',
       externalUrl: 'https://rosa-pomp.pages.dev',
+      openInNewTab: true,
+      hidden: false
+    },
+    {
+      id: 'pompejanka',
+      name: 'Pompejanka',
+      badge: 'Nowenna Pompejańska • rosa-pomp.pages.dev',
+      shortDesc: '54-dniowa Nowenna Pompejańska „nie do odparcia” — 27 dni części błagalnej i 27 dni części dziękczynnej z kalendarzem i lektorem.',
+      fullDesc: 'Pompejanka (rosa-pomp.pages.dev) — kompletny przewodnik po 54-dniowej Nowennie Pompejańskiej (27 dni części błagalnej oraz 27 dni części dziękczynnej), wszystkie tajemnice różańca dziennie, modlitwy wstępne i końcowe, śledzenie postępów oraz lektor audio.',
+      imageUrl: pompejankaMainImg,
+      imageAlt: 'Pompejanka — 54-dniowa Nowenna Pompejańska (rosa-pomp.pages.dev)',
+      color: '#be123c',
+      bgGradient: 'from-rose-950/25 via-amber-900/15 to-transparent',
+      externalUrl: 'https://rosa-pomp.pages.dev/',
       openInNewTab: true,
       hidden: false
     },
@@ -492,10 +508,10 @@ export function getHomePageConfig(): HomePageConfig {
         const found = (parsed.showcases || []).find((s: any) => s.id === def.id);
         const isOldUnsplash = typeof found?.imageUrl === 'string' && (found.imageUrl.includes('unsplash.com') || !found.imageUrl);
         const imageUrl = (isOldUnsplash || def.id === 'peligrim365') ? def.imageUrl : (found?.imageUrl || def.imageUrl);
-        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'biblia365', 'biblia365plan', 'peligrim365', 'widoki_peligrim', 'msza', 'liturgia', 'spowiedz', 'pieklo_niebo', 'swiatynia', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
+        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'pompejanka', 'biblia365', 'biblia365plan', 'peligrim365', 'widoki_peligrim', 'msza', 'liturgia', 'spowiedz', 'pieklo_niebo', 'swiatynia', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
         const hidden = isPublicSection ? false : (found?.hidden !== undefined ? found.hidden : Boolean(def.hidden));
         const rawExtUrl = def.externalUrl || found?.externalUrl;
-        const externalUrl = def.id === 'histada' ? undefined : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'swiatynia' ? 'https://temple365.pages.dev' : (def.id === 'liturgia' ? 'https://liturgia-biq.pages.dev/' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl))))));
+        const externalUrl = def.id === 'histada' ? undefined : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'swiatynia' ? 'https://temple365.pages.dev' : (def.id === 'liturgia' ? 'https://liturgia-biq.pages.dev/' : (def.id === 'pompejanka' ? 'https://rosa-pomp.pages.dev/' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl)))))));
         const openInNewTab = def.openInNewTab !== undefined ? def.openInNewTab : found?.openInNewTab;
         return found ? { ...def, ...found, imageUrl, hidden, externalUrl, openInNewTab } : { ...def, hidden: isPublicSection ? false : Boolean(def.hidden) };
       });

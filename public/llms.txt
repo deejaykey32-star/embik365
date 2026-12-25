@@ -25,6 +25,7 @@
 - [Spowiedź — Prywatny, lokalnie szyfrowany (AES-256) Rachunek Sumienia z lektorem TTS (spowiedz.pages.dev)](https://widokinaraj.pl/spowiedz)
 - [RHZ365 — Różaniec Historii Zbawienia (175 tajemnic / 365 dni)](https://widokinaraj.pl/rhz365)
 - [nowyRHZ365 — Nowy Różaniec Historii Zbawienia (2 cykle po 175 tajemnic, dopowiedzenia po słowie Jezus)](https://widokinaraj.pl/nowyrhz)
+- [Pompejanka — 54-dniowa Nowenna Pompejańska: 27 dni błagalnej + 27 dziękczynnej (rosa-pomp.pages.dev)](https://widokinaraj.pl/pompejanka)
 - [Różaniec Tradycyjny & 54-dniowa Nowenna Pompejańska (rosa-pomp.pages.dev)](https://widokinaraj.pl/rozaniec-tradycyjny)
 
 ### Pielgrzymka & Świat

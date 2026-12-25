@@ -74,6 +74,18 @@ export const SECTIONS: SectionMeta[] = [
     bgGradient: 'from-rose-950/20 via-amber-900/10 to-transparent'
   },
   {
+    id: 'pompejanka',
+    name: 'Pompejanka',
+    shortTitle: '54-dniowa Nowenna Pompejańska',
+    subtitle: '27 dni części błagalnej + 27 dni części dziękczynnej (rosa-pomp.pages.dev)',
+    type: 'info',
+    description: 'Nowenna Pompejańska „nie do odparcia” — 54 dni codziennej modlitwy różańcowej (27 dni części błagalnej i 27 dni części dziękczynnej) z kalendarzem postępów, modlitwami wstępnymi i końcowymi oraz lektorem na rosa-pomp.pages.dev.',
+    badge: '54 dni • rosa-pomp.pages.dev',
+    icon: 'Flame',
+    accentColor: '#be123c', // rose-700
+    bgGradient: 'from-rose-950/25 via-amber-900/15 to-transparent'
+  },
+  {
     id: 'biblia365',
     name: 'Biblia365',
     shortTitle: 'Pismo Święte i Apokryfy',

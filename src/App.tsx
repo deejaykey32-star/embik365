@@ -17,6 +17,7 @@ import { MszaView } from './components/MszaView';
 import { LiturgiaView } from './components/LiturgiaView';
 import { SpowiedzView } from './components/SpowiedzView';
 import { RozaniecTradycyjnyView } from './components/RozaniecTradycyjnyView';
+import { PompejankaView } from './components/PompejankaView';
 import { PiekloNieboView } from './components/PiekloNieboView';
 import { SwiatyniaView } from './components/SwiatyniaView';
 import { PortalEmbik365View } from './components/PortalEmbik365View';
@@ -723,6 +724,13 @@ export default function App() {
         ) : activeSectionId === 'rozaniec_tradycyjny' ? (
           <RozaniecTradycyjnyView
             key="rozaniec_tradycyjny"
+            section={activeSection}
+            currentLang={currentLang}
+            theme={theme}
+          />
+        ) : activeSectionId === 'pompejanka' ? (
+          <PompejankaView
+            key="pompejanka"
             section={activeSection}
             currentLang={currentLang}
             theme={theme}
