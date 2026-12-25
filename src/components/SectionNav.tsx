@@ -138,8 +138,10 @@ export const SectionNav: React.FC<Props> = ({
   );
 
   const visibleById = useMemo(() => {
-    const map = new Map<SectionId, SectionMeta>();
-    visibleSections.forEach((sec) => map.set(sec.id, sec));
+    const map: Record<string, SectionMeta> = {};
+    visibleSections.forEach((sec) => {
+      map[sec.id] = sec;
+    });
     return map;
   }, [visibleSections]);
 
@@ -147,7 +149,7 @@ export const SectionNav: React.FC<Props> = ({
     const assigned = new Set<SectionId>(['info365']);
     const groups = NAV_GROUPS.map((group) => {
       const items = group.sectionIds
-        .map((id) => visibleById.get(id))
+        .map((id) => visibleById[id])
         .filter((s): s is SectionMeta => Boolean(s));
       items.forEach((s) => assigned.add(s.id));
       return { ...group, items };
@@ -167,7 +169,7 @@ export const SectionNav: React.FC<Props> = ({
   }, [visibleSections, visibleById]);
 
   const activeMeta = useMemo(() => {
-    const found = visibleById.get(activeSection) || SECTIONS.find((s) => s.id === activeSection) || SECTIONS[0];
+    const found = visibleById[activeSection] || SECTIONS.find((s) => s.id === activeSection) || SECTIONS[0];
     return {
       section: found,
       translated: getTranslatedSectionMeta(found, currentLang)
@@ -290,8 +292,8 @@ export const SectionNav: React.FC<Props> = ({
       >
         <span
           className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${isActive
-              ? 'bg-white/15 dark:bg-black/15 text-amber-300 dark:text-[#1a1206]'
-              : 'bg-[var(--c-accent-soft)] text-[var(--c-accent)]'
+            ? 'bg-white/15 dark:bg-black/15 text-amber-300 dark:text-[#1a1206]'
+            : 'bg-[var(--c-accent-soft)] text-[var(--c-accent)]'
             }`}
         >
           <IconComponent className="w-4 h-4" />
@@ -303,8 +305,8 @@ export const SectionNav: React.FC<Props> = ({
             {badge && (
               <span
                 className={`text-[10px] px-1.5 py-px rounded-md font-bold ${isActive
-                    ? 'bg-white/15 dark:bg-black/15'
-                    : 'bg-[var(--c-accent-soft)] text-[var(--c-accent)]'
+                  ? 'bg-white/15 dark:bg-black/15'
+                  : 'bg-[var(--c-accent-soft)] text-[var(--c-accent)]'
                   }`}
               >
                 {badge}
@@ -355,8 +357,8 @@ export const SectionNav: React.FC<Props> = ({
               onClick={() => handleSelect('info365')}
               aria-current={activeSection === 'info365' ? 'page' : undefined}
               className={`flex items-center gap-1.5 px-3 min-h-10 rounded-xl text-[13px] font-bold transition-colors shrink-0 cursor-pointer border ${activeSection === 'info365'
-                  ? 'bg-[#2f251c] dark:bg-amber-500 text-white dark:text-[#1a1206] border-transparent shadow-sm'
-                  : 'bg-[var(--c-card)] hover:border-[var(--c-accent)] text-[var(--c-text)] border-[var(--c-border)]'
+                ? 'bg-[#2f251c] dark:bg-amber-500 text-white dark:text-[#1a1206] border-transparent shadow-sm'
+                : 'bg-[var(--c-card)] hover:border-[var(--c-accent)] text-[var(--c-text)] border-[var(--c-border)]'
                 }`}
               title="Strona główna i przewodnik Droga365"
             >
@@ -382,12 +384,11 @@ export const SectionNav: React.FC<Props> = ({
                       }}
                       aria-expanded={isGroupOpen}
                       aria-haspopup="menu"
-                      className={`flex items-center gap-1.5 px-2.5 2xl:px-3 min-h-10 rounded-xl text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
-                        containsActive
-                          ? 'bg-[#2f251c] dark:bg-amber-500 text-white dark:text-[#1a1206] border-transparent shadow-sm'
-                          : isGroupOpen
-                            ? 'bg-[var(--c-accent-soft)] text-[var(--c-accent)] border-[var(--c-accent)]/50'
-                            : 'bg-[var(--c-card)] hover:border-[var(--c-accent)] text-[var(--c-text-soft)] border-[var(--c-border)]'
+                      className={`flex items-center gap-1.5 px-2.5 2xl:px-3 min-h-10 rounded-xl text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer border ${containsActive
+                        ? 'bg-[#2f251c] dark:bg-amber-500 text-white dark:text-[#1a1206] border-transparent shadow-sm'
+                        : isGroupOpen
+                          ? 'bg-[var(--c-accent-soft)] text-[var(--c-accent)] border-[var(--c-accent)]/50'
+                          : 'bg-[var(--c-card)] hover:border-[var(--c-accent)] text-[var(--c-text-soft)] border-[var(--c-border)]'
                         }`}
                     >
                       <GroupIcon className="w-4 h-4 shrink-0" />
@@ -448,10 +449,9 @@ export const SectionNav: React.FC<Props> = ({
               setIsAllMenuOpen((o) => !o);
             }}
             aria-expanded={isAllMenuOpen}
-            className={`flex items-center gap-2 px-3 min-h-10 rounded-xl text-xs sm:text-[13px] font-bold transition-colors shrink-0 whitespace-nowrap cursor-pointer border ml-auto ${
-              isAllMenuOpen
-                ? 'bg-[#2f251c] dark:bg-amber-500 text-white dark:text-[#1a1206] border-transparent shadow-sm'
-                : 'bg-[var(--c-accent-soft)] hover:bg-[var(--c-accent)]/20 text-[var(--c-accent)] border-[var(--c-accent)]/35'
+            className={`flex items-center gap-2 px-3 min-h-10 rounded-xl text-xs sm:text-[13px] font-bold transition-colors shrink-0 whitespace-nowrap cursor-pointer border ml-auto ${isAllMenuOpen
+              ? 'bg-[#2f251c] dark:bg-amber-500 text-white dark:text-[#1a1206] border-transparent shadow-sm'
+              : 'bg-[var(--c-accent-soft)] hover:bg-[var(--c-accent)]/20 text-[var(--c-accent)] border-[var(--c-accent)]/35'
               }`}
             title="Otwórz pełny katalog wszystkich sekcji z wyszukiwarką"
           >
@@ -460,8 +460,8 @@ export const SectionNav: React.FC<Props> = ({
             <span className="sm:hidden">Menu</span>
             <span
               className={`text-[11px] px-1.5 py-0.5 rounded-md font-bold ${isAllMenuOpen
-                  ? 'bg-white/15 dark:bg-black/15'
-                  : 'bg-[var(--c-card)] text-[var(--c-text)]'
+                ? 'bg-white/15 dark:bg-black/15'
+                : 'bg-[var(--c-card)] text-[var(--c-text)]'
                 }`}
             >
               {visibleSections.length}
