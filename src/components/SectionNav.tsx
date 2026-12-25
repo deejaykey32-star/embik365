@@ -9,7 +9,7 @@ import {
   HeartHandshake,
   Image as ImageIcon,
   MapPin,
-  Map as MapIcon,
+  Map,
   Gamepad2,
   Sparkles,
   Radio,
@@ -55,7 +55,7 @@ const ICONS: Record<string, React.ElementType> = {
   HeartHandshake,
   Image: ImageIcon,
   MapPin,
-  Map: MapIcon,
+  Map,
   Gamepad2,
   Sparkles,
   Radio,
@@ -212,30 +212,30 @@ export const SectionNav: React.FC<Props> = ({
     return sec.id === 'portal_embik365'
       ? 'Portal'
       : sec.id === 'peligrim365'
-      ? 'Pielgrzymka'
-      : sec.id === 'widoki_peligrim'
-      ? '365 dni'
-      : sec.id === 'rozaniec_tradycyjny'
-      ? 'Różaniec'
-      : sec.id === 'msza'
-      ? 'Mszał'
-      : sec.id === 'liturgia'
-      ? 'Live'
-      : sec.id === 'spowiedz'
-      ? 'Sakrament'
-      : sec.id === 'pieklo_niebo'
-      ? 'Origami'
-      : sec.id === 'swiatynia'
-      ? '3D'
-      : sec.id === 'histada'
-      ? 'Gra'
-      : sec.id === 'mapa'
-      ? 'Mapa'
-      : sec.id === 'grafika'
-      ? 'Media'
-      : sec.id === 'ustawienia'
-      ? 'PWA'
-      : 'Start';
+        ? 'Pielgrzymka'
+        : sec.id === 'widoki_peligrim'
+          ? '365 dni'
+          : sec.id === 'rozaniec_tradycyjny'
+            ? 'Różaniec'
+            : sec.id === 'msza'
+              ? 'Mszał'
+              : sec.id === 'liturgia'
+                ? 'Live'
+                : sec.id === 'spowiedz'
+                  ? 'Sakrament'
+                  : sec.id === 'pieklo_niebo'
+                    ? 'Origami'
+                    : sec.id === 'swiatynia'
+                      ? '3D'
+                      : sec.id === 'histada'
+                        ? 'Gra'
+                        : sec.id === 'mapa'
+                          ? 'Mapa'
+                          : sec.id === 'grafika'
+                            ? 'Media'
+                            : sec.id === 'ustawienia'
+                              ? 'PWA'
+                              : 'Start';
   };
 
   const handleSelect = (id: SectionId) => {
@@ -280,22 +280,19 @@ export const SectionNav: React.FC<Props> = ({
         type="button"
         onClick={() => handleSelect(sec.id)}
         aria-current={isActive ? 'page' : undefined}
-        className={`group relative w-full flex items-start gap-2.5 rounded-xl text-left transition-colors cursor-pointer border ${
-          compact ? 'px-2.5 py-2' : 'px-3 py-2.5'
-        } ${
-          isActive
+        className={`group relative w-full flex items-start gap-2.5 rounded-xl text-left transition-colors cursor-pointer border ${compact ? 'px-2.5 py-2' : 'px-3 py-2.5'
+          } ${isActive
             ? 'bg-[#2f251c] dark:bg-amber-500 text-white dark:text-[#1a1206] border-transparent shadow-sm'
             : isHiddenForVisitors
-            ? 'bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-900/60'
-            : 'bg-transparent hover:bg-[var(--c-accent-soft)]/60 text-[var(--c-text)] border-transparent hover:border-[var(--c-border)]'
-        }`}
+              ? 'bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-900/60'
+              : 'bg-transparent hover:bg-[var(--c-accent-soft)]/60 text-[var(--c-text)] border-transparent hover:border-[var(--c-border)]'
+          }`}
       >
         <span
-          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
-            isActive
+          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${isActive
               ? 'bg-white/15 dark:bg-black/15 text-amber-300 dark:text-[#1a1206]'
               : 'bg-[var(--c-accent-soft)] text-[var(--c-accent)]'
-          }`}
+            }`}
         >
           <IconComponent className="w-4 h-4" />
         </span>
@@ -305,11 +302,10 @@ export const SectionNav: React.FC<Props> = ({
             <span className="text-[13px] font-bold leading-snug truncate">{meta.name}</span>
             {badge && (
               <span
-                className={`text-[10px] px-1.5 py-px rounded-md font-bold ${
-                  isActive
+                className={`text-[10px] px-1.5 py-px rounded-md font-bold ${isActive
                     ? 'bg-white/15 dark:bg-black/15'
                     : 'bg-[var(--c-accent-soft)] text-[var(--c-accent)]'
-                }`}
+                  }`}
               >
                 {badge}
               </span>
@@ -325,9 +321,8 @@ export const SectionNav: React.FC<Props> = ({
             )}
           </span>
           <span
-            className={`block text-[11px] leading-snug line-clamp-1 mt-0.5 ${
-              isActive ? 'text-white/80 dark:text-[#1a1206]/80' : 'text-[var(--c-text-muted)]'
-            }`}
+            className={`block text-[11px] leading-snug line-clamp-1 mt-0.5 ${isActive ? 'text-white/80 dark:text-[#1a1206]/80' : 'text-[var(--c-text-muted)]'
+              }`}
           >
             {meta.shortTitle}
           </span>
@@ -350,32 +345,32 @@ export const SectionNav: React.FC<Props> = ({
       className="relative z-30 bg-[var(--c-surface)] border-b border-[var(--c-border)] transition-colors duration-300"
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-2 py-2">
-          {/* Lewa strona: przycisk Start + rozwijane kategorie (desktop) */}
-          <div className="flex items-center gap-1.5 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+          {/* Lewa strona: przycisk Start + rozwijane kategorie (xl+) lub kompaktowy selektor (< xl) */}
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
             {/* Start / info365 */}
             <button
               type="button"
               id="nav-section-info365"
               onClick={() => handleSelect('info365')}
               aria-current={activeSection === 'info365' ? 'page' : undefined}
-              className={`flex items-center gap-1.5 px-3 min-h-10 rounded-xl text-[13px] font-bold transition-colors shrink-0 cursor-pointer border ${
-                activeSection === 'info365'
+              className={`flex items-center gap-1.5 px-3 min-h-10 rounded-xl text-[13px] font-bold transition-colors shrink-0 cursor-pointer border ${activeSection === 'info365'
                   ? 'bg-[#2f251c] dark:bg-amber-500 text-white dark:text-[#1a1206] border-transparent shadow-sm'
                   : 'bg-[var(--c-card)] hover:border-[var(--c-accent)] text-[var(--c-text)] border-[var(--c-border)]'
-              }`}
+                }`}
               title="Strona główna i przewodnik Droga365"
             >
               <Home className="w-4 h-4 shrink-0" />
               <span>Start</span>
             </button>
 
-            {/* Rozwijane kategorie na desktop (lg+) — zero przewijania dziesiątek przycisków */}
-            <div className="hidden lg:flex items-center gap-1.5">
-              {groupedSections.map((group) => {
+            {/* Rozwijane kategorie na szerokich ekranach (xl+) */}
+            <div className="hidden xl:flex flex-wrap items-center gap-1.5 min-w-0">
+              {groupedSections.map((group, groupIndex) => {
                 const GroupIcon = group.icon;
                 const isGroupOpen = openGroupId === group.id;
                 const containsActive = group.items.some((i) => i.id === activeSection);
+                const alignRight = groupIndex >= groupedSections.length - 2;
 
                 return (
                   <div key={group.id} className="relative">
@@ -387,20 +382,19 @@ export const SectionNav: React.FC<Props> = ({
                       }}
                       aria-expanded={isGroupOpen}
                       aria-haspopup="menu"
-                      className={`flex items-center gap-1.5 px-3 min-h-10 rounded-xl text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
+                      className={`flex items-center gap-1.5 px-2.5 2xl:px-3 min-h-10 rounded-xl text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
                         containsActive
                           ? 'bg-[#2f251c] dark:bg-amber-500 text-white dark:text-[#1a1206] border-transparent shadow-sm'
                           : isGroupOpen
-                          ? 'bg-[var(--c-accent-soft)] text-[var(--c-accent)] border-[var(--c-accent)]/50'
-                          : 'bg-[var(--c-card)] hover:border-[var(--c-accent)] text-[var(--c-text-soft)] border-[var(--c-border)]'
-                      }`}
+                            ? 'bg-[var(--c-accent-soft)] text-[var(--c-accent)] border-[var(--c-accent)]/50'
+                            : 'bg-[var(--c-card)] hover:border-[var(--c-accent)] text-[var(--c-text-soft)] border-[var(--c-border)]'
+                        }`}
                     >
                       <GroupIcon className="w-4 h-4 shrink-0" />
                       <span>{group.label}</span>
                       <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                          isGroupOpen ? 'rotate-180' : ''
-                        }`}
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${isGroupOpen ? 'rotate-180' : ''
+                          }`}
                       />
                     </button>
 
@@ -408,7 +402,7 @@ export const SectionNav: React.FC<Props> = ({
                     {isGroupOpen && (
                       <div
                         role="menu"
-                        className="absolute left-0 top-full mt-2 w-80 rounded-2xl bg-[var(--c-card)] border border-[var(--c-border)] shadow-2xl p-2 space-y-1 z-50 animate-fade-in"
+                        className={`absolute ${alignRight ? 'right-0' : 'left-0'} top-full mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-[var(--c-card)] border border-[var(--c-border)] shadow-2xl p-2 space-y-1 z-50 animate-fade-in`}
                       >
                         <div className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--c-text-muted)] border-b border-[var(--c-border)] mb-1 flex items-center justify-between">
                           <span>{group.label}</span>
@@ -422,27 +416,26 @@ export const SectionNav: React.FC<Props> = ({
               })}
             </div>
 
-            {/* Kompaktowy wskaźnik bieżącej sekcji na telefonach i tabletach (< lg) */}
+            {/* Kompaktowy selektor bieżącej sekcji na telefonach, tabletach i mniejszych laptopach (< xl) */}
             <button
               type="button"
               onClick={() => {
                 setOpenGroupId(null);
                 setIsAllMenuOpen((o) => !o);
               }}
-              className="lg:hidden flex items-center gap-2 px-2.5 min-h-10 rounded-xl bg-[var(--c-card)] border border-[var(--c-border)] hover:border-[var(--c-accent)] text-[var(--c-text)] min-w-0 cursor-pointer"
+              className="xl:hidden flex items-center gap-2 px-2.5 min-h-10 rounded-xl bg-[var(--c-card)] border border-[var(--c-border)] hover:border-[var(--c-accent)] text-[var(--c-text)] min-w-0 max-w-full cursor-pointer"
               aria-expanded={isAllMenuOpen}
               title="Wybierz sekcję"
             >
               <span className="w-6 h-6 rounded-md bg-[var(--c-accent-soft)] text-[var(--c-accent)] flex items-center justify-center shrink-0">
                 <ActiveIcon className="w-3.5 h-3.5" />
               </span>
-              <span className="text-xs sm:text-[13px] font-bold truncate max-w-[140px] sm:max-w-[220px]">
+              <span className="text-xs sm:text-[13px] font-bold truncate max-w-[130px] sm:max-w-[240px] md:max-w-[340px]">
                 {activeMeta.translated.name}
               </span>
               <ChevronDown
-                className={`w-3.5 h-3.5 text-[var(--c-text-muted)] shrink-0 transition-transform ${
-                  isAllMenuOpen ? 'rotate-180' : ''
-                }`}
+                className={`w-3.5 h-3.5 text-[var(--c-text-muted)] shrink-0 transition-transform ${isAllMenuOpen ? 'rotate-180' : ''
+                  }`}
               />
             </button>
           </div>
@@ -455,22 +448,21 @@ export const SectionNav: React.FC<Props> = ({
               setIsAllMenuOpen((o) => !o);
             }}
             aria-expanded={isAllMenuOpen}
-            className={`flex items-center gap-2 px-3 min-h-10 rounded-xl text-xs sm:text-[13px] font-bold transition-colors shrink-0 cursor-pointer border ${
+            className={`flex items-center gap-2 px-3 min-h-10 rounded-xl text-xs sm:text-[13px] font-bold transition-colors shrink-0 whitespace-nowrap cursor-pointer border ml-auto ${
               isAllMenuOpen
                 ? 'bg-[#2f251c] dark:bg-amber-500 text-white dark:text-[#1a1206] border-transparent shadow-sm'
                 : 'bg-[var(--c-accent-soft)] hover:bg-[var(--c-accent)]/20 text-[var(--c-accent)] border-[var(--c-accent)]/35'
-            }`}
+              }`}
             title="Otwórz pełny katalog wszystkich sekcji z wyszukiwarką"
           >
-            {isAllMenuOpen ? <X className="w-4 h-4" /> : <LayoutGrid className="w-4 h-4" />}
+            {isAllMenuOpen ? <X className="w-4 h-4 shrink-0" /> : <LayoutGrid className="w-4 h-4 shrink-0" />}
             <span className="hidden sm:inline">Wszystkie sekcje</span>
             <span className="sm:hidden">Menu</span>
             <span
-              className={`text-[11px] px-1.5 py-0.5 rounded-md font-bold ${
-                isAllMenuOpen
+              className={`text-[11px] px-1.5 py-0.5 rounded-md font-bold ${isAllMenuOpen
                   ? 'bg-white/15 dark:bg-black/15'
                   : 'bg-[var(--c-card)] text-[var(--c-text)]'
-              }`}
+                }`}
             >
               {visibleSections.length}
             </span>
