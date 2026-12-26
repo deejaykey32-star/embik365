@@ -4,7 +4,6 @@ export type SectionId =
   | 'wnr366'        // backward-compat alias
   | 'rhz365'        // modlitwa "Różaniec Historii Zbawienia"
   | 'nowyRHZ'       // Nowy Różaniec Historii Zbawienia - nowyRHZ365 (365 dni, 2 cykle)
-  | 'rozaniec_tradycyjny' // Różaniec Tradycyjny & Nowenna Pompejańska (rosa-pomp.pages.dev)
   | 'pompejanka'    // Pompejanka — 54-dniowa Nowenna Pompejańska (rosa-pomp.pages.dev)
   | 'biblia365'     // czytanie Pisma Świętego i Apokryfów
   | 'biblia365plan' // Plan Czytania Biblii 365 • Komentarz & Lektor AI (biblia365plan.pages.dev)

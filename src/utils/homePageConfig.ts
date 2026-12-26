@@ -11,7 +11,6 @@ import widokiPeligrimImg from '../pliki/widoki-peligrim-main.svg';
 import mszaMainImg from '../pliki/msza-main.jpg';
 import liturgiaOnlineImg from '../pliki/liturgia-online-main.svg';
 import spowiedzMainImg from '../pliki/spowiedz-main.jpg';
-import rozaniecTradycyjnyMainImg from '../pliki/rozaniec-tradycyjny-main.jpg';
 import pompejankaMainImg from '../pliki/pompejanka-main.svg';
 import piekloNieboMainImg from '../pliki/pieklo-niebo-main.jpg';
 import swiatyniaMainImg from '../pliki/swiatynia-main.svg';
@@ -23,7 +22,6 @@ export const SECTION_ICONS_MAP: Record<string, any> = {
   wnr366: Feather,
   rhz365: Cross,
   nowyRHZ: Sparkles,
-  rozaniec_tradycyjny: Cross,
   pompejanka: Flame,
   biblia365: BookOpen,
   biblia365plan: BookOpen,
@@ -105,21 +103,6 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       color: '#b8892b',
       bgGradient: 'from-amber-950/20 via-sky-900/10 to-transparent',
       qrId: 'qr_nowyrhz',
-      hidden: false
-    },
-    {
-      id: 'rozaniec_tradycyjny',
-      name: 'Różaniec Tradycyjny',
-      badge: 'Rosarium • rosa-pomp.pages.dev',
-      shortDesc: 'Różaniec Tradycyjny i Ilustrowany (18 wariantów), edytor paciorków, stoper 30 minut ciszy oraz 54-dniowa Nowenna Pompejańska.',
-      fullDesc: 'Interaktywne schematy odmawiania różańca tradycyjnego i ilustrowanego w 18 wariantach, wizualny edytor kolorów i liter na paciorkach, stoper 30 minut ciszy oraz pełna 54-dniowa Nowenna Pompejańska. Dostępny na dedykowanej platformie rosa-pomp.pages.dev.',
-      imageUrl: rozaniecTradycyjnyMainImg,
-      imageAlt: 'Różaniec Tradycyjny — Rosarium i Nowenna Pompejańska (rosa-pomp.pages.dev)',
-      color: '#be123c',
-      bgGradient: 'from-rose-950/20 via-amber-900/10 to-transparent',
-      qrId: 'qr_rozaniec_tradycyjny',
-      externalUrl: 'https://rosa-pomp.pages.dev',
-      openInNewTab: true,
       hidden: false
     },
     {
@@ -508,10 +491,10 @@ export function getHomePageConfig(): HomePageConfig {
         const found = (parsed.showcases || []).find((s: any) => s.id === def.id);
         const isOldUnsplash = typeof found?.imageUrl === 'string' && (found.imageUrl.includes('unsplash.com') || !found.imageUrl);
         const imageUrl = (isOldUnsplash || def.id === 'peligrim365') ? def.imageUrl : (found?.imageUrl || def.imageUrl);
-        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny', 'pompejanka', 'biblia365', 'biblia365plan', 'peligrim365', 'widoki_peligrim', 'msza', 'liturgia', 'spowiedz', 'pieklo_niebo', 'swiatynia', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
+        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'pompejanka', 'biblia365', 'biblia365plan', 'peligrim365', 'widoki_peligrim', 'msza', 'liturgia', 'spowiedz', 'pieklo_niebo', 'swiatynia', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
         const hidden = isPublicSection ? false : (found?.hidden !== undefined ? found.hidden : Boolean(def.hidden));
         const rawExtUrl = def.externalUrl || found?.externalUrl;
-        const externalUrl = def.id === 'histada' ? undefined : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'swiatynia' ? 'https://temple365.pages.dev' : (def.id === 'liturgia' ? 'https://liturgia-biq.pages.dev/' : (def.id === 'pompejanka' ? 'https://rosa-pomp.pages.dev/' : (def.id === 'rozaniec_tradycyjny' ? 'https://rosa-pomp.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl)))))));
+        const externalUrl = def.id === 'histada' ? undefined : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'swiatynia' ? 'https://temple365.pages.dev' : (def.id === 'liturgia' ? 'https://liturgia-biq.pages.dev/' : (def.id === 'pompejanka' ? 'https://rosa-pomp.pages.dev/' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl))))));
         const openInNewTab = def.openInNewTab !== undefined ? def.openInNewTab : found?.openInNewTab;
         return found ? { ...def, ...found, imageUrl, hidden, externalUrl, openInNewTab } : { ...def, hidden: isPublicSection ? false : Boolean(def.hidden) };
       });

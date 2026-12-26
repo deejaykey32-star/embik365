@@ -16,7 +16,6 @@ import { Peligrim365View } from './components/Peligrim365View';
 import { MszaView } from './components/MszaView';
 import { LiturgiaView } from './components/LiturgiaView';
 import { SpowiedzView } from './components/SpowiedzView';
-import { RozaniecTradycyjnyView } from './components/RozaniecTradycyjnyView';
 import { PompejankaView } from './components/PompejankaView';
 import { PiekloNieboView } from './components/PiekloNieboView';
 import { SwiatyniaView } from './components/SwiatyniaView';
@@ -717,13 +716,6 @@ export default function App() {
         ) : activeSectionId === 'spowiedz' ? (
           <SpowiedzView
             key="spowiedz"
-            section={activeSection}
-            currentLang={currentLang}
-            theme={theme}
-          />
-        ) : activeSectionId === 'rozaniec_tradycyjny' ? (
-          <RozaniecTradycyjnyView
-            key="rozaniec_tradycyjny"
             section={activeSection}
             currentLang={currentLang}
             theme={theme}

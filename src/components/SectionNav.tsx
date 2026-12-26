@@ -94,7 +94,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     label: 'Modlitwa & Liturgia',
     shortLabel: 'Modlitwa',
     icon: Church,
-    sectionIds: ['liturgia', 'msza', 'spowiedz', 'pompejanka', 'rhz365', 'nowyRHZ', 'rozaniec_tradycyjny']
+    sectionIds: ['liturgia', 'msza', 'spowiedz', 'pompejanka', 'rhz365', 'nowyRHZ']
   },
   {
     id: 'pilgrimage',
@@ -202,8 +202,6 @@ export const SectionNav: React.FC<Props> = ({
       ? 'Pielgrzymka'
       : sec.id === 'widoki_peligrim'
       ? '365 dni'
-      : sec.id === 'rozaniec_tradycyjny'
-      ? 'Różaniec'
       : sec.id === 'pompejanka'
       ? '54 dni'
       : sec.id === 'msza'
