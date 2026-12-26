@@ -4,6 +4,7 @@ import rhzMainImg from '../pliki/rhz-main.jpg';
 import wnrMainImg from '../pliki/wnr-main.jpg';
 import bibliaMainImg from '../pliki/biblia-main.jpg';
 import bibliaPlanImg from '../pliki/biblia365plan-main.jpg';
+import langustaPlanImg from '../pliki/langusta-plan-main.svg';
 import alexPlayerImg from '../pliki/widoki-alex-player-main.jpg';
 import jezusMainImg from '../pliki/jezus-main.jpg';
 import peligrim365Img from '../pliki/peligrim365-main.jpg';
@@ -25,6 +26,7 @@ export const SECTION_ICONS_MAP: Record<string, any> = {
   pompejanka: Flame,
   biblia365: BookOpen,
   biblia365plan: BookOpen,
+  langusta_plan: BookOpen,
   peligrim365: Compass,
   widoki_peligrim: Sun,
   via_air: Compass,
@@ -144,6 +146,20 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       bgGradient: 'from-emerald-950/20 via-teal-900/10 to-transparent',
       qrId: 'qr_biblia365plan',
       externalUrl: 'https://biblia365plan.pages.dev',
+      openInNewTab: true,
+      hidden: false
+    },
+    {
+      id: 'langusta_plan',
+      name: 'Langusta Plan',
+      badge: 'Słowo i Langusta • langusta.pages.dev',
+      shortDesc: 'Czteroletni i roczny plan czytania Biblii na 4 tory równoległe z nagraniami o. Adama Szustaka OP, rekolekcjami i tekstem słowo po słowie.',
+      fullDesc: 'Słowo i Langusta — Plan Czytania Biblii (langusta.pages.dev): czteroletni i roczny plan lektury Pisma Świętego na cztery tory równoległe z nagraniami o. Adama Szustaka OP (Langusta na Palmie), powiązanymi rekolekcjami, podświetlaniem tekstu słowo po słowie i trwałą synchronizacją postępu.',
+      imageUrl: langustaPlanImg,
+      imageAlt: 'Langusta Plan — Słowo i Langusta • Plan Czytania Biblii (langusta.pages.dev)',
+      color: '#ea580c',
+      bgGradient: 'from-orange-950/25 via-emerald-950/15 to-transparent',
+      externalUrl: 'https://langusta.pages.dev',
       openInNewTab: true,
       hidden: false
     },
@@ -491,10 +507,10 @@ export function getHomePageConfig(): HomePageConfig {
         const found = (parsed.showcases || []).find((s: any) => s.id === def.id);
         const isOldUnsplash = typeof found?.imageUrl === 'string' && (found.imageUrl.includes('unsplash.com') || !found.imageUrl);
         const imageUrl = (isOldUnsplash || def.id === 'peligrim365') ? def.imageUrl : (found?.imageUrl || def.imageUrl);
-        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'pompejanka', 'biblia365', 'biblia365plan', 'peligrim365', 'widoki_peligrim', 'msza', 'liturgia', 'spowiedz', 'pieklo_niebo', 'swiatynia', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
+        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'pompejanka', 'biblia365', 'biblia365plan', 'langusta_plan', 'peligrim365', 'widoki_peligrim', 'msza', 'liturgia', 'spowiedz', 'pieklo_niebo', 'swiatynia', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
         const hidden = isPublicSection ? false : (found?.hidden !== undefined ? found.hidden : Boolean(def.hidden));
         const rawExtUrl = def.externalUrl || found?.externalUrl;
-        const externalUrl = def.id === 'histada' ? undefined : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'swiatynia' ? 'https://temple365.pages.dev' : (def.id === 'liturgia' ? 'https://liturgia-biq.pages.dev/' : (def.id === 'pompejanka' ? 'https://rosa-pomp.pages.dev/' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl))))));
+        const externalUrl = def.id === 'histada' ? undefined : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'swiatynia' ? 'https://temple365.pages.dev' : (def.id === 'liturgia' ? 'https://liturgia-biq.pages.dev/' : (def.id === 'pompejanka' ? 'https://rosa-pomp.pages.dev/' : (def.id === 'langusta_plan' ? 'https://langusta.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl)))))));
         const openInNewTab = def.openInNewTab !== undefined ? def.openInNewTab : found?.openInNewTab;
         return found ? { ...def, ...found, imageUrl, hidden, externalUrl, openInNewTab } : { ...def, hidden: isPublicSection ? false : Boolean(def.hidden) };
       });

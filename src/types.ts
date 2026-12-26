@@ -7,6 +7,7 @@ export type SectionId =
   | 'pompejanka'    // Pompejanka — 54-dniowa Nowenna Pompejańska (rosa-pomp.pages.dev)
   | 'biblia365'     // czytanie Pisma Świętego i Apokryfów
   | 'biblia365plan' // Plan Czytania Biblii 365 • Komentarz & Lektor AI (biblia365plan.pages.dev)
+  | 'langusta_plan' // Langusta Plan — Słowo i Langusta • Plan Czytania Biblii (langusta.pages.dev)
   | 'mapa'          // Trójjedyna Pielgrzymka Gwiaździsta i Szlak Orlich Gniazd
   | 'histada'       // Gra Histada - Trylogia dla poszukujących
   | 'ebook_wnr'     // ebook WnR365 w formie przewracanych kartek

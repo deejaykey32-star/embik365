@@ -1,0 +1,85 @@
+<svg viewBox="0 0 1280 720" width="1280" height="720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Langusta Plan — Słowo i Langusta • Plan Czytania Biblii (langusta.pages.dev)">
+  <defs>
+    <radialGradient id="langBg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#3a2318" />
+      <stop offset="52%" stop-color="#1d241c" />
+      <stop offset="100%" stop-color="#11100e" />
+    </radialGradient>
+    <radialGradient id="langGlow" cx="50%" cy="46%" r="38%">
+      <stop offset="0%" stop-color="#ffefc2" stop-opacity="0.9" />
+      <stop offset="40%" stop-color="#e8834a" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#1d241c" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="palmLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4d9a6a" />
+      <stop offset="100%" stop-color="#1c4a33" />
+    </linearGradient>
+    <linearGradient id="pageWarm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffdf7" />
+      <stop offset="100%" stop-color="#efe3c6" />
+    </linearGradient>
+    <linearGradient id="coralGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ea580c" />
+      <stop offset="55%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#fde68a" />
+    </linearGradient>
+  </defs>
+
+  <!-- Tło pergaminowo-palmowe -->
+  <rect width="1280" height="720" fill="url(#langBg)" />
+  <rect width="1280" height="720" fill="url(#langGlow)" />
+
+  <!-- Stylizowane liście palmy w tle (lewa i prawa strona) -->
+  <g fill="url(#palmLeaf)" opacity="0.45">
+    <path d="M-20 720 C120 520 210 300 420 140 C260 220 150 380 40 540 C160 400 280 280 470 215 C310 310 190 460 110 720 Z" />
+    <path d="M1300 720 C1160 520 1070 300 860 140 C1020 220 1130 380 1240 540 C1120 400 1000 280 810 215 C970 310 1090 460 1170 720 Z" />
+  </g>
+
+  <!-- 4 tory równoległe (symbol 4 torów czytania Biblii) -->
+  <g fill="none" stroke-linecap="round" opacity="0.82">
+    <path d="M130 165 Q640 85 1150 165" stroke="#ef4444" stroke-width="5" />
+    <path d="M150 192 Q640 114 1130 192" stroke="#f59e0b" stroke-width="5" />
+    <path d="M170 219 Q640 143 1110 219" stroke="#10b981" stroke-width="5" />
+    <path d="M190 246 Q640 172 1090 246" stroke="#38bdf8" stroke-width="5" />
+  </g>
+
+  <!-- Otwarte Pismo Święte w centrum -->
+  <g transform="translate(360, 290)">
+    <ellipse cx="280" cy="285" rx="285" ry="30" fill="#070605" opacity="0.6" />
+    <!-- Oprawa -->
+    <path d="M18 242 Q150 215 280 250 Q410 215 542 242 L522 268 Q402 238 280 272 Q158 238 38 268 Z" fill="#9a3412" />
+    <!-- Lewa strona -->
+    <path d="M36 62 Q158 34 280 78 L280 250 Q158 214 36 238 Z" fill="url(#pageWarm)" stroke="#d4b47c" stroke-width="2.5" />
+    <!-- Prawa strona -->
+    <path d="M524 62 Q402 34 280 78 L280 250 Q402 214 524 238 Z" fill="url(#pageWarm)" stroke="#d4b47c" stroke-width="2.5" />
+    <!-- Podświetlone wersety (słowo po słowie) -->
+    <rect x="74" y="128" width="166" height="16" rx="6" fill="#fde68a" opacity="0.85" />
+    <g stroke="#7c5a36" stroke-width="4" stroke-linecap="round" opacity="0.55">
+      <line x1="76" y1="98" x2="238" y2="108" />
+      <line x1="76" y1="136" x2="232" y2="144" stroke="#b45309" opacity="0.95" />
+      <line x1="76" y1="168" x2="240" y2="178" />
+      <line x1="76" y1="198" x2="218" y2="206" />
+
+      <line x1="322" y1="108" x2="484" y2="98" />
+      <line x1="322" y1="140" x2="484" y2="130" />
+      <line x1="322" y1="172" x2="484" y2="162" />
+      <line x1="322" y1="202" x2="462" y2="194" />
+    </g>
+    <!-- 4 kolorowe zakładki wystające u dołu księgi -->
+    <path d="M236 250 L236 298 L246 288 L256 298 L256 250 Z" fill="#ef4444" />
+    <path d="M262 254 L262 308 L272 298 L282 308 L282 254 Z" fill="#f59e0b" />
+    <path d="M288 254 L288 308 L298 298 L308 308 L308 254 Z" fill="#10b981" />
+    <path d="M314 250 L314 298 L324 288 L334 298 L334 250 Z" fill="#38bdf8" />
+
+    <!-- Fale audio / lektor nad księgą -->
+    <g transform="translate(280, -24)" fill="none" stroke="url(#coralGold)" stroke-linecap="round">
+      <line x1="-54" y1="10" x2="-54" y2="26" stroke-width="5" />
+      <line x1="-36" y1="0" x2="-36" y2="36" stroke-width="5" />
+      <line x1="-18" y1="-12" x2="-18" y2="48" stroke-width="5" />
+      <line x1="0" y1="-20" x2="0" y2="56" stroke-width="6" />
+      <line x1="18" y1="-12" x2="18" y2="48" stroke-width="5" />
+      <line x1="36" y1="0" x2="36" y2="36" stroke-width="5" />
+      <line x1="54" y1="10" x2="54" y2="26" stroke-width="5" />
+    </g>
+  </g>
+</svg>

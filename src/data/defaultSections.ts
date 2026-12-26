@@ -98,6 +98,18 @@ export const SECTIONS: SectionMeta[] = [
     bgGradient: 'from-emerald-950/20 via-teal-900/10 to-transparent'
   },
   {
+    id: 'langusta_plan',
+    name: 'Langusta Plan',
+    shortTitle: 'Słowo i Langusta — Plan Czytania Biblii',
+    subtitle: 'Plan 4-letni i roczny na 4 tory z nagraniami o. Adama Szustaka OP (langusta.pages.dev)',
+    type: 'info',
+    description: 'Czteroletni i roczny plan czytania Pisma Świętego na cztery tory równoległe z nagraniami o. Adama Szustaka OP (Langusta na Palmie), powiązanymi rekolekcjami, tekstem Biblii z podświetlaniem słowo po słowie i trwałą synchronizacją postępu na langusta.pages.dev.',
+    badge: '4 tory • langusta.pages.dev',
+    icon: 'BookOpen',
+    accentColor: '#ea580c', // orange-600
+    bgGradient: 'from-orange-950/25 via-emerald-950/15 to-transparent'
+  },
+  {
     id: 'ksiazki_amazon',
     name: 'Książki na Amazon',
     shortTitle: 'Książki: Widoki na Raj',

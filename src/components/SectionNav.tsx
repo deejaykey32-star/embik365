@@ -87,7 +87,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     label: 'Słowo & Czytania',
     shortLabel: 'Słowo',
     icon: BookOpen,
-    sectionIds: ['wnr365', 'biblia365', 'biblia365plan', 'ksiazki_amazon']
+    sectionIds: ['wnr365', 'biblia365', 'biblia365plan', 'langusta_plan', 'ksiazki_amazon']
   },
   {
     id: 'prayer',
@@ -204,6 +204,8 @@ export const SectionNav: React.FC<Props> = ({
       ? '365 dni'
       : sec.id === 'pompejanka'
       ? '54 dni'
+      : sec.id === 'langusta_plan'
+      ? '4 tory'
       : sec.id === 'msza'
       ? 'Mszał'
       : sec.id === 'liturgia'

@@ -17,6 +17,7 @@
 - [WnR365 — Blog: Eseje filozoficzne, refleksje o życiu i aforyzmy (365 dni)](https://widokinaraj.pl/wnr365)
 - [Biblia365 — Roczny plan lektury Pisma Świętego i Apokryfów](https://widokinaraj.pl/biblia365)
 - [Biblia365 Plan — Plan czytania Biblii, komentarz hebrajsko-grecko-aramejski i lektor AI](https://widokinaraj.pl/biblia365plan)
+- [Langusta Plan — Słowo i Langusta: 4-letni i roczny plan czytania Biblii na 4 tory z nagraniami o. Adama Szustaka OP (langusta.pages.dev)](https://widokinaraj.pl/langusta-plan)
 - [Książki: Widoki na Raj — Seria 7 publikacji na Amazon.pl (Druk & E-book)](https://widokinaraj.pl/ksiazki)
 
 ### Modlitwa & Liturgia

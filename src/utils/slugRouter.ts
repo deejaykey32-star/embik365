@@ -81,6 +81,12 @@ const SECTION_SLUG_MAP: Record<string, SectionId> = {
   'plan-czytania': 'biblia365plan',
   'plan365': 'biblia365plan',
 
+  'langusta_plan': 'langusta_plan',
+  'langusta-plan': 'langusta_plan',
+  'langustaplan': 'langusta_plan',
+  'langusta': 'langusta_plan',
+  'slowo-i-langusta': 'langusta_plan',
+
   'peligrim365': 'peligrim365',
   'peligrim-365': 'peligrim365',
   'pieligrim365': 'peligrim365',
@@ -626,6 +632,9 @@ export function parseUrlRoute(): ParsedRoute {
         'rosarium': 'https://rosa-pomp.pages.dev',
         'nowenna-pompejanska': 'https://rosa-pomp.pages.dev/',
         'pompejanka': 'https://rosa-pomp.pages.dev/',
+        'langusta': 'https://langusta.pages.dev',
+        'langusta-plan': 'https://langusta.pages.dev',
+        'langusta_plan': 'https://langusta.pages.dev',
         'pieklo-niebo': 'https://pieklo-niebo.pages.dev',
         'pieklo_niebo': 'https://pieklo-niebo.pages.dev',
         'origami': 'https://pieklo-niebo.pages.dev',

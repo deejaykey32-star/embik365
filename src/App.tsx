@@ -11,6 +11,7 @@ import { Info365View } from './components/Info365View';
 import { MediaGallerySectionView } from './components/MediaGallerySectionView';
 import { HistadaView } from './components/HistadaView';
 import { Biblia365PlanView } from './components/Biblia365PlanView';
+import { LangustaPlanView } from './components/LangustaPlanView';
 import { AlexPlayerView } from './components/AlexPlayerView';
 import { Peligrim365View } from './components/Peligrim365View';
 import { MszaView } from './components/MszaView';
@@ -689,6 +690,13 @@ export default function App() {
         ) : activeSectionId === 'biblia365plan' ? (
           <Biblia365PlanView
             key="biblia365plan"
+            section={activeSection}
+            currentLang={currentLang}
+            theme={theme}
+          />
+        ) : activeSectionId === 'langusta_plan' ? (
+          <LangustaPlanView
+            key="langusta_plan"
             section={activeSection}
             currentLang={currentLang}
             theme={theme}
