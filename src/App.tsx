@@ -726,6 +726,8 @@ export default function App() {
             section={activeSection}
             currentLang={currentLang}
             theme={theme}
+            onToggleTheme={toggleTheme}
+            onSetTheme={(next) => setThemeMode(next)}
           />
         ) : activeSectionId === 'pieklo_niebo' ? (
           <PiekloNieboView
