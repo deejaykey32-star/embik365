@@ -18,6 +18,9 @@ import {
   Heart,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  ArrowRight,
   Info,
   Copy,
   Check,
@@ -104,6 +107,23 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
       }
     }
   };
+
+  // Przejście bezpośrednio do konkretnej tajemnicy (dnia) w wybranym cyklu w oknie modlitwy
+  const openMysteryInReader = (cycle: 1 | 2, day: number) => {
+    const safeTargetDay = Math.max(1, Math.min(175, day));
+    updateCycleAndDay(cycle, safeTargetDay);
+    const targetMystery = getNowyRhzMystery(cycle, safeTargetDay);
+    if (targetMystery.stage > 0) setSelectedStageNum(targetMystery.stage);
+    if (targetMystery.part > 0) setSelectedPartNum(targetMystery.part);
+    setPrayerScope('single');
+    setActiveTab('text_reader');
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  // Stan zwijania/rozwijania tajemnic w zakładce „Przegląd 7 Etapów”
+  const [showStageMysteries, setShowStageMysteries] = useState<boolean>(true);
 
   // Stany odznaczeń modlitwy w oknie z tekstem
   const [completedSteps, setCompletedSteps] = useState<Record<string, boolean>>({});
@@ -2244,43 +2264,231 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
       {/* ZAKŁADKA 3: PRZEGLĄD 7 ETAPÓW (175 TAJEMNIC) */}
       {/* ========================================================= */}
       {activeTab === 'stages' && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-          <div className="space-y-4">
-            {stages.map((st) => (
-              <div 
-                key={st.num}
-                className="bg-white dark:bg-[#0e1627] border border-[#e5d8c8] dark:border-[#1d293d] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-amber-500/40 transition-colors"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-[#f0e6d8] dark:border-[#182335] pb-3 mb-3">
-                  <div className="flex items-center gap-3">
-                    <span className="w-8 h-8 rounded-lg bg-amber-600/15 dark:bg-[#1f3a5f] text-amber-900 dark:text-amber-300 border border-amber-600/30 dark:border-amber-500/20 flex items-center justify-center font-bold text-sm shrink-0">
-                      {st.num}
-                    </span>
-                    <h3 className="text-base sm:text-lg font-bold text-[#1f3a5f] dark:text-amber-300">
-                      Etap {st.num}: {st.title}
-                    </h3>
-                  </div>
-                  <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border self-start sm:self-auto ${st.badgeColor}`}>
-                    {st.days} (25 tajemnic)
-                  </span>
-                </div>
-
-                <p className="text-xs sm:text-sm text-[#614e3e] dark:text-[#90a6c6] mb-3 leading-relaxed">
-                  {st.desc}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-5">
+          {/* Pasek wyboru Cyklu + bezpośrednie przejście do początku każdego cyklu */}
+          <div className="bg-white dark:bg-[#0e1627] border border-[#e5d8c8] dark:border-[#1d293d] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base sm:text-lg font-bold font-heading-cinzel text-[#1f3a5f] dark:text-amber-300">
+                  Katalog 2 Cykli • 7 Etapów • 35 Części • 175 Tajemnic
+                </h2>
+                <p className="text-xs text-[#614e3e] dark:text-[#90a6c6]">
+                  Kliknij dowolny cykl, etap, część lub konkretną tajemnicę, aby przejść bezpośrednio do właściwego dnia modlitwy.
                 </p>
-
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {st.parts.map((p, idx) => (
-                    <span 
-                      key={idx}
-                      className="px-2.5 py-1 rounded-lg bg-[#f7f2ea] dark:bg-[#162033] text-[#4b3c2e] dark:text-[#c5d3ea] text-xs font-medium border border-[#e2d5c4] dark:border-[#202d44]"
-                    >
-                      {idx + 1}. {p}
-                    </span>
-                  ))}
-                </div>
               </div>
-            ))}
+              <button
+                type="button"
+                onClick={() => setShowStageMysteries((prev) => !prev)}
+                className="px-3 py-1.5 rounded-xl bg-[#f7f2ea] dark:bg-[#162033] hover:bg-amber-100 dark:hover:bg-[#1e2c44] text-[#4b3c2e] dark:text-amber-200 text-xs font-bold border border-[#e2d5c4] dark:border-[#24344f] flex items-center gap-1.5 transition cursor-pointer"
+              >
+                {showStageMysteries ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                <span>{showStageMysteries ? 'Ukryj listy tajemnic' : 'Pokaż wszystkie 175 tajemnic'}</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {([
+                {
+                  cycle: 1 as const,
+                  title: 'Cykl 1 (Zima – Wiosna)',
+                  range: '25 grudnia – 17 czerwca • Dni 1–175',
+                  startDateLabel: '25 grudnia'
+                },
+                {
+                  cycle: 2 as const,
+                  title: 'Cykl 2 (Lato – Jesień)',
+                  range: '25 czerwca – 16 grudnia • Dni 1–175',
+                  startDateLabel: '25 czerwca'
+                }
+              ]).map((cItem) => {
+                const isSelected = selectedCycle === cItem.cycle;
+                return (
+                  <div
+                    key={cItem.cycle}
+                    className={`rounded-xl p-3.5 border transition-all flex flex-wrap items-center justify-between gap-2 ${
+                      isSelected
+                        ? 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-500/60 shadow-xs'
+                        : 'bg-[#faf6f0] dark:bg-[#131d30] border-[#e5d8c8] dark:border-[#1f2c42]'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCycle(cItem.cycle)}
+                      className="text-left flex-1 min-w-[180px] cursor-pointer group"
+                      title={`Wyświetl w przeglądzie 7 etapów: ${cItem.title}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className={`text-sm font-bold ${isSelected ? 'text-amber-900 dark:text-amber-300' : 'text-[#1f3a5f] dark:text-slate-200 group-hover:text-amber-700 dark:group-hover:text-amber-300'}`}>
+                          {cItem.title}
+                        </span>
+                        {isSelected && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white">
+                            Wybrany
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-[#614e3e] dark:text-[#90a6c6] mt-0.5">
+                        {cItem.range}
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => openMysteryInReader(cItem.cycle, 1)}
+                      className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-xs shrink-0"
+                      title={`Przejdź do Dnia 1 (${cItem.startDateLabel}) w ${cItem.title}`}
+                    >
+                      <span>Otwórz Dzień 1 ({cItem.startDateLabel})</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Lista 7 Etapów, 5 Części w każdym etapie i 5 Tajemnic w każdej części */}
+          <div className="space-y-4">
+            {stages.map((st, stageIdx) => {
+              const stageNum = stageIdx + 1;
+              const stageStartDay = stageIdx * 25 + 1;
+              const stageStartSpiritualDay = selectedCycle === 2 ? (182 + stageStartDay) : stageStartDay;
+              const stageStartDate = getCycleDateByDayNumber(stageStartSpiritualDay).displayDate;
+
+              return (
+                <div
+                  key={`${selectedCycle}-${st.num}`}
+                  className="bg-white dark:bg-[#0e1627] border border-[#e5d8c8] dark:border-[#1d293d] rounded-2xl p-5 sm:p-6 shadow-xs hover:border-amber-500/40 transition-colors"
+                >
+                  {/* Klikalny nagłówek Etapu -> kieruje do 1. dnia i tajemnicy etapu */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f0e6d8] dark:border-[#182335] pb-3 mb-3">
+                    <button
+                      type="button"
+                      onClick={() => openMysteryInReader(selectedCycle, stageStartDay)}
+                      className="flex items-center gap-3 text-left group cursor-pointer"
+                      title={`Przejdź do Etapu ${st.num} — Dzień ${stageStartDay} (${stageStartDate})`}
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-amber-600/15 dark:bg-[#1f3a5f] text-amber-900 dark:text-amber-300 border border-amber-600/30 dark:border-amber-500/20 flex items-center justify-center font-bold text-sm shrink-0 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                        {st.num}
+                      </span>
+                      <h3 className="text-base sm:text-lg font-bold text-[#1f3a5f] dark:text-amber-300 group-hover:text-amber-700 dark:group-hover:text-amber-200 transition-colors">
+                        Etap {st.num}: {st.title}
+                      </h3>
+                    </button>
+
+                    <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                      <button
+                        type="button"
+                        onClick={() => openMysteryInReader(selectedCycle, stageStartDay)}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition hover:brightness-95 dark:hover:brightness-110 cursor-pointer ${st.badgeColor}`}
+                        title={`Otwórz pierwszy dzień etapu: Dzień ${stageStartDay} (${stageStartDate})`}
+                      >
+                        <span>{st.days} (25 tajemnic)</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-[#614e3e] dark:text-[#90a6c6] mb-4 leading-relaxed">
+                    {st.desc}
+                  </p>
+
+                  {/* 5 Części w etapie — każda część i każda z jej 5 tajemnic kieruje do konkretnego dnia */}
+                  <div className={showStageMysteries ? 'grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1' : 'flex flex-wrap gap-2 pt-1'}>
+                    {[0, 1, 2, 3, 4].map((partIdx) => {
+                      const partStartDay = stageIdx * 25 + partIdx * 5 + 1;
+                      const partEndDay = partStartDay + 4;
+                      const partItems = activeCycleMysteries.filter(
+                        (m) => m.day >= partStartDay && m.day <= partEndDay
+                      );
+                      const partDisplayTitle = partItems[0]?.partTitle || st.parts[partIdx] || `Część ${partIdx + 1}`;
+                      const partStartSpiritualDay = selectedCycle === 2 ? (182 + partStartDay) : partStartDay;
+                      const partStartDate = getCycleDateByDayNumber(partStartSpiritualDay).displayDate;
+
+                      if (!showStageMysteries) {
+                        return (
+                          <button
+                            key={partIdx}
+                            type="button"
+                            onClick={() => openMysteryInReader(selectedCycle, partStartDay)}
+                            className="px-3 py-1.5 rounded-lg bg-[#f7f2ea] dark:bg-[#162033] hover:bg-amber-100 dark:hover:bg-amber-900/35 text-[#4b3c2e] dark:text-[#c5d3ea] hover:text-amber-900 dark:hover:text-amber-200 text-xs font-medium border border-[#e2d5c4] dark:border-[#202d44] hover:border-amber-500/50 transition flex items-center gap-1.5 cursor-pointer"
+                            title={`Przejdź do Części ${partIdx + 1} (${partDisplayTitle}) — Dzień ${partStartDay} (${partStartDate})`}
+                          >
+                            <span className="font-bold text-amber-800 dark:text-amber-400">{partIdx + 1}.</span>
+                            <span>{partDisplayTitle}</span>
+                            <span className="text-[11px] opacity-75">(Dni {partStartDay}–{partEndDay})</span>
+                          </button>
+                        );
+                      }
+
+                      return (
+                        <div
+                          key={partIdx}
+                          className="rounded-xl bg-[#faf6f0] dark:bg-[#131d30] border border-[#e5d8c8] dark:border-[#202d44] p-3 space-y-2"
+                        >
+                          {/* Klikalny nagłówek Części -> kieruje do 1. dnia tej części */}
+                          <button
+                            type="button"
+                            onClick={() => openMysteryInReader(selectedCycle, partStartDay)}
+                            className="w-full flex items-center justify-between gap-2 text-left pb-2 border-b border-[#e8dccb] dark:border-[#1e2c44] group cursor-pointer"
+                            title={`Otwórz Część ${partIdx + 1} (Dzień ${partStartDay} • ${partStartDate})`}
+                          >
+                            <div className="min-w-0">
+                              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400">
+                                Etap {stageNum} • Część {partIdx + 1} • Dni {partStartDay}–{partEndDay}
+                              </div>
+                              <div className="text-xs sm:text-sm font-bold text-[#2a2016] dark:text-[#f3e8d2] group-hover:text-amber-700 dark:group-hover:text-amber-300 transition-colors truncate">
+                                {partDisplayTitle}
+                              </div>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-md bg-amber-600/15 text-amber-900 dark:text-amber-300 text-[11px] font-bold flex items-center gap-1 shrink-0 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                              <span>Dzień {partStartDay}</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </span>
+                          </button>
+
+                          {/* 5 klikalnych Tajemnic w tej części */}
+                          <div className="space-y-1">
+                            {partItems.map((m, mIdx) => {
+                              const spiritualDay = selectedCycle === 2 ? (182 + m.day) : m.day;
+                              const dateLabel = getCycleDateByDayNumber(spiritualDay).displayDate;
+                              const isCurrent = safeDay === m.day;
+
+                              return (
+                                <button
+                                  key={m.day}
+                                  type="button"
+                                  onClick={() => openMysteryInReader(selectedCycle, m.day)}
+                                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition flex items-center justify-between gap-2 cursor-pointer border ${
+                                    isCurrent
+                                      ? 'bg-amber-600/20 dark:bg-amber-900/40 border-amber-500/60 text-amber-950 dark:text-amber-100 font-semibold'
+                                      : 'bg-white/80 dark:bg-[#0f1729] hover:bg-amber-50 dark:hover:bg-[#192640] border-transparent hover:border-amber-500/35 text-[#3a2e22] dark:text-[#cbd5e1]'
+                                  }`}
+                                  title={`Otwórz tajemnicę: Dzień ${m.day} (${dateLabel}) — ${m.t}`}
+                                >
+                                  <div className="flex items-baseline gap-2 min-w-0">
+                                    <span className="font-mono text-[11px] font-bold text-amber-800 dark:text-amber-400 shrink-0">
+                                      D.{m.day}
+                                    </span>
+                                    <span className="truncate">
+                                      <span className="opacity-65 mr-1">{mIdx + 1}.</span>
+                                      {m.t}
+                                    </span>
+                                  </div>
+                                  <span className="text-[11px] text-[#7a6855] dark:text-[#8ea2c2] shrink-0 whitespace-nowrap">
+                                    {dateLabel}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
       )}
