@@ -12,6 +12,7 @@ import { MediaGallerySectionView } from './components/MediaGallerySectionView';
 import { HistadaView } from './components/HistadaView';
 import { Biblia365PlanView } from './components/Biblia365PlanView';
 import { LangustaPlanView } from './components/LangustaPlanView';
+import { BibleStudyResourcesSection } from './components/BibleStudyResourcesSection';
 import { AlexPlayerView } from './components/AlexPlayerView';
 import { Peligrim365View } from './components/Peligrim365View';
 import { MszaView } from './components/MszaView';
@@ -820,20 +821,27 @@ export default function App() {
             customEntries={customEntries as Record<string, SectionEntry>}
           />
         ) : (
-          <StandardReader
-            key={`reader-${activeSectionId}-${currentDate.dateKey}`}
-            section={activeSection}
-            currentDate={currentDate}
-            entry={displayedEntry}
-            onSelectDate={setCurrentDate}
-            onOpenCalendar={() => setIsCalendarOpen(true)}
-            onOpenPdf={setViewingPdf}
-            sectionPdfs={uploads}
-            onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
-            onOpenLectorModal={() => setIsLectorModalOpen(true)}
-            currentLang={currentLang}
-            theme={theme}
-          />
+          <>
+            <StandardReader
+              key={`reader-${activeSectionId}-${currentDate.dateKey}`}
+              section={activeSection}
+              currentDate={currentDate}
+              entry={displayedEntry}
+              onSelectDate={setCurrentDate}
+              onOpenCalendar={() => setIsCalendarOpen(true)}
+              onOpenPdf={setViewingPdf}
+              sectionPdfs={uploads}
+              onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
+              onOpenLectorModal={() => setIsLectorModalOpen(true)}
+              currentLang={currentLang}
+              theme={theme}
+            />
+            {activeSectionId === 'biblia365' && (
+              <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 pb-4">
+                <BibleStudyResourcesSection theme={theme} contextLabel="Biblia365" />
+              </div>
+            )}
+          </>
         )}
 
         {/* Publiczne komentarze, notatki i lekki feed aktywności (D1 + RODO/GDPiR, bez logowania) */}

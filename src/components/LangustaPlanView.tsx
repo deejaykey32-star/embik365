@@ -13,6 +13,7 @@ import {
   Calendar
 } from 'lucide-react';
 import { SectionMeta } from '../types';
+import { BibleStudyResourcesSection } from './BibleStudyResourcesSection';
 
 interface Props {
   section?: SectionMeta;
@@ -204,6 +205,11 @@ export const LangustaPlanView: React.FC<Props> = ({ currentLang = 'pl', theme = 
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         />
       </div>
+
+      {/* Sekcja z materiałami pomocniczymi (m.in. interaktywna mapa Ziemia Obiecana) */}
+      {!isFullscreen && (
+        <BibleStudyResourcesSection theme={theme} contextLabel="Langusta Plan" />
+      )}
     </div>
   );
 };
