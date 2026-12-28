@@ -391,7 +391,7 @@ export const RhzPrayerGuide: React.FC<Props> = ({
                 Krok 2 • Rozważanie Tajemnicy
               </div>
               <h3 className="font-heading-cinzel text-lg sm:text-xl font-bold text-[#2a2016] dark:text-[#f3e8d2]">
-                {rhzEntry.stageTitle}
+                {rhzEntry.stageTitle.replace(/Tajemnica (\d+)\s*—\s*Tajemnica \1/i, 'Tajemnica $1')}
               </h3>
             </div>
           </div>

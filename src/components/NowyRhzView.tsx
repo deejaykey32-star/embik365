@@ -108,13 +108,19 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
     }
   };
 
+  // Helper wyliczający lokalny numer części 1..5 na podstawie dnia w cyklu (1..175)
+  const getLocalPartNumForDay = (day: number): number => {
+    if (day < 1 || day > 175) return 1;
+    return Math.floor(((day - 1) % 25) / 5) + 1;
+  };
+
   // Przejście bezpośrednio do konkretnej tajemnicy (dnia) w wybranym cyklu w oknie modlitwy
   const openMysteryInReader = (cycle: 1 | 2, day: number) => {
     const safeTargetDay = Math.max(1, Math.min(175, day));
     updateCycleAndDay(cycle, safeTargetDay);
     const targetMystery = getNowyRhzMystery(cycle, safeTargetDay);
     if (targetMystery.stage > 0) setSelectedStageNum(targetMystery.stage);
-    if (targetMystery.part > 0) setSelectedPartNum(targetMystery.part);
+    setSelectedPartNum(getLocalPartNumForDay(safeTargetDay));
     setPrayerScope('single');
     setActiveTab('text_reader');
     if (typeof window !== 'undefined') {
@@ -166,7 +172,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
 
   // Wybór etapu i części dla trybów 'part' i 'stage'
   const [selectedStageNum, setSelectedStageNum] = useState<number>(() => (mystery.stage > 0 ? mystery.stage : 1));
-  const [selectedPartNum, setSelectedPartNum] = useState<number>(() => (mystery.part > 0 ? mystery.part : 1));
+  const [selectedPartNum, setSelectedPartNum] = useState<number>(() => getLocalPartNumForDay(safeDay));
   const [activeMysteryTabInPart, setActiveMysteryTabInPart] = useState<number>(0); // 0 = wszystkie, 1..5 = konkretna tajemnica, -1 = Tajemnica 0
   const [activePartTabInStage, setActivePartTabInStage] = useState<number>(0); // 0 = wszystkie 5 części, 1..5 = konkretna część
 
@@ -179,7 +185,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
     setCurrentDay(nextDay);
     const nextMystery = getNowyRhzMystery(status.cycle, nextDay);
     if (nextMystery.stage > 0) setSelectedStageNum(nextMystery.stage);
-    if (nextMystery.part > 0) setSelectedPartNum(nextMystery.part);
+    if (nextDay >= 1 && nextDay <= 175) setSelectedPartNum(getLocalPartNumForDay(nextDay));
   }, [currentDate?.dayNumber, currentDate?.month, currentDate?.day]);
 
   // Kolejka sekwencyjnego odmawiania z lektorem
@@ -194,14 +200,22 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
   const [sequenceQueue, setSequenceQueue] = useState<SequenceItem[]>([]);
   const [currentQueueIndex, setCurrentQueueIndex] = useState<number>(0);
 
-  // Tajemnice dla wybranej części (5 tajemnic)
+  // Tajemnice dla wybranej części (5 tajemnic — wg zakresu dni etapu i części 1..5, posortowane po dniu)
   const partMysteries = useMemo(() => {
-    return activeCycleMysteries.filter(m => m.stage === selectedStageNum && m.part === selectedPartNum && m.day > 0);
+    const startDay = (selectedStageNum - 1) * 25 + (selectedPartNum - 1) * 5 + 1;
+    const endDay = startDay + 4;
+    return activeCycleMysteries
+      .filter(m => m.day >= startDay && m.day <= endDay)
+      .sort((a, b) => a.day - b.day);
   }, [activeCycleMysteries, selectedStageNum, selectedPartNum]);
 
-  // Tajemnice dla wybranego etapu (25 tajemnic)
+  // Tajemnice dla wybranego etapu (25 tajemnic — posortowane po dniu)
   const stageMysteries = useMemo(() => {
-    return activeCycleMysteries.filter(m => m.stage === selectedStageNum && m.day > 0);
+    const startDay = (selectedStageNum - 1) * 25 + 1;
+    const endDay = startDay + 24;
+    return activeCycleMysteries
+      .filter(m => m.day >= startDay && m.day <= endDay)
+      .sort((a, b) => a.day - b.day);
   }, [activeCycleMysteries, selectedStageNum]);
 
   // Budowanie kolejki modlitw do odmawiania z lektorem
@@ -511,8 +525,8 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
       num: 'IV',
       title: 'Życie Jezusa i Maryi (Centrum Historii)',
       days: 'Dni 76 – 100 (10 III – 3 IV)',
-      desc: 'Serce całego różańca: Tajemnice Radosne, Światła, Bolesne, Chwalebne oraz Tajemnice Ciszy i Ukrytego Życia w Nazarecie.',
-      parts: ['Tajemnice Radosne (Wcielenie)', 'Tajemnice Światła (Objawienie Królestwa)', 'Tajemnice Bolesne (Odkupienie)', 'Tajemnice Chwalebne (Zmartwychwstanie)', 'Tajemnice Ciszy i Trwania'],
+      desc: 'Serce całego różańca: Tajemnice Radosne, Tajemnice Ciszy (33 minuty kontemplacji), Światła, Bolesne i Chwalebne.',
+      parts: ['Tajemnice Radosne (Wcielenie)', 'Tajemnice Ciszy (Kontemplacja 33 min)', 'Tajemnice Światła (Objawienie Królestwa)', 'Tajemnice Bolesne (Odkupienie)', 'Tajemnice Chwalebne (Zmartwychwstanie)'],
       badgeColor: 'bg-sky-100 text-sky-900 border-sky-300 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800'
     },
     {
@@ -571,8 +585,8 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
       num: 'IV',
       title: 'Życie Jezusa i Maryi (Różaniec i Życie Ukryte)',
       days: 'Dni 76 – 100 (8 IX – 2 X)',
-      desc: 'Życie Jezusa i Maryi z nowymi cytatami biblijnymi, rozważaniami i 10 dopowiedzeniami klauzulowymi po słowie „Jezus” w każdym Zdrowaś Maryjo: Tajemnice Radosne, Tajemnice Światła, Tajemnice Bolesne, Tajemnice Chwalebne oraz Tajemnice Ciszy (życie ukryte Jezusa w Nazarecie).',
-      parts: ['Tajemnice Radosne', 'Tajemnice Światła', 'Tajemnice Bolesne', 'Tajemnice Chwalebne', 'Tajemnice Ciszy'],
+      desc: 'Życie Jezusa i Maryi: Tajemnice Radosne, Tajemnice Ciszy (33 minuty kontemplacji), Tajemnice Bolesne, Tajemnice Chwalebne oraz Ukryte Życie Jezusa w Nazarecie.',
+      parts: ['Tajemnice Radosne', 'Tajemnice Ciszy (Kontemplacja 33 min)', 'Tajemnice Bolesne', 'Tajemnice Chwalebne', 'Tajemnice Ciszy (Życie Ukryte)'],
       badgeColor: 'bg-sky-100 text-sky-900 border-sky-300 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800'
     },
     {
@@ -2093,8 +2107,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                   )}
 
                   {[1, 2, 3, 4, 5].map((prtNum) => {
-                    const mysteriesInPart = stageMysteries.filter(m => m.part === prtNum);
-                    const partTitle = stages[selectedStageNum - 1]?.parts[prtNum - 1] || `Część ${prtNum}`;
+                    const partStartDay = (selectedStageNum - 1) * 25 + (prtNum - 1) * 5 + 1;
+                    const partEndDay = partStartDay + 4;
+                    const mysteriesInPart = stageMysteries.filter(m => m.day >= partStartDay && m.day <= partEndDay);
+                    const partTitle = mysteriesInPart[0]?.partTitle || stages[selectedStageNum - 1]?.parts[prtNum - 1] || `Część ${prtNum}`;
 
                     return (
                       <div key={prtNum} className="space-y-6 pt-6 border-t-4 border-amber-600/30">
@@ -2150,7 +2166,9 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
               )}
 
               {activePartTabInStage > 0 && (() => {
-                const selectedPartMysteries = stageMysteries.filter(m => m.part === activePartTabInStage);
+                const partStartDay = (selectedStageNum - 1) * 25 + (activePartTabInStage - 1) * 5 + 1;
+                const partEndDay = partStartDay + 4;
+                const selectedPartMysteries = stageMysteries.filter(m => m.day >= partStartDay && m.day <= partEndDay);
                 return (
                   <div className="space-y-6">
                     {selectedPartMysteries.some(isCiszaMystery) && (
