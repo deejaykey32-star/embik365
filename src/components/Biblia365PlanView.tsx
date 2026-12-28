@@ -32,7 +32,13 @@ export const Biblia365PlanView: React.FC<Props> = ({ currentLang = 'pl', theme =
   const initialThemeRef = useRef(theme);
 
   const planUrl = embeddedSectionSrc('plan', initialLangRef.current, initialThemeRef.current);
-  const liveUrl = embeddedSectionSrc('plan', currentLang, theme);
+  const liveUrl = (() => {
+    const params = new URLSearchParams();
+    if (currentLang) params.set('lang', currentLang);
+    if (theme) params.set('theme', theme);
+    const q = params.toString();
+    return q ? `https://biblia365plan.pages.dev/?${q}` : 'https://biblia365plan.pages.dev';
+  })();
 
   const handleReload = () => {
     setIframeKey(k => k + 1);
