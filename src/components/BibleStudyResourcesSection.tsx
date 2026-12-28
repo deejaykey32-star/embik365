@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import {
   Map as MapIcon,
+  MapPin,
+  Route,
   Landmark,
   BookOpen,
   ExternalLink,
@@ -17,7 +19,12 @@ interface BibleStudyResourcesSectionProps {
   contextLabel?: string;
 }
 
-type ResourceId = 'ziemia_obiecana' | 'swiatynia' | 'lekcjonarz';
+type ResourceId =
+  | 'ziemia_obiecana'
+  | 'mojzesz_i_jozue'
+  | 'sladami_jezusa'
+  | 'swiatynia'
+  | 'lekcjonarz';
 
 interface StudyResourceItem {
   id: ResourceId;
@@ -39,6 +46,26 @@ const STUDY_RESOURCES: StudyResourceItem[] = [
       'Interaktywna mapa działów 12 pokoleń Izraela, rodów i miast biblijnych z wyszukiwarką, filtrami, zbliżaniem oraz odsyłaczami do Księgi Jozuego i Księgi Liczb.',
     url: '/materialy/ziemia-obiecana.html',
     icon: MapIcon
+  },
+  {
+    id: 'mojzesz_i_jozue',
+    title: 'Mojżesz i Jozue · Z Egiptu do Ziemi Obiecanej',
+    shortTitle: 'Mapa: Mojżesz i Jozue',
+    badge: 'Interaktywna mapa offline',
+    description:
+      'Biblijna droga z Egiptu przez pustynię do Kanaanu. Interaktywna mapa wędrówki, wypraw Jozuego i dziedzictwa pokoleń.',
+    url: '/materialy/mojzesz-i-jozue.html',
+    icon: Route
+  },
+  {
+    id: 'sladami_jezusa',
+    title: 'Śladami Jezusa · Interaktywny atlas Ewangelii',
+    shortTitle: 'Atlas: Śladami Jezusa',
+    badge: 'Interaktywny atlas offline',
+    description:
+      'Interaktywny atlas czterech Ewangelii od zwiastowania w Nazarecie do wniebowstąpienia. 111 wydarzeń, mapa i quiz.',
+    url: '/materialy/sladami-jezusa.html',
+    icon: MapPin
   },
   {
     id: 'swiatynia',
