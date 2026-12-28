@@ -40,6 +40,7 @@ import { getNowyRhzCalendarStatus, getNowyRhzMystery, NowyRhzCalendarStatus } fr
 import { RosaryDecadeProgressTracker } from './RosaryDecadeProgressTracker';
 import { VideoYouTubeExportModal } from './VideoYouTubeExportModal';
 import { SongVideoExportModal } from './SongVideoExportModal';
+import { Cisza33Player, CISZA33_DURATION_LABEL, pauseAllCisza33Players } from './Cisza33Player';
 import nowyRhzIllustrationImg from '../pliki/RHZ-ilustracja.jpg';
 import { 
   getRadioBroadcastItem, 
@@ -318,6 +319,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
       return;
     }
     const item = queue[index];
+    pauseAllCisza33Players();
     setActiveSpeechId(item.id);
     const config = getLectorConfig();
 
@@ -402,6 +404,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
       return;
     }
     stopLectorSpeech();
+    pauseAllCisza33Players();
     setActiveSpeechId(id);
     const config = getLectorConfig();
     await playLectorSpeech({
@@ -899,11 +902,20 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
     </div>
   );
 
+  const isCiszaMystery = (m: NowyRhzMystery) =>
+    m.cl.length === 0 && m.stage === 4 && /tajemnice ciszy/i.test(m.partTitle);
+
   // Pomocnik renderowania pojedynczej tajemnicy (Duży paciorek 1, 10 paciorków, Duży paciorek 2)
-  const renderMysteryContent = (m: NowyRhzMystery, displayIdx?: number, isSingleView: boolean = true) => {
+  const renderMysteryContent = (
+    m: NowyRhzMystery,
+    displayIdx?: number,
+    isSingleView: boolean = true,
+    showCiszaPlayer: boolean = true
+  ) => {
     const introDone = isSingleView ? isIntroDone : !!completedSteps[`m${m.day}_intro`];
     const conclDone = isSingleView ? isConclusionDone : !!completedSteps[`m${m.day}_concl`];
     const mysteryHeaderTitle = displayIdx !== undefined ? `Tajemnica ${displayIdx}: ${m.t}` : `${m.t}`;
+    const isCisza = isCiszaMystery(m);
 
     return (
       <div key={m.day} className="space-y-6">
@@ -1049,41 +1061,51 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
               </div>
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400">
-                  10 Małych Paciorków Dziesiątka
+                  {isCisza ? 'Tajemnice ciszy' : '10 Małych Paciorków Dziesiątka'}
                 </div>
                 <h3 className="font-heading-cinzel text-lg sm:text-xl font-bold text-[#2a2016] dark:text-[#f3e8d2]">
-                  Zdrowaś Maryjo ze wstawką po słowie „Jezus”
+                  {isCisza ? 'Kontemplacja Ciszy • 33 minuty modlitwy' : 'Zdrowaś Maryjo ze wstawką po słowie „Jezus”'}
                 </h3>
               </div>
             </div>
 
-            <button
-              onClick={() => {
-                const updated = { ...completedSteps };
-                for (let i = 1; i <= 10; i++) {
-                  updated[isSingleView ? `bead_${i}` : `m${m.day}_bead_${i}`] = true;
-                }
-                setCompletedSteps(updated);
-              }}
-              className="px-3 py-1.5 rounded-xl bg-amber-600/15 hover:bg-amber-600/25 text-amber-800 dark:text-amber-300 text-xs font-bold transition cursor-pointer"
-            >
-              Zaznacz wszystkie 10
-            </button>
+            {!isCisza && m.cl.length > 0 && (
+              <button
+                onClick={() => {
+                  const updated = { ...completedSteps };
+                  for (let i = 1; i <= 10; i++) {
+                    updated[isSingleView ? `bead_${i}` : `m${m.day}_bead_${i}`] = true;
+                  }
+                  setCompletedSteps(updated);
+                }}
+                className="px-3 py-1.5 rounded-xl bg-amber-600/15 hover:bg-amber-600/25 text-amber-800 dark:text-amber-300 text-xs font-bold transition cursor-pointer"
+              >
+                Zaznacz wszystkie 10
+              </button>
+            )}
           </div>
 
           {/* Lista 10 paciorków lub Kontemplacja Ciszy */}
           {m.cl.length === 0 ? (
-            <div className="p-6 sm:p-7 rounded-2xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-500/35 text-center space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-600/15 text-amber-900 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Kontemplacja Ciszy • 30 minut</span>
+            <div className="space-y-5">
+              <div className="p-6 sm:p-7 rounded-2xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-500/35 text-center space-y-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-600/15 text-amber-900 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{isCisza ? CISZA33_DURATION_LABEL : 'Kontemplacja Ciszy • 30 minut'}</span>
+                </div>
+                <p className={`font-serif-book text-[#2e2319] dark:text-[#f3e8d2] leading-relaxed max-w-2xl mx-auto ${fontClass}`}>
+                  {m.med}
+                </p>
+                <p className="text-xs italic text-amber-900/80 dark:text-amber-300/80">
+                  Pozostań w modlitewnym wyciszeniu przed Panem, otwierając serce na Jego obecność i pokój.
+                </p>
               </div>
-              <p className={`font-serif-book text-[#2e2319] dark:text-[#f3e8d2] leading-relaxed max-w-2xl mx-auto ${fontClass}`}>
-                {m.med}
-              </p>
-              <p className="text-xs italic text-amber-900/80 dark:text-amber-300/80">
-                Pozostań w modlitewnym wyciszeniu przed Panem, otwierając serce na Jego obecność i pokój.
-              </p>
+              {isCisza && showCiszaPlayer && (
+                <Cisza33Player
+                  key={`${selectedCycle}-${m.day}`}
+                  onPlay={stopSequence}
+                />
+              )}
             </div>
           ) : (
           <div className="space-y-3.5 pt-2">
@@ -1925,34 +1947,36 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                 renderTajemnicaZeroCards()
               ) : (
                 <>
-                  <RosaryDecadeProgressTracker
-                    theme={theme}
-                    isIntroDone={isIntroDone}
-                    completedBeads={completedBeadsMap}
-                    isConclusionDone={isConclusionDone}
-                    activeStep={activeStep}
-                    dopowiedzenia={mystery.cl}
-                    mysteryTitle={`${mystery.t} – ${mystery.sub}`}
-                    stageTitle={`Etap ${mystery.stage}: ${mystery.stageTitle} • Część ${mystery.part}: ${mystery.partTitle}`}
-                    onSelectIntro={() => {
-                      toggleStep('intro_med');
-                      const el = document.getElementById(`nowyrhz-step-intro-${safeDay}`);
-                      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }}
-                    onSelectBead={(num) => {
-                      toggleStep(`bead_${num}`);
-                      const el = document.getElementById(`nowyrhz-bead-${safeDay}-${num}`);
-                      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }}
-                    onSelectConclusion={() => {
-                      toggleStep('concl_glory');
-                      const el = document.getElementById(`nowyrhz-step-conclusion-${safeDay}`);
-                      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }}
-                    onResetProgress={handleResetProgress}
-                  />
+                  {!isCiszaMystery(mystery) && (
+                    <RosaryDecadeProgressTracker
+                      theme={theme}
+                      isIntroDone={isIntroDone}
+                      completedBeads={completedBeadsMap}
+                      isConclusionDone={isConclusionDone}
+                      activeStep={activeStep}
+                      dopowiedzenia={mystery.cl}
+                      mysteryTitle={`${mystery.t} – ${mystery.sub}`}
+                      stageTitle={`Etap ${mystery.stage}: ${mystery.stageTitle} • Część ${mystery.part}: ${mystery.partTitle}`}
+                      onSelectIntro={() => {
+                        toggleStep('intro_med');
+                        const el = document.getElementById(`nowyrhz-step-intro-${safeDay}`);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                      onSelectBead={(num) => {
+                        toggleStep(`bead_${num}`);
+                        const el = document.getElementById(`nowyrhz-bead-${safeDay}-${num}`);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      }}
+                      onSelectConclusion={() => {
+                        toggleStep('concl_glory');
+                        const el = document.getElementById(`nowyrhz-step-conclusion-${safeDay}`);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                      onResetProgress={handleResetProgress}
+                    />
+                  )}
 
-                  {renderMysteryContent(mystery, safeDay, true)}
+                  {renderMysteryContent(mystery, safeDay, true, true)}
                 </>
               )}
             </>
@@ -1973,6 +1997,19 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                         <span>✝️ Modlitwy Wstępne Różańca Świętego (Tajemnica 0)</span>
                       </div>
                       {renderTajemnicaZeroCards()}
+                    </div>
+                  )}
+
+                  {partMysteries.some(isCiszaMystery) && (
+                    <div className="space-y-2">
+                      <div className="px-4 py-2 rounded-2xl bg-amber-600/15 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Tajemnice ciszy • {CISZA33_DURATION_LABEL}</span>
+                      </div>
+                      <Cisza33Player
+                        key={`part-${selectedCycle}-${selectedStageNum}-${selectedPartNum}`}
+                        onPlay={stopSequence}
+                      />
                     </div>
                   )}
 
@@ -2005,14 +2042,14 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                         </button>
                       </div>
 
-                      {renderMysteryContent(m, idx + 1, false)}
+                      {renderMysteryContent(m, idx + 1, false, false)}
                     </div>
                   ))}
                 </>
               )}
 
               {activeMysteryTabInPart > 0 && partMysteries[activeMysteryTabInPart - 1] && (
-                renderMysteryContent(partMysteries[activeMysteryTabInPart - 1], activeMysteryTabInPart, false)
+                renderMysteryContent(partMysteries[activeMysteryTabInPart - 1], activeMysteryTabInPart, false, true)
               )}
             </div>
           )}
@@ -2064,6 +2101,14 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                           </button>
                         </div>
 
+                        {/* Jeden wspólny odtwarzacz dla części Tajemnic Ciszy w widoku całego etapu */}
+                        {mysteriesInPart.some(isCiszaMystery) && (
+                          <Cisza33Player
+                            key={`stage-${selectedCycle}-${selectedStageNum}-${prtNum}`}
+                            onPlay={stopSequence}
+                          />
+                        )}
+
                         {/* 5 tajemnic w ramach tej części */}
                         {mysteriesInPart.map((m, idx) => (
                           <div key={m.day} className="space-y-4">
@@ -2075,7 +2120,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                                 {m.sub}
                               </span>
                             </div>
-                            {renderMysteryContent(m, idx + 1, false)}
+                            {renderMysteryContent(m, idx + 1, false, false)}
                           </div>
                         ))}
                       </div>
@@ -2084,11 +2129,23 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                 </>
               )}
 
-              {activePartTabInStage > 0 && (
-                <div className="space-y-6">
-                  {stageMysteries
-                    .filter(m => m.part === activePartTabInStage)
-                    .map((m, idx) => (
+              {activePartTabInStage > 0 && (() => {
+                const selectedPartMysteries = stageMysteries.filter(m => m.part === activePartTabInStage);
+                return (
+                  <div className="space-y-6">
+                    {selectedPartMysteries.some(isCiszaMystery) && (
+                      <div className="space-y-2">
+                        <div className="px-4 py-2 rounded-2xl bg-amber-600/15 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>Tajemnice ciszy • {CISZA33_DURATION_LABEL}</span>
+                        </div>
+                        <Cisza33Player
+                          key={`stagepart-${selectedCycle}-${selectedStageNum}-${activePartTabInStage}`}
+                          onPlay={stopSequence}
+                        />
+                      </div>
+                    )}
+                    {selectedPartMysteries.map((m, idx) => (
                       <div key={m.day} className="space-y-4 pt-4 border-t-2 border-amber-500/20">
                         <div className="px-5 py-3 rounded-2xl bg-amber-600/10 border border-amber-500/20 flex items-center justify-between">
                           <span className="text-xs font-bold text-amber-900 dark:text-amber-300">
@@ -2098,11 +2155,12 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                             {m.sub}
                           </span>
                         </div>
-                        {renderMysteryContent(m, idx + 1, false)}
+                        {renderMysteryContent(m, idx + 1, false, false)}
                       </div>
                     ))}
-                </div>
-              )}
+                  </div>
+                );
+              })()}
             </div>
           )}
         </section>

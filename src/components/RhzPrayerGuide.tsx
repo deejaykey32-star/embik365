@@ -24,6 +24,7 @@ import { playLectorSpeech, stopLectorSpeech, getLectorConfig, unlockMobileAudio 
 import { RosaryDecadeProgressTracker } from './RosaryDecadeProgressTracker';
 import { VideoYouTubeExportModal } from './VideoYouTubeExportModal';
 import { getRadioBroadcastItem, buildFullHailMary } from '../utils/radioContentService';
+import { Cisza33Player, CISZA33_DURATION_LABEL, pauseAllCisza33Players } from './Cisza33Player';
 
 interface Props {
   rhzEntry: RhzDayEntry;
@@ -76,6 +77,7 @@ export const RhzPrayerGuide: React.FC<Props> = ({
       return;
     }
     stopLectorSpeech();
+    pauseAllCisza33Players();
     setActiveSpeechId(id);
     const config = getLectorConfig();
     await playLectorSpeech({
@@ -126,44 +128,52 @@ export const RhzPrayerGuide: React.FC<Props> = ({
 
   const dopowiedzeniaList = (rhzEntry.smallBeads || []).map(b => b.dopowiedzenie);
 
+  const isQuiet =
+    /kontemplacja ciszy|tajemnic[ae] ciszy/i.test(rhzEntry.stageTitle) &&
+    (!rhzEntry.smallBeads || rhzEntry.smallBeads.length === 0) &&
+    rhzEntry.mysteryIndex >= 81 &&
+    rhzEntry.mysteryIndex <= 85;
+
   const broadcastItem = React.useMemo(() => {
     return getRadioBroadcastItem('rhz365', rhzEntry.dayNumber);
   }, [rhzEntry.dayNumber]);
 
   return (
     <div className="space-y-8 transition-colors duration-300">
-      {/* 1. Nowoczesna wizualizacja postępu dziesiątka: Duży okrąg (Rozważanie i Ojcze nasz) + 10 małych + Duży okrąg (Chwała i Fatima) */}
-      <RosaryDecadeProgressTracker
-        isIntroDone={isIntroDone}
-        completedBeads={completedBeadsMap}
-        isConclusionDone={isConclusionDone}
-        activeStep={activeStep}
-        dopowiedzenia={dopowiedzeniaList}
-        mysteryTitle={rhzEntry.stageTitle}
-        stageTitle={`${rhzEntry.cycle} • Tajemnica ${rhzEntry.mysteryIndex} z 175 • ${rhzEntry.displayDate}`}
-        onSelectIntro={() => {
-          setShowReflection(true);
-          const el = document.getElementById('rhz-step-reflection');
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          toggleStep('mystery_pater');
-        }}
-        onSelectBead={(num) => {
-          setShowDecade(true);
-          toggleStep(`bead_${num}`);
-          const el = document.getElementById(`bead-${num}`);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }}
-        onSelectConclusion={() => {
-          setShowConclusion(true);
-          const el = document.getElementById('rhz-step-conclusion');
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          toggleStep('concl_glory');
-        }}
-        onResetProgress={handleResetProgress}
-        onMarkAllDecade={handleMarkAllDecade}
-        onOpenVideoExport={() => setIsVideoModalOpen(true)}
-        theme={theme}
-      />
+      {/* 1. Nowoczesna wizualizacja postępu dziesiątka: ukryta w Tajemnicach ciszy */}
+      {!isQuiet && (
+        <RosaryDecadeProgressTracker
+          isIntroDone={isIntroDone}
+          completedBeads={completedBeadsMap}
+          isConclusionDone={isConclusionDone}
+          activeStep={activeStep}
+          dopowiedzenia={dopowiedzeniaList}
+          mysteryTitle={rhzEntry.stageTitle}
+          stageTitle={`${rhzEntry.cycle} • Tajemnica ${rhzEntry.mysteryIndex} z 175 • ${rhzEntry.displayDate}`}
+          onSelectIntro={() => {
+            setShowReflection(true);
+            const el = document.getElementById('rhz-step-reflection');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            toggleStep('mystery_pater');
+          }}
+          onSelectBead={(num) => {
+            setShowDecade(true);
+            toggleStep(`bead_${num}`);
+            const el = document.getElementById(`bead-${num}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }}
+          onSelectConclusion={() => {
+            setShowConclusion(true);
+            const el = document.getElementById('rhz-step-conclusion');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            toggleStep('concl_glory');
+          }}
+          onResetProgress={handleResetProgress}
+          onMarkAllDecade={handleMarkAllDecade}
+          onOpenVideoExport={() => setIsVideoModalOpen(true)}
+          theme={theme}
+        />
+      )}
 
       {/* ========================================================= */}
       {/* SEKCJA 1: WPROWADZENIE DO RÓŻAŃCA (Krzyżyk + Zawieszka) */}
@@ -495,21 +505,23 @@ export const RhzPrayerGuide: React.FC<Props> = ({
             </div>
             <div>
               <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400">
-                Krok 3 • Dziesiątek Różańca
+                {isQuiet ? 'Krok 3 • Tajemnice ciszy' : 'Krok 3 • Dziesiątek Różańca'}
               </div>
               <h3 className="font-heading-cinzel text-lg sm:text-xl font-bold text-[#2a2016] dark:text-[#f3e8d2]">
-                10 Paciorków z Dopowiedzeniami po słowie „Jezus”
+                {isQuiet ? 'Kontemplacja Ciszy • 33 minuty modlitwy' : '10 Paciorków z Dopowiedzeniami po słowie „Jezus”'}
               </h3>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={handleMarkAllDecade}
-              className="px-3 py-1.5 rounded-xl bg-amber-600/15 hover:bg-amber-600/25 text-amber-800 dark:text-amber-300 text-xs font-bold transition-colors cursor-pointer"
-            >
-              Zaznacz wszystkie 10
-            </button>
+            {!isQuiet && (
+              <button
+                onClick={handleMarkAllDecade}
+                className="px-3 py-1.5 rounded-xl bg-amber-600/15 hover:bg-amber-600/25 text-amber-800 dark:text-amber-300 text-xs font-bold transition-colors cursor-pointer"
+              >
+                Zaznacz wszystkie 10
+              </button>
+            )}
             <button
               onClick={() => setShowDecade(!showDecade)}
               className="p-1.5 text-stone-400 dark:text-stone-500 cursor-pointer"
@@ -539,14 +551,22 @@ export const RhzPrayerGuide: React.FC<Props> = ({
             ) : null}
 
             {(!rhzEntry.smallBeads || rhzEntry.smallBeads.length === 0) ? (
-              <div className="p-6 sm:p-7 rounded-2xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-500/35 text-center space-y-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-600/15 text-amber-900 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>2. część Etapu 4 • Kontemplacja Ciszy: 30 minut</span>
+              <div className="space-y-5">
+                <div className="p-6 sm:p-7 rounded-2xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-500/35 text-center space-y-3">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-600/15 text-amber-900 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>{isQuiet ? CISZA33_DURATION_LABEL : '2. część Etapu 4 • Kontemplacja Ciszy: 30 minut'}</span>
+                  </div>
+                  <p className="font-serif-book text-[#2e2319] dark:text-[#f3e8d2] leading-relaxed max-w-2xl mx-auto">
+                    Przeznacz na kontemplację ciszy jeden zakres <strong>30 minut</strong> (wraz z 3-minutowym wprowadzeniem). Pozostań w modlitewnym wyciszeniu przed Panem, otwierając serce na Jego obecność i pokój.
+                  </p>
                 </div>
-                <p className="font-serif-book text-[#2e2319] dark:text-[#f3e8d2] leading-relaxed max-w-2xl mx-auto">
-                  Przeznacz na kontemplację ciszy jeden zakres <strong>30 minut</strong>. Pozostań w modlitewnym wyciszeniu przed Panem, otwierając serce na Jego obecność i pokój.
-                </p>
+                {isQuiet && (
+                  <Cisza33Player
+                    key={rhzEntry.dayNumber}
+                    onPlay={() => setActiveSpeechId(null)}
+                  />
+                )}
               </div>
             ) : (
             (rhzEntry.smallBeads || []).map((bead) => {

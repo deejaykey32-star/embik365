@@ -37,6 +37,7 @@ import { getQrCodeForSection, generateAndDownloadQrBadgePng } from '../utils/qrC
 import { QrImageDisplay } from './QrImageDisplay';
 import { COMMON_PRAYERS } from '../data/rosaryData';
 import { formatContentForReaderHtml } from '../utils/textFormatter';
+import { Cisza33Player, CISZA33_DURATION_LABEL, pauseAllCisza33Players } from './Cisza33Player';
 
 interface Props {
   section: SectionMeta;
@@ -605,6 +606,30 @@ export const FlipbookReader: React.FC<Props> = ({
   const rightPageData = getPdfPageData(rightPdfPageNum, section.id, currentDate, entry, customEntries, selectedYear);
   const singlePageData = getPdfPageData(currentPageNum, section.id, currentDate, entry, customEntries, selectedYear);
 
+  // Czy bieżący dzień w e-booku RHZ365 / Nowy RHZ365 należy do części Tajemnic Ciszy
+  const isFlipbookCisza = (() => {
+    if (section.id === 'ebook_rhz' || section.id === 'rhz365') {
+      const rhz = getRhzEntryForDay(singlePageData.dayNumber);
+      return (
+        /kontemplacja ciszy|tajemnic[ae] ciszy/i.test(rhz.stageTitle) &&
+        (!rhz.smallBeads || rhz.smallBeads.length === 0) &&
+        rhz.mysteryIndex >= 81 &&
+        rhz.mysteryIndex <= 85
+      );
+    }
+    if (section.id === 'ebook_nowyrhz') {
+      const details = getDayDetails365(singlePageData.dayNumber);
+      const m = details.mystery;
+      return (
+        !details.isBreak &&
+        m.stage === 4 &&
+        /tajemnice ciszy/i.test(m.partTitle) &&
+        (!m.cl || m.cl.length === 0)
+      );
+    }
+    return false;
+  })();
+
   const handleResetToTitlePage = () => {
     if (currentPageNum === 1 || isFlipping) return;
     setIsFlipping(true);
@@ -666,6 +691,7 @@ export const FlipbookReader: React.FC<Props> = ({
       textToSpeak = `${pageTitle}. ${cleanContent}. ${singlePageData.prayer ? 'Modlitwa: ' + singlePageData.prayer.replace(/<[^>]*>/g, '') : (entry.prayer ? 'Modlitwa: ' + entry.prayer.replace(/<[^>]*>/g, '') : '')}`;
     }
     const lectorCfg = getLectorConfig();
+    pauseAllCisza33Players();
 
     await playLectorSpeech({
       text: textToSpeak,
@@ -1919,6 +1945,24 @@ export const FlipbookReader: React.FC<Props> = ({
           </span>
         </div>
       </div>
+
+      {/* Odtwarzacz Tajemnic Ciszy (33 minuty) — wyłącznie na stronach części Tajemnic Ciszy */}
+      {isFlipbookCisza && (
+        <div className="max-w-5xl mx-auto w-full mt-4 space-y-2.5">
+          <div className="px-4 py-2.5 rounded-2xl bg-amber-600/15 dark:bg-amber-950/40 border border-amber-500/35 text-amber-950 dark:text-amber-200 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+            <span>Tajemnice ciszy • {CISZA33_DURATION_LABEL}</span>
+          </div>
+          <Cisza33Player
+            key={`fb-${section.id}-${singlePageData.dayNumber}`}
+            onPlay={() => {
+              stopLectorSpeech();
+              setIsSpeaking(false);
+              saveSerialLectorState({ isActive: false });
+            }}
+          />
+        </div>
+      )}
 
       {/* Table of Contents Drawer */}
       {showToc && (
