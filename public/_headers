@@ -11,6 +11,12 @@ https://new-wnr365.pages.dev/*
 https://*.new-wnr365.pages.dev/*
   X-Robots-Tag: noindex, nofollow
 
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Pliki SEO / GEO (robots.txt, llms.txt, sitemap.xml)
 /robots.txt
   Content-Type: text/plain; charset=utf-8
@@ -27,7 +33,6 @@ https://*.new-wnr365.pages.dev/*
 
 /assets/*
   Access-Control-Allow-Origin: *
-  Cache-Control: public, max-age=31536000, immutable
 
 /img/*
   Access-Control-Allow-Origin: *

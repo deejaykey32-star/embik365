@@ -144,6 +144,30 @@ export const onRequest: PagesFunction = async (context) => {
     });
   }
 
+  // 2b. Ochrona /assets/* przed zatruciem cache odpowiedzią SPA fallback (text/html)
+  if (url.pathname.startsWith('/assets/')) {
+    const assetRes = await context.next();
+    const assetCt = (assetRes.headers.get('content-type') || '').toLowerCase();
+    if (!assetRes.ok || assetCt.includes('text/html')) {
+      return new Response('Asset not found', {
+        status: 404,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+          'Access-Control-Allow-Origin': '*',
+        },
+      });
+    }
+    const assetHeaders = new Headers(assetRes.headers);
+    assetHeaders.set('Access-Control-Allow-Origin', '*');
+    assetHeaders.set('Cache-Control', 'public, max-age=31536000, immutable');
+    return new Response(assetRes.body, {
+      status: assetRes.status,
+      statusText: assetRes.statusText,
+      headers: assetHeaders,
+    });
+  }
+
   // 3. Wykonanie dalszych funkcji / pobranie zasobu statycznego
   const response = await context.next();
   const newHeaders = new Headers(response.headers);

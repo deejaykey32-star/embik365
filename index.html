@@ -331,5 +331,50 @@
         }
       }
     </script>
+    <script>
+      (function () {
+        window.setTimeout(function () {
+          try {
+            var root = document.getElementById('root');
+            if (window.__WNR_MOUNTED__ || (root && root.children && root.children.length > 0)) {
+              return;
+            }
+            var retryKey = 'wnr_boot_retry';
+            if (window.sessionStorage && window.sessionStorage.getItem(retryKey) !== '1') {
+              window.sessionStorage.setItem(retryKey, '1');
+              var cleanup = [];
+              if ('caches' in window) {
+                cleanup.push(
+                  caches.keys().then(function (names) {
+                    return Promise.all(names.map(function (n) { return caches.delete(n); }));
+                  }).catch(function () {})
+                );
+              }
+              if ('serviceWorker' in navigator) {
+                cleanup.push(
+                  navigator.serviceWorker.getRegistrations().then(function (regs) {
+                    return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                  }).catch(function () {})
+                );
+              }
+              Promise.all(cleanup).finally(function () {
+                var sep = location.search ? '&' : '?';
+                location.replace(location.pathname + location.search + sep + '_r=' + Date.now() + location.hash);
+              });
+              return;
+            }
+            if (root) {
+              root.innerHTML =
+                '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif;">' +
+                '<div style="max-width:460px;">' +
+                '<h1 style="font-size:1.35rem;margin-bottom:0.75rem;">Nie udało się załadować strony</h1>' +
+                '<p style="opacity:0.8;margin-bottom:1.25rem;line-height:1.5;">Przeglądarka użyła nieaktualnej pamięci podręcznej. Kliknij poniżej, aby odświeżyć stronę.</p>' +
+                '<button type="button" onclick="location.reload()" style="padding:10px 20px;border-radius:10px;border:1px solid #d97706;background:#d97706;color:#fff;font-weight:600;cursor:pointer;">Odśwież stronę</button>' +
+                '</div></div>';
+            }
+          } catch (e) {}
+        }, 4500);
+      })();
+    </script>
   </body>
 </html>

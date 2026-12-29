@@ -4,6 +4,9 @@
     "/*"
   ],
   "exclude": [
-    "/assets/*"
+    "/img/*",
+    "/pliki/*",
+    "/pdf/*",
+    "/downloads/*"
   ]
 }

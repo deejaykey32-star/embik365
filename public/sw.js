@@ -1,4 +1,4 @@
-const VERSION = 'v12-2026-12-02-long-quotes';
+const VERSION = 'v13-2026-12-29-safe-assets';
 const SHELL_CACHE = `droga365-shell-${VERSION}`;
 const ASSET_CACHE = `droga365-assets-${VERSION}`;
 const RUNTIME_CACHE = `droga365-runtime-${VERSION}`;
@@ -63,6 +63,10 @@ self.addEventListener('message', (event) => {
 
 const putInCache = (cacheName, request, response) => {
   if (response && response.ok && (response.type === 'basic' || response.type === 'cors')) {
+    const ct = (response.headers.get('content-type') || '').toLowerCase();
+    if (cacheName === ASSET_CACHE && ct.includes('text/html')) {
+      return response;
+    }
     const copy = response.clone();
     caches.open(cacheName).then((cache) => cache.put(request, copy)).catch(() => {});
   }
@@ -90,10 +94,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2) Hashed build assets & web fonts: cache first (immutable)
+  // 2) Hashed build assets & web fonts: cache first (immutable), never serve cached HTML for /assets/
   if ((sameOrigin && url.pathname.startsWith('/assets/')) || isFont) {
     event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request).then((res) => putInCache(ASSET_CACHE, request, res)))
+      caches.open(ASSET_CACHE).then((cache) =>
+        cache.match(request).then((cached) => {
+          const cachedCt = cached ? (cached.headers.get('content-type') || '').toLowerCase() : '';
+          if (cached && !(sameOrigin && url.pathname.startsWith('/assets/') && cachedCt.includes('text/html'))) {
+            return cached;
+          }
+          if (cached) {
+            cache.delete(request).catch(() => {});
+          }
+          return fetch(request).then((res) => putInCache(ASSET_CACHE, request, res));
+        })
+      )
     );
     return;
   }

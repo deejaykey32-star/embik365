@@ -11,3 +11,4 @@ createRoot(document.getElementById('root')!).render(
     </ErrorBoundary>
   </StrictMode>,
 );
+(window as unknown as { __WNR_MOUNTED__?: boolean }).__WNR_MOUNTED__ = true;
