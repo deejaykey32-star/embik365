@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { stopLectorSpeech } from '../utils/audioLectorService';
 
 export const CISZA33_DURATION_LABEL =
-  '33 minuty modlitwy • 3 minuty wprowadzenia i 30 minut kontemplacji';
+  '33 minuty modlitwy • 3 minuty (3 lata działalności Jezusa) i 30 minut (30 lat przygotowywania do Misji)';
 
 const PAUSE_EVENT_NAME = 'rhz33:pause-players';
 

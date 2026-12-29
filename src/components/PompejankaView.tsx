@@ -174,7 +174,7 @@ export const PompejankaView: React.FC<Props> = ({
                   isDark ? 'text-rose-100/90' : 'text-[#5b3542]'
                 }`}
               >
-                Modlitwa „nie do odparcia” — pełny przewodnik po 54-dniowej Nowennie Pompejańskiej (27 dni części błagalnej oraz 27 dni części dziękczynnej), wszystkie 4 części Różańca dziennie, śledzenie dni i postępów oraz wsparcie lektora na rosa-pomp.pages.dev.
+                Modlitwa „nie do odparcia” — pełny przewodnik po 54-dniowej Nowennie Pompejańskiej (27 dni części błagalnej oraz 27 dni części dziękczynnej), wszystkie 4 części Różańca dziennie oraz Tajemnice Ciszy (33 min: 3 min = 180 s jak połowa okręgu 360° za 3 lata działalności + 59 × 30 s, czyli po pół minuty ≈ 30 min — połowa godziny za 30 lat przygotowywania Jezusa do Misji), śledzenie dni i postępów oraz wsparcie lektora na rosa-pomp.pages.dev.
               </p>
             </div>
 

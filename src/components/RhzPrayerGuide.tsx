@@ -558,7 +558,7 @@ export const RhzPrayerGuide: React.FC<Props> = ({
                     <span>{isQuiet ? CISZA33_DURATION_LABEL : '2. część Etapu 4 • Kontemplacja Ciszy: 30 minut'}</span>
                   </div>
                   <p className="font-serif-book text-[#2e2319] dark:text-[#f3e8d2] leading-relaxed max-w-2xl mx-auto">
-                    Przeznacz na kontemplację ciszy jeden zakres <strong>30 minut</strong> (wraz z 3-minutowym wprowadzeniem). Pozostań w modlitewnym wyciszeniu przed Panem, otwierając serce na Jego obecność i pokój.
+                    Przeznacz na modlitwę <strong>33 minuty</strong> na pamiątkę 33 lat życia Jezusa: <strong>3 minuty</strong> wprowadzenia (<strong>180 sekund</strong> — jak połowa pełnego okręgu 360°, symbol <strong>3 lat działalności publicznej Jezusa</strong>) oraz <strong>30 minut</strong> kontemplacji ciszy (<strong>połowa godziny</strong> — symbol <strong>30 lat przygotowywania Jezusa do Misji</strong> w Nazarecie). Jesteśmy w połowie czasu — pozostań w modlitewnym wyciszeniu przed Panem, otwierając serce na Jego obecność i pokój.
                   </p>
                 </div>
                 {isQuiet && (

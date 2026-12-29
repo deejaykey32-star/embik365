@@ -1131,7 +1131,9 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                   {m.med}
                 </p>
                 <p className="text-xs italic text-amber-900/80 dark:text-amber-300/80">
-                  Pozostań w modlitewnym wyciszeniu przed Panem, otwierając serce na Jego obecność i pokój.
+                  {isCisza
+                    ? 'Jesteśmy w połowie czasu — 33 minuty modlitwy: 3 minuty (180 s — jak połowa okręgu 360°) na pamiątkę 3 lat działalności Jezusa oraz 30 minut (połowa godziny) na pamiątkę 30 lat przygotowywania Jezusa do Misji w Nazarecie.'
+                    : 'Pozostań w modlitewnym wyciszeniu przed Panem, otwierając serce na Jego obecność i pokój.'}
                 </p>
               </div>
               {isCisza && showCiszaPlayer && (

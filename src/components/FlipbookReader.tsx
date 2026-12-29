@@ -201,7 +201,7 @@ function getPdfPageData(
         ? '### Przerwa Letnia (18–24 VI) — Kontemplacja Ciszy (30 minut)\n\n*Przeznacz na kontemplację ciszy jeden stały zakres 30 minut w obecności Pana.*\n\n---\n\n'
         : isWinterBreakDay
         ? '### Przerwa Zimowa (17–24 XII) — Kontemplacja Ciszy (30 minut)\n\n*Przeznacz na kontemplację ciszy jeden stały zakres 30 minut w obecności Pana.*\n\n---\n\n'
-        : '### Kontemplacja Ciszy (30 minut)\n\n*Pozostań w modlitewnym wyciszeniu przed Panem przez jeden stały zakres 30 minut.*\n\n';
+        : '### Kontemplacja Ciszy (33 minuty)\n\n*3 minuty (180 s — jak połowa okręgu 360°) na pamiątkę 3 lat działalności Jezusa oraz 30 minut (połowa godziny) na pamiątkę 30 lat przygotowywania Jezusa do Misji w Nazarecie.*\n\n';
       chunk = `${breakBanner}${chunk}`;
     }
 
