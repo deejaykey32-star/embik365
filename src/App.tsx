@@ -12,7 +12,7 @@ import { MediaGallerySectionView } from './components/MediaGallerySectionView';
 import { HistadaView } from './components/HistadaView';
 import { Biblia365PlanView } from './components/Biblia365PlanView';
 import { LangustaPlanView } from './components/LangustaPlanView';
-import { BibleStudyResourcesSection } from './components/BibleStudyResourcesSection';
+import { SzlakiBiblijneView } from './components/SzlakiBiblijneView';
 import { AlexPlayerView } from './components/AlexPlayerView';
 import { Peligrim365View } from './components/Peligrim365View';
 import { MszaView } from './components/MszaView';
@@ -69,6 +69,38 @@ export default function App() {
   const theme: AppTheme = themeMode === 'system' ? (systemPrefersDark ? 'dark' : 'light') : themeMode;
   const toggleTheme = () => setThemeMode(theme === 'dark' ? 'light' : 'dark');
 
+  const themeRef = React.useRef<AppTheme>(theme);
+  const toggleThemeRef = React.useRef(toggleTheme);
+  themeRef.current = theme;
+  toggleThemeRef.current = toggleTheme;
+
+  // Mostek motywu dla osadzonych modułów same-origin (np. /materialy/szlaki-biblijne.html)
+  useEffect(() => {
+    (window as any).wnrTheme = {
+      get mode() {
+        return themeRef.current;
+      },
+      change() {
+        toggleThemeRef.current();
+      },
+      apply(nextMode: 'light' | 'dark') {
+        if (nextMode === 'light' || nextMode === 'dark') {
+          setThemeMode(nextMode);
+        }
+      }
+    };
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'widoki.biblia.motyw.v1' && (e.newValue === 'light' || e.newValue === 'dark')) {
+        setThemeMode(e.newValue);
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
@@ -86,6 +118,14 @@ export default function App() {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
       meta.setAttribute('content', theme === 'dark' ? '#090d15' : '#fdfbf7');
+    });
+    try {
+      localStorage.setItem('widoki.biblia.motyw.v1', theme);
+    } catch {}
+    document.querySelectorAll('iframe').forEach((frame) => {
+      try {
+        (frame.contentWindow as any)?.wnrTheme?.apply?.(theme);
+      } catch {}
     });
   }, [theme]);
 
@@ -702,6 +742,15 @@ export default function App() {
             currentLang={currentLang}
             theme={theme}
           />
+        ) : activeSectionId === 'szlaki_biblijne' ? (
+          <SzlakiBiblijneView
+            key="szlaki_biblijne"
+            section={activeSection}
+            currentLang={currentLang}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            onSetTheme={(next) => setThemeMode(next)}
+          />
         ) : activeSectionId === 'ksiazki_amazon' ? (
           <KsiazkiAmazonView
             key="ksiazki_amazon"
@@ -821,27 +870,20 @@ export default function App() {
             customEntries={customEntries as Record<string, SectionEntry>}
           />
         ) : (
-          <>
-            <StandardReader
-              key={`reader-${activeSectionId}-${currentDate.dateKey}`}
-              section={activeSection}
-              currentDate={currentDate}
-              entry={displayedEntry}
-              onSelectDate={setCurrentDate}
-              onOpenCalendar={() => setIsCalendarOpen(true)}
-              onOpenPdf={setViewingPdf}
-              sectionPdfs={uploads}
-              onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
-              onOpenLectorModal={() => setIsLectorModalOpen(true)}
-              currentLang={currentLang}
-              theme={theme}
-            />
-            {activeSectionId === 'biblia365' && (
-              <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 pb-4">
-                <BibleStudyResourcesSection theme={theme} contextLabel="Biblia365" />
-              </div>
-            )}
-          </>
+          <StandardReader
+            key={`reader-${activeSectionId}-${currentDate.dateKey}`}
+            section={activeSection}
+            currentDate={currentDate}
+            entry={displayedEntry}
+            onSelectDate={setCurrentDate}
+            onOpenCalendar={() => setIsCalendarOpen(true)}
+            onOpenPdf={setViewingPdf}
+            sectionPdfs={uploads}
+            onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
+            onOpenLectorModal={() => setIsLectorModalOpen(true)}
+            currentLang={currentLang}
+            theme={theme}
+          />
         )}
 
         {/* Publiczne komentarze, notatki i lekki feed aktywności (D1 + RODO/GDPiR, bez logowania) */}

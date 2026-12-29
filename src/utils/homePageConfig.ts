@@ -5,6 +5,7 @@ import wnrMainImg from '../pliki/wnr-main.jpg';
 import bibliaMainImg from '../pliki/biblia-main.jpg';
 import bibliaPlanImg from '../pliki/biblia365plan-main.jpg';
 import langustaPlanImg from '../pliki/langusta-plan-main.svg';
+import szlakiBiblijneMainImg from '../pliki/szlaki-biblijne-main.svg';
 import alexPlayerImg from '../pliki/widoki-alex-player-main.jpg';
 import jezusMainImg from '../pliki/jezus-main.jpg';
 import peligrim365Img from '../pliki/peligrim365-main.jpg';
@@ -27,6 +28,7 @@ export const SECTION_ICONS_MAP: Record<string, any> = {
   biblia365: BookOpen,
   biblia365plan: BookOpen,
   langusta_plan: BookOpen,
+  szlaki_biblijne: Map,
   peligrim365: Compass,
   widoki_peligrim: Sun,
   via_air: Compass,
@@ -161,6 +163,18 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
       bgGradient: 'from-orange-950/25 via-emerald-950/15 to-transparent',
       externalUrl: 'https://langusta.pages.dev',
       openInNewTab: true,
+      hidden: false
+    },
+    {
+      id: 'szlaki_biblijne',
+      name: 'Szlaki Biblijne',
+      badge: 'Biblia 365 • 11 modułów • 100 opracowań',
+      shortDesc: 'Interaktywne atlasy i mapy (Ziemia Obiecana, Mojżesz i Jozue, Śladami Jezusa), drzewa genealogiczne, 12 makiet 3D, encyklopedia i synopsa Ewangelii.',
+      fullDesc: 'Biblia 365 · Szlaki biblijne — kompletny zbiór offline łączący 11 modułów i 100 opracowań: Śladami Jezusa, Mojżesza i Jozuego, Ziemię Obiecaną, 20 map historii zbawienia, drzewa genealogiczne, 12 makiet 3D, encyklopedię biblijną, tematy i sieć powiązań, synopsę Ewangelii oraz Dwa Testamenty ze zsynchronizowanym motywem jasnym i ciemnym.',
+      imageUrl: szlakiBiblijneMainImg,
+      imageAlt: 'Biblia 365 · Szlaki biblijne — Interaktywne atlasy, mapy i makiety 3D',
+      color: '#164e40',
+      bgGradient: 'from-emerald-950/25 via-amber-950/15 to-transparent',
       hidden: false
     },
     {
@@ -507,7 +521,7 @@ export function getHomePageConfig(): HomePageConfig {
         const found = (parsed.showcases || []).find((s: any) => s.id === def.id);
         const isOldUnsplash = typeof found?.imageUrl === 'string' && (found.imageUrl.includes('unsplash.com') || !found.imageUrl);
         const imageUrl = (isOldUnsplash || def.id === 'peligrim365') ? def.imageUrl : (found?.imageUrl || def.imageUrl);
-        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'pompejanka', 'biblia365', 'biblia365plan', 'langusta_plan', 'peligrim365', 'widoki_peligrim', 'msza', 'liturgia', 'spowiedz', 'pieklo_niebo', 'swiatynia', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
+        const isPublicSection = ['wnr365', 'rhz365', 'nowyRHZ', 'pompejanka', 'biblia365', 'biblia365plan', 'langusta_plan', 'szlaki_biblijne', 'peligrim365', 'widoki_peligrim', 'msza', 'liturgia', 'spowiedz', 'pieklo_niebo', 'swiatynia', 'portal_embik365', 'histada', 'alexplayer', 'ebook_wnr', 'ebook_rhz', 'ebook_nowyrhz', 'ebook_biblia', 'info365', 'grafika', 'radio', 'wideo'].includes(def.id as string);
         const hidden = isPublicSection ? false : (found?.hidden !== undefined ? found.hidden : Boolean(def.hidden));
         const rawExtUrl = def.externalUrl || found?.externalUrl;
         const externalUrl = def.id === 'histada' ? undefined : (def.id === 'peligrim365' ? 'https://peligrim365.pages.dev' : (def.id === 'widoki_peligrim' ? 'https://widoki.pages.dev' : (def.id === 'swiatynia' ? 'https://temple365.pages.dev' : (def.id === 'liturgia' ? 'https://liturgia-biq.pages.dev/' : (def.id === 'pompejanka' ? 'https://rosa-pomp.pages.dev/' : (def.id === 'langusta_plan' ? 'https://langusta.pages.dev' : (def.id === 'spowiedz' ? 'https://spowiedz.pages.dev' : rawExtUrl)))))));

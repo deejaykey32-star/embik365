@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { SectionMeta } from '../types';
 import { embeddedSectionSrc } from '../utils/embeddedSections';
-import { BibleStudyResourcesSection } from './BibleStudyResourcesSection';
 
 interface Props {
   section?: SectionMeta;
@@ -204,11 +203,6 @@ export const Biblia365PlanView: React.FC<Props> = ({ currentLang = 'pl', theme =
           loading="lazy"
         />
       </div>
-
-      {/* Sekcja z materiałami pomocniczymi (m.in. interaktywna mapa Ziemia Obiecana) */}
-      {!isFullscreen && (
-        <BibleStudyResourcesSection theme={theme} contextLabel="Biblia365 Plan" />
-      )}
     </div>
   );
 };

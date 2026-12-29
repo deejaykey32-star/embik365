@@ -110,6 +110,18 @@ export const SECTIONS: SectionMeta[] = [
     bgGradient: 'from-orange-950/25 via-emerald-950/15 to-transparent'
   },
   {
+    id: 'szlaki_biblijne',
+    name: 'Szlaki Biblijne',
+    shortTitle: 'Biblia 365 · Szlaki biblijne',
+    subtitle: '11 modułów • 100 opracowań offline: atlasy, mapy, genealogie, makiety 3D, encyklopedia i synopsa',
+    type: 'info',
+    description: 'Kompletny, działający także offline zbiór Biblia 365 · Szlaki biblijne: Śladami Jezusa, Mojżesz i Jozue, Ziemia Obiecana, 20 map historii zbawienia, drzewa genealogiczne, 12 makiet 3D, encyklopedia biblijna, tematy i sieć powiązań, synopsa Ewangelii, Dwa Testamenty, wspólna wyszukiwarka i notatnik.',
+    badge: 'Atlasy • 100 opracowań',
+    icon: 'Map',
+    accentColor: '#164e40', // deep emerald
+    bgGradient: 'from-emerald-950/25 via-amber-950/15 to-transparent'
+  },
+  {
     id: 'ksiazki_amazon',
     name: 'Książki na Amazon',
     shortTitle: 'Książki: Widoki na Raj',

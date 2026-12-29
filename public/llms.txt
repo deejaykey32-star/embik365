@@ -18,6 +18,7 @@
 - [Biblia365 — Roczny plan lektury Pisma Świętego i Apokryfów](https://widokinaraj.pl/biblia365)
 - [Biblia365 Plan — Plan czytania Biblii, komentarz hebrajsko-grecko-aramejski i lektor AI](https://widokinaraj.pl/biblia365plan)
 - [Langusta Plan — Słowo i Langusta: 4-letni i roczny plan czytania Biblii na 4 tory z nagraniami o. Adama Szustaka OP (langusta.pages.dev)](https://widokinaraj.pl/langusta-plan)
+- [Szlaki Biblijne — Biblia 365: 11 modułów i 100 opracowań offline (Ziemia Obiecana, Mojżesz i Jozue, Śladami Jezusa, makiety 3D, encyklopedia i synopsa)](https://widokinaraj.pl/szlaki-biblijne)
 - [Książki: Widoki na Raj — Seria 7 publikacji na Amazon.pl (Druk & E-book)](https://widokinaraj.pl/ksiazki)
 
 ### Modlitwa & Liturgia
@@ -54,7 +55,7 @@
 
 - **Liturgia, Msza i Sakramenty:** liturgia online, transmisje mszy świętych online, msza święta na żywo, harmonogram mszy polska, mszał rzymski, lekcjonarz, czytania mszalne na dziś, spowiedź, rachunek sumienia online, przygotowanie do spowiedzi, szyfrowany rachunek sumienia.
 - **Modlitwa i Różaniec:** różaniec historii zbawienia, rhz365, nowyrhz365, różaniec tradycyjny, nowenna pompejańska 54 dni, modlitwa na każdy dzień, rozważania różańcowe.
-- **Biblia i Słowo Boże:** biblia365, plan czytania biblii w rok, pismo święte online, apokryfy wczesnochrześcijańskie, komentarz biblijny hebrajski grecki aramejski, lektor ai biblii.
+- **Biblia i Słowo Boże:** biblia365, plan czytania biblii w rok, szlaki biblijne, ziemia obiecana, mojżesz i jozue, śladami jezusa, atlas biblijny, pismo święte online, apokryfy wczesnochrześcijańskie, komentarz biblijny hebrajski grecki aramejski, lektor ai biblii.
 - **Eseje, Filozofia i Literatura:** widoki na raj, views of paradise, eseje filozoficzne, philosophical essays, refleksje o życiu, aforyzmy o życiu, sens życia, rozważania egzystencjalne, niezależna literatura, książki widoki na raj amazon.
 - **Pielgrzymka, Architektura Biblijna i Gry:** peligrim365, całoroczna pielgrzymka piesza, droga przez słowo, świątynia salomona 3d, nowe jeruzalem 3d, makiety biblijne 2d 3d, piekło niebo origami a4, optyka cmyk rgba ryba, histada 1.0, histada 2.0, portal embik365, privacy by design rodo.
 

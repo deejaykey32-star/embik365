@@ -87,6 +87,13 @@ const SECTION_SLUG_MAP: Record<string, SectionId> = {
   'langusta': 'langusta_plan',
   'slowo-i-langusta': 'langusta_plan',
 
+  'szlaki_biblijne': 'szlaki_biblijne',
+  'szlaki-biblijne': 'szlaki_biblijne',
+  'szlakibiblijne': 'szlaki_biblijne',
+  'szlaki': 'szlaki_biblijne',
+  'atlas-biblijny': 'szlaki_biblijne',
+  'atlasy-biblijne': 'szlaki_biblijne',
+
   'peligrim365': 'peligrim365',
   'peligrim-365': 'peligrim365',
   'pieligrim365': 'peligrim365',
@@ -635,6 +642,7 @@ export function parseUrlRoute(): ParsedRoute {
         'langusta': 'https://langusta.pages.dev',
         'langusta-plan': 'https://langusta.pages.dev',
         'langusta_plan': 'https://langusta.pages.dev',
+        'szlaki-biblijne': '/szlaki-biblijne',
         'pieklo-niebo': 'https://pieklo-niebo.pages.dev',
         'pieklo_niebo': 'https://pieklo-niebo.pages.dev',
         'origami': 'https://pieklo-niebo.pages.dev',
@@ -753,6 +761,9 @@ export function buildUrlSlug(route: {
   }
   if (route.sectionId === 'nowyRHZ') {
     return '/nowy-rhz';
+  }
+  if (route.sectionId === 'szlaki_biblijne') {
+    return '/szlaki-biblijne';
   }
   if (route.sectionId === 'radio') {
     return route.subview ? `/radio?stacja=${route.subview}` : '/radio';

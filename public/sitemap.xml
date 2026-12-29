@@ -692,6 +692,26 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://viewsofparadise.pl/langusta-plan" />
   </url>
   <url>
+    <loc>https://widokinaraj.pl/szlaki-biblijne</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="pl-PL" href="https://widokinaraj.pl/szlaki-biblijne" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://widokinaraj.pl/szlaki-biblijne" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://viewsofparadise.pl/szlaki-biblijne" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://viewsofparadise.pl/szlaki-biblijne" />
+  </url>
+  <url>
+    <loc>https://viewsofparadise.pl/szlaki-biblijne</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="pl-PL" href="https://widokinaraj.pl/szlaki-biblijne" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://widokinaraj.pl/szlaki-biblijne" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://viewsofparadise.pl/szlaki-biblijne" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://viewsofparadise.pl/szlaki-biblijne" />
+  </url>
+  <url>
     <loc>https://widokinaraj.pl/llms.txt</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
