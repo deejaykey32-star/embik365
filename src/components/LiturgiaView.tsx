@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Tv,
   ExternalLink,
@@ -39,6 +39,18 @@ export const LiturgiaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'lig
   const initialUrlRef = useRef(buildUrl(currentLang, theme));
   const targetUrl = initialUrlRef.current;
   const liveUrl = buildUrl(currentLang, theme);
+
+  // Synchronize light/dark theme live into liturgia-biq.pages.dev iframe
+  useEffect(() => {
+    try {
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: 'DROGA365_SET_THEME', theme },
+        'https://liturgia-biq.pages.dev'
+      );
+    } catch {
+      // ignore
+    }
+  }, [theme]);
 
   const handleReload = () => {
     setIframeKey(k => k + 1);
@@ -89,7 +101,7 @@ export const LiturgiaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'lig
                 Liturgia Online — Transmisje Mszy Świętych
               </h1>
               <p className="text-sm sm:text-base text-rose-100/90 max-w-3xl leading-relaxed">
-                Ogólnopolski katalog transmisji Mszy Świętych online z harmonogramem godzina po godzinie oraz kościół po kościele, z wygodnym filtrowaniem według miasta i diecezji (liturgia-biq.pages.dev).
+                Zweryfikowane transmisje Mszy Świętych na żywo z potwierdzonymi godzinami oraz osobne kategorie nabożeństw transmitowanych online (Adoracja 24/7, Koronka 15:00, Różaniec, Apel Jasnogórski, Liturgia Godzin, Nowenny) — wyłącznie działające linki live (liturgia-biq.pages.dev).
               </p>
             </div>
 
@@ -154,7 +166,7 @@ export const LiturgiaView: React.FC<Props> = ({ currentLang = 'pl', theme = 'lig
             </div>
             <div className="flex items-center gap-2 text-rose-100">
               <Radio className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>Ogólnopolskie transmisje na żywo</span>
+              <span>6 kategorii nabożeństw na żywo (24/7)</span>
             </div>
           </div>
         </div>

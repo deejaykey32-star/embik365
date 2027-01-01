@@ -11,7 +11,10 @@ import {
   Layers,
   Sparkles,
   Calendar,
-  Cloud
+  Cloud,
+  Pause,
+  Play,
+  Youtube
 } from 'lucide-react';
 import { SectionMeta } from '../types';
 
@@ -47,7 +50,26 @@ export const LangustaPlanView: React.FC<Props> = ({
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
   const [d1Code, setD1Code] = useState<string>(() => userProfileId || loadLangustaD1Code());
+  const [remotePlayback, setRemotePlayback] = useState<{
+    active: boolean;
+    isPlaying: boolean;
+    currentTime: number;
+    duration: number;
+    title: string;
+    chapterLabel: string;
+  }>({ active: false, isPlaying: false, currentTime: 0, duration: 0, title: '', chapterLabel: '' });
   const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const sendPlaybackCommand = (command: 'pause' | 'play' | 'toggle' | 'seek_delta', delta?: number) => {
+    try {
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: 'DROGA365_PLAYBACK_COMMAND', command, delta },
+        LANGUSTA_PLAN_URL
+      );
+    } catch {
+      // ignore
+    }
+  };
 
   const buildUrl = (lang: string, mode: 'light' | 'dark', code: string) => {
     const params = new URLSearchParams();
@@ -88,7 +110,7 @@ export const LangustaPlanView: React.FC<Props> = ({
     }
   }, [theme]);
 
-  // Listen for sync code updates from langusta.pages.dev iframe
+  // Listen for sync code & playback state updates from langusta.pages.dev iframe
   useEffect(() => {
     const onMessage = (ev: MessageEvent) => {
       if (ev.origin !== LANGUSTA_PLAN_URL) return;
@@ -103,6 +125,15 @@ export const LangustaPlanView: React.FC<Props> = ({
             // ignore
           }
         }
+      } else if (data && data.type === 'LANGUSTA_PLAYBACK_STATE') {
+        setRemotePlayback({
+          active: Boolean(data.active),
+          isPlaying: Boolean(data.isPlaying),
+          currentTime: Number(data.currentTime) || 0,
+          duration: Number(data.duration) || 0,
+          title: typeof data.title === 'string' ? data.title : '',
+          chapterLabel: typeof data.chapterLabel === 'string' ? data.chapterLabel : '',
+        });
       }
     };
     window.addEventListener('message', onMessage);
@@ -152,7 +183,11 @@ export const LangustaPlanView: React.FC<Props> = ({
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/10 text-emerald-200 flex items-center gap-1">
                   <Layers className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Plan 4-letni i roczny • 4 tory równoległe</span>
+                  <span>9 planów czytania (4-letni, roczny, chronologiczny, M'Cheyne, E100…)</span>
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-200 border border-rose-400/35 flex items-center gap-1">
+                  <Youtube className="w-3.5 h-3.5 text-rose-300" />
+                  <span>Auto-sync YouTube • Knotki</span>
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 flex items-center gap-1">
                   <Cloud className="w-3.5 h-3.5 text-emerald-300" />
@@ -163,7 +198,7 @@ export const LangustaPlanView: React.FC<Props> = ({
                 Langusta Plan — Słowo i Langusta • Plan Czytania Biblii
               </h1>
               <p className="text-sm sm:text-base text-amber-100/90 max-w-3xl leading-relaxed">
-                Czteroletni i roczny plan czytania Pisma Świętego na cztery tory równoległe z nagraniami o. Adama Szustaka OP (Langusta na Palmie), powiązanymi rekolekcjami, tekstem Biblii z podświetlaniem słowo po słowie oraz trwałym zapisem i edycją postępu, notatek i elementów w bazie Cloudflare D1 (<span className="font-mono text-amber-200">{d1Code}</span>).
+                9 planów czytania Pisma Świętego (4-letni, roczny, chronologiczny, kanoniczny, M'Cheyne'a, 4 Filary, NT + Psalmy 180 dni, NT 90 dni, E100) z nagraniami o. Adama Szustaka OP, automatycznie podpinanymi nowymi filmami z YouTube (m.in. <strong>Knotki</strong>), pływającym przyciskiem pauzy podczas przewijania oraz zapisem w Cloudflare D1 (<span className="font-mono text-amber-200">{d1Code}</span>).
               </p>
             </div>
 
@@ -232,15 +267,15 @@ export const LangustaPlanView: React.FC<Props> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5 pt-4 border-t border-amber-500/20 text-xs">
             <div className="flex items-center gap-2 text-amber-100">
               <Calendar className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>Plan 4-letni i roczny na 4 tory</span>
+              <span>9 planów czytania (w tym chronologiczny i E100)</span>
             </div>
             <div className="flex items-center gap-2 text-amber-100">
               <Headphones className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>Nagrania o. Adama Szustaka OP</span>
+              <span>Pauza w pływającym pasku podczas przewijania</span>
             </div>
             <div className="flex items-center gap-2 text-amber-100">
-              <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>Podświetlanie tekstu słowo po słowie</span>
+              <Youtube className="w-4 h-4 text-rose-300 shrink-0" />
+              <span>Nowe filmy YouTube & seria Knotki</span>
             </div>
             <div className="flex items-center gap-2 text-amber-100">
               <Cloud className="w-4 h-4 text-emerald-300 shrink-0" />
@@ -294,6 +329,37 @@ export const LangustaPlanView: React.FC<Props> = ({
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         />
       </div>
+
+      {/* Zewnętrzny pływający przycisk Pauza / Wznów (widoczny również po przewinięciu strony portalu widokinaraj.pl) */}
+      {remotePlayback.active && (
+        <div
+          role="region"
+          aria-label="Sterowanie odtwarzaniem Langusta Plan"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-lg rounded-2xl border border-amber-400/60 bg-[#1a1510]/95 text-white backdrop-blur-md shadow-2xl px-4 py-2.5 flex items-center justify-between gap-3"
+        >
+          <button
+            type="button"
+            onClick={() => sendPlaybackCommand('toggle')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#1a120a] text-xs font-bold cursor-pointer shrink-0"
+          >
+            {remotePlayback.isPlaying ? (
+              <>
+                <Pause className="w-3.5 h-3.5 fill-current" />
+                <span>Pauza</span>
+              </>
+            ) : (
+              <>
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>Wznów</span>
+              </>
+            )}
+          </button>
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-semibold truncate">{remotePlayback.title || 'Langusta Plan'}</div>
+            <div className="text-[11px] text-amber-200/85 truncate">{remotePlayback.chapterLabel}</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
