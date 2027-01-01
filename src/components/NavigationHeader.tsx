@@ -19,7 +19,9 @@ import {
   MoreVertical,
   X,
   Phone,
-  Mail
+  Mail,
+  UserCheck,
+  UserPlus
 } from 'lucide-react';
 import { CycleDate, AdminUser, AppTheme, SUPPORTED_LANGUAGES } from '../types';
 import { copyCurrentPageUrl } from '../utils/slugRouter';
@@ -42,6 +44,8 @@ interface Props {
   onOpenLectorModal?: () => void;
   onCopyLink?: () => void;
   onOpenSettings?: () => void;
+  userProfile?: { authenticated: boolean; profileId: string | null; alias: string };
+  onOpenUserProfile?: () => void;
 }
 
 export const NavigationHeader: React.FC<Props> = ({
@@ -61,7 +65,9 @@ export const NavigationHeader: React.FC<Props> = ({
   onOpenDownloadModal,
   onOpenLectorModal,
   onCopyLink,
-  onOpenSettings
+  onOpenSettings,
+  userProfile,
+  onOpenUserProfile
 }) => {
   const [copiedLink, setCopiedLink] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -288,6 +294,37 @@ export const NavigationHeader: React.FC<Props> = ({
               {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-[#785434]" />}
             </button>
 
+            {onOpenUserProfile && (
+              <button
+                onClick={onOpenUserProfile}
+                id="btn-user-profile"
+                className={`ui-btn hidden sm:inline-flex ${
+                  userProfile?.authenticated
+                    ? 'border-emerald-500/50 bg-emerald-600/15 text-emerald-800 dark:text-emerald-200'
+                    : ''
+                }`}
+                title={
+                  userProfile?.authenticated
+                    ? `Twój profil prywatny (${userProfile.profileId})`
+                    : 'Zaloguj się lub utwórz anonimowy profil (bez RODO)'
+                }
+              >
+                {userProfile?.authenticated ? (
+                  <>
+                    <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <span className="hidden md:inline max-w-[110px] truncate">
+                      {userProfile.alias || 'Mój profil'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="w-4 h-4 ui-accent" />
+                    <span className="hidden md:inline">Profil</span>
+                  </>
+                )}
+              </button>
+            )}
+
             {adminUser ? (
               <button
                 onClick={onOpenAdmin}
@@ -349,6 +386,20 @@ export const NavigationHeader: React.FC<Props> = ({
                     <button role="menuitem" className={menuItemClass} onClick={runAndClose(onOpenDownloadModal)}>
                       <Download className="w-4 h-4 ui-accent" />
                       <span>Pobierz e-book (POD)</span>
+                    </button>
+                  )}
+                  {onOpenUserProfile && (
+                    <button role="menuitem" className={menuItemClass} onClick={runAndClose(onOpenUserProfile)}>
+                      {userProfile?.authenticated ? (
+                        <UserCheck className="w-4 h-4 text-emerald-500" />
+                      ) : (
+                        <UserPlus className="w-4 h-4 ui-accent" />
+                      )}
+                      <span>
+                        {userProfile?.authenticated
+                          ? `Mój profil (${userProfile.alias || 'aktywny'})`
+                          : 'Zaloguj / Utwórz profil (bez RODO)'}
+                      </span>
                     </button>
                   )}
                   <button role="menuitem" className={menuItemClass} onClick={runAndClose(onOpenAdmin)}>

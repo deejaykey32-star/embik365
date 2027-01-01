@@ -26,11 +26,11 @@ import { VideoYouTubeExportModal } from './VideoYouTubeExportModal';
 import { getRadioBroadcastItem, buildFullHailMary } from '../utils/radioContentService';
 import { Cisza33Player, CISZA33_DURATION_LABEL, pauseAllCisza33Players } from './Cisza33Player';
 import {
-  PORTAL_D1_CODE_EVENT,
-  batchSectionD1Progress,
   fetchSectionD1State,
   toggleSectionD1Progress,
+  batchSectionD1Progress,
 } from '../utils/sectionD1Service';
+import { PORTAL_AUTH_EVENT } from '../utils/portalAuthService';
 
 interface Props {
   rhzEntry: RhzDayEntry;
@@ -58,6 +58,10 @@ export const RhzPrayerGuide: React.FC<Props> = ({
       try {
         const res = await fetchSectionD1State('rhz365');
         if (cancelled) return;
+        if (!res.authenticated) {
+          setCompletedSteps({});
+          return;
+        }
         const next: Record<string, boolean> = {};
         for (const [key, entry] of Object.entries(res.progress || {})) {
           if (key.startsWith(dayPrefix) && entry.isCompleted) {
@@ -70,11 +74,11 @@ export const RhzPrayerGuide: React.FC<Props> = ({
       }
     };
     void loadFromD1();
-    const onCodeChanged = () => { void loadFromD1(); };
-    window.addEventListener(PORTAL_D1_CODE_EVENT, onCodeChanged);
+    const onAuthChanged = () => { void loadFromD1(); };
+    window.addEventListener(PORTAL_AUTH_EVENT, onAuthChanged);
     return () => {
       cancelled = true;
-      window.removeEventListener(PORTAL_D1_CODE_EVENT, onCodeChanged);
+      window.removeEventListener(PORTAL_AUTH_EVENT, onAuthChanged);
     };
   }, [dayPrefix]);
 

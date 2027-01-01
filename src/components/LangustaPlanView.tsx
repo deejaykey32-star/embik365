@@ -19,6 +19,8 @@ interface Props {
   section?: SectionMeta;
   currentLang?: string;
   theme?: 'light' | 'dark';
+  userProfileId?: string | null;
+  onOpenProfileModal?: (tab?: 'login' | 'register') => void;
 }
 
 const LANGUSTA_PLAN_URL = 'https://langusta.pages.dev';
@@ -35,11 +37,16 @@ function loadLangustaD1Code(): string {
   return DEFAULT_LANGUSTA_D1_CODE;
 }
 
-export const LangustaPlanView: React.FC<Props> = ({ currentLang = 'pl', theme = 'light' }) => {
+export const LangustaPlanView: React.FC<Props> = ({
+  currentLang = 'pl',
+  theme = 'light',
+  userProfileId = null,
+  onOpenProfileModal,
+}) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
-  const [d1Code, setD1Code] = useState<string>(() => loadLangustaD1Code());
+  const [d1Code, setD1Code] = useState<string>(() => userProfileId || loadLangustaD1Code());
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const buildUrl = (lang: string, mode: 'light' | 'dark', code: string) => {
@@ -51,9 +58,23 @@ export const LangustaPlanView: React.FC<Props> = ({ currentLang = 'pl', theme = 
     return q ? `${LANGUSTA_PLAN_URL}/?${q}` : LANGUSTA_PLAN_URL;
   };
 
-  const initialUrlRef = useRef(buildUrl(currentLang, theme, d1Code));
+  const initialUrlRef = useRef(buildUrl(currentLang, theme, userProfileId || d1Code));
   const targetUrl = initialUrlRef.current;
-  const liveUrl = buildUrl(currentLang, theme, d1Code);
+  const liveUrl = buildUrl(currentLang, theme, userProfileId || d1Code);
+
+  // Sync individual logged-in profile ID into langusta.pages.dev iframe
+  useEffect(() => {
+    if (!userProfileId) return;
+    setD1Code(userProfileId);
+    try {
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: 'DROGA365_SET_SYNC_CODE', code: userProfileId },
+        LANGUSTA_PLAN_URL
+      );
+    } catch {
+      // ignore
+    }
+  }, [userProfileId]);
 
   // Live theme sync -> langusta.pages.dev iframe
   useEffect(() => {
@@ -188,6 +209,22 @@ export const LangustaPlanView: React.FC<Props> = ({ currentLang = 'pl', theme = 
             <div className="mt-3 text-xs text-amber-200 font-semibold flex items-center gap-1.5 animate-fade-in">
               <CheckCircle2 className="w-4 h-4 text-amber-300" />
               <span>Skopiowano link do schowka!</span>
+            </div>
+          )}
+
+          {!userProfileId && onOpenProfileModal && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/35 bg-black/25 px-3.5 py-2.5 text-xs text-amber-100">
+              <span>
+                Zaloguj się lub utwórz anonimowy profil (bez RODO), aby postęp w Langusta Plan był
+                zapisywany indywidualnie tylko dla Ciebie.
+              </span>
+              <button
+                type="button"
+                onClick={() => onOpenProfileModal('register')}
+                className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer"
+              >
+                Profil (bez RODO)
+              </button>
             </div>
           )}
 

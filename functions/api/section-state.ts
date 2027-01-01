@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: /api/section-state
-// Trwały zapis postępu, zaznaczeń i edytowalnych elementów wszystkich sekcji portalu w bazie D1 (widoki_na_raj)
+// Prywatny, odizolowany zapis postępu i edytowalnych elementów zalogowanego użytkownika w bazie Cloudflare D1 (widoki_na_raj)
 
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -15,6 +15,7 @@ interface D1Database {
 
 interface Env {
   DB?: D1Database;
+  SESSION_SALT?: string;
 }
 
 type PagesContext = {
@@ -46,13 +47,7 @@ interface SummaryCountRow {
   cnt: number;
 }
 
-const DEFAULT_SYNC_CODE = 'WNR365-MAIN';
-
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-};
+const SESSION_COOKIE_NAME = 'wnr_session';
 
 function jsonResponse(payload: unknown, status = 200): Response {
   return new Response(JSON.stringify(payload), {
@@ -61,7 +56,6 @@ function jsonResponse(payload: unknown, status = 200): Response {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
-      ...CORS_HEADERS,
     },
   });
 }
@@ -74,13 +68,6 @@ function sanitizeText(raw: unknown, maxLen: number): string {
     .replace(/\r/g, '\n')
     .trim()
     .slice(0, maxLen);
-}
-
-function normalizeSyncCode(raw: unknown): string {
-  if (typeof raw !== 'string') return DEFAULT_SYNC_CODE;
-  const cleaned = raw.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-  if (cleaned.length < 4 || cleaned.length > 64) return DEFAULT_SYNC_CODE;
-  return cleaned;
 }
 
 function normalizeSectionId(raw: unknown): string | null {
@@ -102,6 +89,42 @@ function normalizeDateKey(raw: unknown): string {
   const cleaned = raw.trim();
   if (!/^[a-zA-Z0-9-]{0,20}$/.test(cleaned)) return '';
   return cleaned;
+}
+
+function parseCookieValue(request: Request, name: string): string | null {
+  const header = request.headers.get('Cookie') || '';
+  const parts = header.split(';');
+  for (const part of parts) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    if (part.slice(0, idx).trim() === name) {
+      const v = part.slice(idx + 1).trim();
+      return v || null;
+    }
+  }
+  return null;
+}
+
+async function sha256Hex(input: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function resolveSessionProfileId(request: Request, env: Env): Promise<string | null> {
+  if (!env.DB) return null;
+  const rawToken = parseCookieValue(request, SESSION_COOKIE_NAME);
+  if (!rawToken || rawToken.length < 24 || rawToken.length > 160) return null;
+  const salt = (env.SESSION_SALT || '').trim() || 'wnr365-zero-pii-salt-v1';
+  const tokenHash = await sha256Hex(`${salt}:session:${rawToken}`);
+  const row = await env.DB
+    .prepare(
+      `SELECT profile_id FROM user_sessions WHERE token_hash = ? AND expires_at > datetime('now')`
+    )
+    .bind(tokenHash)
+    .first<{ profile_id: string }>();
+  return row?.profile_id || null;
 }
 
 function mapItem(row: ItemRow) {
@@ -167,10 +190,7 @@ async function fetchSummary(db: D1Database, syncCode: string) {
   return summary;
 }
 
-export const onRequestOptions = async (): Promise<Response> =>
-  new Response(null, { status: 204, headers: CORS_HEADERS });
-
-// GET /api/section-state?code=WNR365-MAIN&section=wnr365
+// GET /api/section-state?section=wnr365
 export const onRequestGet = async ({ request, env }: PagesContext): Promise<Response> => {
   if (!env.DB) {
     return jsonResponse({ error: 'Baza danych Cloudflare D1 (DB) nie jest skonfigurowana.' }, 503);
@@ -178,9 +198,30 @@ export const onRequestGet = async ({ request, env }: PagesContext): Promise<Resp
 
   try {
     const url = new URL(request.url);
-    const syncCode = normalizeSyncCode(url.searchParams.get('code'));
     const sectionId = normalizeSectionId(url.searchParams.get('section'));
+    const requestedCode = (url.searchParams.get('code') || '').trim().toUpperCase();
+    const sessionProfileId = await resolveSessionProfileId(request, env);
 
+    // Ścisła izolacja: bez sesji nie można odczytać prywatnego profilu USR_...
+    if (!sessionProfileId) {
+      if (requestedCode.startsWith('USR_')) {
+        return jsonResponse(
+          { ok: false, authenticated: false, requireAuth: true, error: 'Wymagane zalogowanie do profilu.' },
+          401
+        );
+      }
+      return jsonResponse({
+        ok: true,
+        authenticated: false,
+        syncCode: null,
+        sectionId,
+        progress: {},
+        items: [],
+        summary: {},
+      });
+    }
+
+    const syncCode = sessionProfileId;
     await ensureProfile(env.DB, syncCode);
 
     const progress: Record<string, { isCompleted: boolean; label: string; updatedAt: string }> = {};
@@ -222,6 +263,7 @@ export const onRequestGet = async ({ request, env }: PagesContext): Promise<Resp
 
     return jsonResponse({
       ok: true,
+      authenticated: true,
       syncCode,
       sectionId,
       progress,
@@ -234,16 +276,29 @@ export const onRequestGet = async ({ request, env }: PagesContext): Promise<Resp
   }
 };
 
-// POST /api/section-state — toggle_progress | batch_progress | upsert_item | delete_item
+// POST /api/section-state — wymaga aktywnej sesji zalogowanego użytkownika (HTTP 401 bez sesji)
 export const onRequestPost = async ({ request, env }: PagesContext): Promise<Response> => {
   if (!env.DB) {
     return jsonResponse({ error: 'Baza danych Cloudflare D1 (DB) nie jest skonfigurowana.' }, 503);
   }
 
   try {
+    const sessionProfileId = await resolveSessionProfileId(request, env);
+    if (!sessionProfileId) {
+      return jsonResponse(
+        {
+          ok: false,
+          authenticated: false,
+          requireAuth: true,
+          error: 'Zaloguj się lub utwórz anonimowy profil, aby zapisać zmiany w bazie D1.',
+        },
+        401
+      );
+    }
+
+    const syncCode = sessionProfileId;
     const body = (await request.json()) as Record<string, unknown>;
     const action = typeof body.action === 'string' ? body.action.trim() : '';
-    const syncCode = normalizeSyncCode(body.syncCode);
 
     await ensureProfile(env.DB, syncCode);
 
@@ -371,7 +426,7 @@ export const onRequestPost = async ({ request, env }: PagesContext): Promise<Res
         .first<ItemRow>();
 
       if (!saved) {
-        return jsonResponse({ error: 'Nie znaleziono elementu w tym profilu D1.' }, 404);
+        return jsonResponse({ error: 'Nie znaleziono elementu w Twoim profilu.' }, 404);
       }
 
       return jsonResponse({ ok: true, item: mapItem(saved) });

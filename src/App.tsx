@@ -14,6 +14,8 @@ import { Biblia365PlanView } from './components/Biblia365PlanView';
 import { LangustaPlanView } from './components/LangustaPlanView';
 import { SzlakiBiblijneView } from './components/SzlakiBiblijneView';
 import { SectionD1Workspace } from './components/SectionD1Workspace';
+import { UserProfileModal } from './components/UserProfileModal';
+import { PORTAL_AUTH_EVENT, PortalAuthState, fetchAuthSession } from './utils/portalAuthService';
 import { AlexPlayerView } from './components/AlexPlayerView';
 import { Peligrim365View } from './components/Peligrim365View';
 import { MszaView } from './components/MszaView';
@@ -129,6 +131,37 @@ export default function App() {
       } catch {}
     });
   }, [theme]);
+
+  // 1b. Zero-PII Individual User Profile (Cloudflare D1)
+  const [userProfile, setUserProfile] = useState<PortalAuthState>({
+    authenticated: false,
+    profileId: null,
+    alias: '',
+    checked: false,
+  });
+  const [isUserProfileModalOpen, setIsUserProfileModalOpen] = useState(false);
+  const [userProfileInitialTab, setUserProfileInitialTab] = useState<'login' | 'register'>('login');
+
+  const openUserProfileModal = (tab: 'login' | 'register' = 'login') => {
+    setUserProfileInitialTab(tab);
+    setIsUserProfileModalOpen(true);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchAuthSession().then((state) => {
+      if (!cancelled) setUserProfile(state);
+    });
+    const onAuthChanged = (ev: Event) => {
+      const detail = (ev as CustomEvent<PortalAuthState>).detail;
+      if (detail) setUserProfile(detail);
+    };
+    window.addEventListener(PORTAL_AUTH_EVENT, onAuthChanged);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(PORTAL_AUTH_EVENT, onAuthChanged);
+    };
+  }, []);
 
   // 2. Language state (supports all 16 languages, remembered across all subpages)
   const [currentLang, setCurrentLang] = useState<string>(() => {
@@ -671,6 +704,8 @@ export default function App() {
         onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
         onOpenLectorModal={() => setIsLectorModalOpen(true)}
         onOpenSettings={() => setActiveSectionId('ustawienia')}
+        userProfile={userProfile}
+        onOpenUserProfile={() => openUserProfileModal(userProfile.authenticated ? 'login' : 'login')}
       />
 
       {/* 2. Horizontal Section Tabs */}
@@ -742,6 +777,8 @@ export default function App() {
             section={activeSection}
             currentLang={currentLang}
             theme={theme}
+            userProfileId={userProfile.authenticated ? userProfile.profileId : null}
+            onOpenProfileModal={openUserProfileModal}
           />
         ) : activeSectionId === 'szlaki_biblijne' ? (
           <SzlakiBiblijneView
@@ -893,6 +930,10 @@ export default function App() {
             section={activeSection}
             currentDate={currentDate}
             theme={theme}
+            isAuthenticated={userProfile.authenticated}
+            profileId={userProfile.profileId}
+            profileAlias={userProfile.alias}
+            onOpenProfileModal={openUserProfileModal}
           />
         )}
 
@@ -946,6 +987,14 @@ export default function App() {
           </p>
         </div>
       </footer>
+
+      {/* 4.9. Zero-PII Individual User Profile Modal (Cloudflare D1) */}
+      <UserProfileModal
+        isOpen={isUserProfileModalOpen}
+        initialTab={userProfileInitialTab}
+        auth={userProfile}
+        onClose={() => setIsUserProfileModalOpen(false)}
+      />
 
       {/* 5. Calendar Modal (Select month and day) */}
       <CalendarModal

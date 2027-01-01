@@ -29,7 +29,8 @@ export interface SectionD1SummaryEntry {
 
 export interface SectionD1StateResponse {
   ok: boolean;
-  syncCode: string;
+  authenticated?: boolean;
+  syncCode: string | null;
   sectionId: string | null;
   progress: Record<string, SectionProgressEntry>;
   items: SectionD1Item[];
@@ -80,11 +81,15 @@ export async function fetchSectionD1State(
   sectionId?: string,
   code?: string
 ): Promise<SectionD1StateResponse> {
-  const syncCode = normalizeCode(code) ?? getActivePortalD1Code();
-  const params = new URLSearchParams({ code: syncCode });
+  const params = new URLSearchParams();
+  if (code) params.set('code', code);
   if (sectionId) params.set('section', sectionId);
 
-  const res = await fetch(`/api/section-state?${params.toString()}`);
+  const qs = params.toString();
+  const res = await fetch(qs ? `/api/section-state?${qs}` : '/api/section-state', {
+    credentials: 'same-origin',
+    cache: 'no-store',
+  });
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}`);
   }
@@ -98,13 +103,12 @@ export async function toggleSectionD1Progress(params: {
   isCompleted: boolean;
   code?: string;
 }): Promise<boolean> {
-  const syncCode = normalizeCode(params.code) ?? getActivePortalD1Code();
   const res = await fetch('/api/section-state', {
     method: 'POST',
+    credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       action: 'toggle_progress',
-      syncCode,
       sectionId: params.sectionId,
       itemKey: params.itemKey,
       label: params.label || '',
@@ -120,13 +124,12 @@ export async function batchSectionD1Progress(params: {
   code?: string;
 }): Promise<boolean> {
   if (params.entries.length === 0) return true;
-  const syncCode = normalizeCode(params.code) ?? getActivePortalD1Code();
   const res = await fetch('/api/section-state', {
     method: 'POST',
+    credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       action: 'batch_progress',
-      syncCode,
       sectionId: params.sectionId,
       entries: params.entries,
     }),
@@ -144,13 +147,12 @@ export async function upsertSectionD1Item(params: {
   sortOrder?: number;
   code?: string;
 }): Promise<SectionD1Item | null> {
-  const syncCode = normalizeCode(params.code) ?? getActivePortalD1Code();
   const res = await fetch('/api/section-state', {
     method: 'POST',
+    credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       action: 'upsert_item',
-      syncCode,
       sectionId: params.sectionId,
       dateKey: params.dateKey || '',
       id: params.id,
@@ -169,13 +171,12 @@ export async function deleteSectionD1Item(params: {
   id: string;
   code?: string;
 }): Promise<boolean> {
-  const syncCode = normalizeCode(params.code) ?? getActivePortalD1Code();
   const res = await fetch('/api/section-state', {
     method: 'POST',
+    credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       action: 'delete_item',
-      syncCode,
       id: params.id,
     }),
   });

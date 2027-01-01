@@ -35,11 +35,11 @@ import {
   SkipBack
 } from 'lucide-react';
 import {
-  PORTAL_D1_CODE_EVENT,
   batchSectionD1Progress,
   fetchSectionD1State,
   toggleSectionD1Progress,
 } from '../utils/sectionD1Service';
+import { PORTAL_AUTH_EVENT } from '../utils/portalAuthService';
 import { SectionMeta, CycleDate } from '../types';
 import { getCycleDateByDayNumber } from '../utils/dateCycle';
 import { generateAndDownloadQrBadgePng } from '../utils/qrCodeService';
@@ -426,6 +426,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
       try {
         const res = await fetchSectionD1State('nowyRHZ');
         if (cancelled) return;
+        if (!res.authenticated) {
+          setCompletedSteps({});
+          return;
+        }
         const next: Record<string, boolean> = {};
         for (const [key, entry] of Object.entries(res.progress || {})) {
           if (key.startsWith(nowyRhzPrefix) && entry.isCompleted) {
@@ -438,11 +442,11 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
       }
     };
     void loadNowyRhzD1();
-    const onCodeChanged = () => { void loadNowyRhzD1(); };
-    window.addEventListener(PORTAL_D1_CODE_EVENT, onCodeChanged);
+    const onAuthChanged = () => { void loadNowyRhzD1(); };
+    window.addEventListener(PORTAL_AUTH_EVENT, onAuthChanged);
     return () => {
       cancelled = true;
-      window.removeEventListener(PORTAL_D1_CODE_EVENT, onCodeChanged);
+      window.removeEventListener(PORTAL_AUTH_EVENT, onAuthChanged);
     };
   }, [nowyRhzPrefix]);
 
@@ -457,7 +461,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
       itemKey: `${nowyRhzPrefix}${id}`,
       label: `Nowy RHZ C${selectedCycle} D${safeDay} · ${id}`,
       isCompleted: nextVal,
-    }).catch(() => {});
+    }).catch(() => { });
   };
 
   const handleResetProgress = () => {
@@ -470,7 +474,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
           itemKey: `${nowyRhzPrefix}${k}`,
           isCompleted: false,
         })),
-      }).catch(() => {});
+      }).catch(() => { });
     }
   };
 
@@ -489,7 +493,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
     void batchSectionD1Progress({
       sectionId: 'nowyRHZ',
       entries,
-    }).catch(() => {});
+    }).catch(() => { });
   };
 
   const speakText = async (id: string, text: string) => {
@@ -1183,7 +1187,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                   void batchSectionD1Progress({
                     sectionId: 'nowyRHZ',
                     entries,
-                  }).catch(() => {});
+                  }).catch(() => { });
                 }}
                 className="px-3 py-1.5 rounded-xl bg-amber-600/15 hover:bg-amber-600/25 text-amber-800 dark:text-amber-300 text-xs font-bold transition cursor-pointer"
               >

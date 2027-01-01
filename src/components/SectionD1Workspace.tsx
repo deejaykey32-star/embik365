@@ -5,28 +5,26 @@ import {
   ChevronUp,
   Cloud,
   Database,
+  LogIn,
   Pencil,
   Plus,
   RefreshCw,
   Save,
   ShieldCheck,
   Trash2,
+  UserPlus,
   X,
 } from 'lucide-react';
 import { CycleDate, SectionMeta } from '../types';
 import { SECTIONS } from '../data/defaultSections';
+import { PORTAL_AUTH_EVENT } from '../utils/portalAuthService';
 import {
-  DEFAULT_PORTAL_D1_CODE,
-  PORTAL_D1_CODE_EVENT,
   SectionD1Item,
   SectionD1SummaryEntry,
   SectionProgressEntry,
   batchSectionD1Progress,
   deleteSectionD1Item,
   fetchSectionD1State,
-  getActivePortalD1Code,
-  resetPortalD1Code,
-  setActivePortalD1Code,
   toggleSectionD1Progress,
   upsertSectionD1Item,
 } from '../utils/sectionD1Service';
@@ -35,6 +33,10 @@ interface Props {
   section: SectionMeta;
   currentDate: CycleDate;
   theme?: 'light' | 'dark';
+  isAuthenticated: boolean;
+  profileId: string | null;
+  profileAlias?: string;
+  onOpenProfileModal: (tab?: 'login' | 'register') => void;
 }
 
 interface PresetChecklistItem {
@@ -196,12 +198,17 @@ const CATEGORY_GROUPS: Array<{ title: string; sectionIds: string[] }> = [
   },
 ];
 
-export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) => {
+export const SectionD1Workspace: React.FC<Props> = ({
+  section,
+  currentDate,
+  isAuthenticated,
+  profileId,
+  profileAlias,
+  onOpenProfileModal,
+}) => {
   const isDaily = DAILY_365_SECTIONS.has(section.id);
   const presetItems = SECTION_PRESETS[section.id] || [];
 
-  const [syncCode, setSyncCode] = useState<string>(() => getActivePortalD1Code());
-  const [codeDraft, setCodeDraft] = useState('');
   const [showProfilePanel, setShowProfilePanel] = useState(false);
 
   const [progress, setProgress] = useState<Record<string, SectionProgressEntry>>({});
@@ -225,11 +232,19 @@ export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) =>
   const [editContent, setEditContent] = useState('');
   const [savingId, setSavingId] = useState<string | null>(null);
 
-  const loadState = useCallback(async (secId: string, code: string) => {
+  const loadState = useCallback(async (secId: string) => {
+    if (!isAuthenticated) {
+      setProgress({});
+      setItems([]);
+      setSummary({});
+      setConnected(true);
+      setError(null);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchSectionD1State(secId, code);
+      const data = await fetchSectionD1State(secId);
       setProgress(data.progress || {});
       setItems(Array.isArray(data.items) ? data.items : []);
       setSummary(data.summary || {});
@@ -240,22 +255,19 @@ export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) =>
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAuthenticated]);
 
   useEffect(() => {
-    void loadState(section.id, syncCode);
-  }, [section.id, syncCode, loadState]);
+    void loadState(section.id);
+  }, [section.id, profileId, isAuthenticated, loadState]);
 
   useEffect(() => {
-    const onCodeChanged = (ev: Event) => {
-      const detail = (ev as CustomEvent<{ code?: string }>).detail;
-      if (detail?.code && detail.code !== syncCode) {
-        setSyncCode(detail.code);
-      }
+    const onAuthChanged = () => {
+      void loadState(section.id);
     };
-    window.addEventListener(PORTAL_D1_CODE_EVENT, onCodeChanged);
-    return () => window.removeEventListener(PORTAL_D1_CODE_EVENT, onCodeChanged);
-  }, [syncCode]);
+    window.addEventListener(PORTAL_AUTH_EVENT, onAuthChanged);
+    return () => window.removeEventListener(PORTAL_AUTH_EVENT, onAuthChanged);
+  }, [section.id, loadState]);
 
   const todayKey = `day:${currentDate.dateKey}`;
   const isTodayDone = Boolean(progress[todayKey]?.isCompleted);
@@ -299,12 +311,11 @@ export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) =>
       itemKey,
       label,
       isCompleted: nextVal,
-      code: syncCode,
     });
     if (!ok) {
       setError('Błąd zapisu postępu w bazie D1.');
     } else {
-      void loadState(section.id, syncCode);
+      void loadState(section.id);
     }
   };
 
@@ -335,12 +346,11 @@ export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) =>
     const ok = await batchSectionD1Progress({
       sectionId: section.id,
       entries,
-      code: syncCode,
     });
     if (!ok) {
       setError('Błąd zbiorczego zapisu w D1.');
     } else {
-      void loadState(section.id, syncCode);
+      void loadState(section.id);
     }
   };
 
@@ -356,7 +366,6 @@ export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) =>
         title: newTitle.trim(),
         content: newContent.trim(),
         isCompleted: false,
-        code: syncCode,
       });
       if (!saved) {
         setError('Nie udało się dodać elementu do bazy D1.');
@@ -382,7 +391,6 @@ export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) =>
     const saved = await upsertSectionD1Item({
       ...item,
       isCompleted: nextCompleted,
-      code: syncCode,
     });
     if (!saved) {
       setError('Nie udało się zaktualizować elementu w D1.');
@@ -397,7 +405,6 @@ export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) =>
         ...item,
         title: editTitle.trim(),
         content: editContent.trim(),
-        code: syncCode,
       });
       if (!saved) {
         setError('Nie udało się zapisać zmian w D1.');
@@ -412,10 +419,10 @@ export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) =>
 
   const handleDeleteItem = async (id: string) => {
     setItems((prev) => prev.filter((it) => it.id !== id));
-    const ok = await deleteSectionD1Item({ id, code: syncCode });
+    const ok = await deleteSectionD1Item({ id });
     if (!ok) {
       setError('Nie udało się usunąć elementu z D1.');
-      void loadState(section.id, syncCode);
+      void loadState(section.id);
     } else {
       setSummary((prev) => {
         const cur = prev[section.id] || { completedCount: 0, itemsCount: 0 };
@@ -427,20 +434,54 @@ export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) =>
     }
   };
 
-  const handleSwitchCode = (e: React.FormEvent) => {
-    e.preventDefault();
-    const updated = setActivePortalD1Code(codeDraft);
-    if (!updated) {
-      setError('Kod profilu musi mieć 4–64 znaki (litery, cyfry, - lub _).');
-      return;
-    }
-    setSyncCode(updated);
-    setCodeDraft('');
-  };
-
   const sectionNamesById: Record<string, string> = {};
   for (const s of SECTIONS) {
     sectionNamesById[s.id] = s.name;
+  }
+
+  // Unauthenticated prompt card
+  if (!isAuthenticated) {
+    return (
+      <section
+        aria-label={`Indywidualny profil D1 — ${section.name}`}
+        className="w-full max-w-5xl mx-auto mt-6 rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)] p-5 sm:p-6 shadow-xs transition-colors"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Privacy by Design • Zero danych osobowych (bez RODO)</span>
+            </div>
+            <h3 className="font-heading-cinzel text-base sm:text-lg font-bold text-[var(--c-text)]">
+              Indywidualny zapis postępów i notatek — {section.name}
+            </h3>
+            <p className="text-xs sm:text-sm text-[var(--c-text-soft)] leading-relaxed">
+              Zaloguj się lub utwórz anonimowy profil (bez e-maila, imienia, telefonu ani IP), aby
+              Twoje zaznaczenia, postęp we wszystkich 5 kategoriach i edytowalne elementy były
+              trwale zapisywane w bazie Cloudflare D1 i widoczne <strong>wyłącznie dla Ciebie</strong>.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenProfileModal('login')}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg)] text-[var(--c-text)] hover:border-[var(--c-accent)] text-xs sm:text-sm font-semibold cursor-pointer"
+            >
+              <LogIn className="w-4 h-4 text-[var(--c-accent)]" />
+              <span>Zaloguj się</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenProfileModal('register')}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Utwórz profil (bez RODO)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    );
   }
 
   return (
@@ -454,10 +495,10 @@ export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) =>
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
               <Cloud className="w-3.5 h-3.5" />
-              <span>Cloudflare D1 • widoki_na_raj</span>
+              <span>Prywatny profil D1</span>
             </span>
-            <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--c-surface-muted,rgba(120,113,108,0.12))] text-[var(--c-text-soft)]">
-              Profil: {syncCode}
+            <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--c-bg)] border border-[var(--c-border)] text-[var(--c-text-soft)]">
+              {profileAlias || profileId}
             </span>
             {loading && (
               <span className="inline-flex items-center gap-1 text-[11px] text-[var(--c-accent)]">
@@ -479,7 +520,7 @@ export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) =>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => void loadState(section.id, syncCode)}
+            onClick={() => void loadState(section.id)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--c-border)] text-[var(--c-text)] hover:border-[var(--c-accent)] transition-colors cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -491,7 +532,7 @@ export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) =>
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--c-border)] text-[var(--c-text)] hover:border-[var(--c-accent)] transition-colors cursor-pointer"
           >
             <Database className="w-3.5 h-3.5 text-[var(--c-accent)]" />
-            <span>{showProfilePanel ? 'Ukryj panel D1' : 'Profil i wszystkie kategorie'}</span>
+            <span>{showProfilePanel ? 'Ukryj podsumowanie' : 'Wszystkie kategorie'}</span>
           </button>
         </div>
       </div>
@@ -514,33 +555,22 @@ export const SectionD1Workspace: React.FC<Props> = ({ section, currentDate }) =>
         </div>
       )}
 
-      {/* Collapsible Profile Switcher & Cross-Category Summary */}
+      {/* Collapsible Cross-Category Summary & Account Settings Button */}
       {showProfilePanel && (
         <div className="rounded-xl border border-[var(--c-border)] bg-[var(--c-bg)] p-4 space-y-4">
-          <form onSubmit={handleSwitchCode} className="flex flex-wrap items-center gap-2">
-            <input
-              type="text"
-              value={codeDraft}
-              onChange={(e) => setCodeDraft(e.target.value)}
-              placeholder="Wpisz własny kod profilu (np. JAN-2027)…"
-              className="flex-1 min-w-[200px] rounded-lg border border-[var(--c-border)] bg-[var(--c-surface)] px-3 py-1.5 text-xs font-mono uppercase text-[var(--c-text)]"
-            />
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-[var(--c-text-soft)]">
+              Twoje dane są odizolowane pod prywatnym identyfikatorem{' '}
+              <span className="font-mono font-semibold text-[var(--c-text)]">{profileId}</span>.
+            </span>
             <button
-              type="submit"
+              type="button"
+              onClick={() => onOpenProfileModal('login')}
               className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--c-accent)] text-white hover:opacity-90 cursor-pointer"
             >
-              Przełącz profil D1
+              Ustawienia mojego profilu
             </button>
-            {syncCode !== DEFAULT_PORTAL_D1_CODE && (
-              <button
-                type="button"
-                onClick={() => setSyncCode(resetPortalD1Code())}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--c-border)] text-[var(--c-text)] hover:border-[var(--c-accent)] cursor-pointer"
-              >
-                Wróć do {DEFAULT_PORTAL_D1_CODE}
-              </button>
-            )}
-          </form>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {CATEGORY_GROUPS.map((group) => (
