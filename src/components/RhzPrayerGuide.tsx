@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   CheckCircle2, 
   Circle, 
@@ -25,6 +25,12 @@ import { RosaryDecadeProgressTracker } from './RosaryDecadeProgressTracker';
 import { VideoYouTubeExportModal } from './VideoYouTubeExportModal';
 import { getRadioBroadcastItem, buildFullHailMary } from '../utils/radioContentService';
 import { Cisza33Player, CISZA33_DURATION_LABEL, pauseAllCisza33Players } from './Cisza33Player';
+import {
+  PORTAL_D1_CODE_EVENT,
+  batchSectionD1Progress,
+  fetchSectionD1State,
+  toggleSectionD1Progress,
+} from '../utils/sectionD1Service';
 
 interface Props {
   rhzEntry: RhzDayEntry;
@@ -39,10 +45,38 @@ export const RhzPrayerGuide: React.FC<Props> = ({
   theme = 'light',
   currentLang = 'pl'
 }) => {
-  // Set of completed prayer IDs
+  // Set of completed prayer IDs (synced with Cloudflare D1 section_progress)
   const [completedSteps, setCompletedSteps] = useState<Record<string, boolean>>({});
   const [activeSpeechId, setActiveSpeechId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const dayPrefix = `day_${rhzEntry.dayNumber}:`;
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadFromD1 = async () => {
+      try {
+        const res = await fetchSectionD1State('rhz365');
+        if (cancelled) return;
+        const next: Record<string, boolean> = {};
+        for (const [key, entry] of Object.entries(res.progress || {})) {
+          if (key.startsWith(dayPrefix) && entry.isCompleted) {
+            next[key.slice(dayPrefix.length)] = true;
+          }
+        }
+        setCompletedSteps(next);
+      } catch {
+        // ignore offline read errors
+      }
+    };
+    void loadFromD1();
+    const onCodeChanged = () => { void loadFromD1(); };
+    window.addEventListener(PORTAL_D1_CODE_EVENT, onCodeChanged);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(PORTAL_D1_CODE_EVENT, onCodeChanged);
+    };
+  }, [dayPrefix]);
 
   // Section collapse states
   const [showIntro, setShowIntro] = useState<boolean>(true);
@@ -51,22 +85,49 @@ export const RhzPrayerGuide: React.FC<Props> = ({
   const [showConclusion, setShowConclusion] = useState<boolean>(true);
 
   const toggleStep = (id: string) => {
+    const nextVal = !completedSteps[id];
     setCompletedSteps(prev => ({
       ...prev,
-      [id]: !prev[id]
+      [id]: nextVal
     }));
+    void toggleSectionD1Progress({
+      sectionId: 'rhz365',
+      itemKey: `${dayPrefix}${id}`,
+      label: `RHZ365 dzień ${rhzEntry.dayNumber} · ${id}`,
+      isCompleted: nextVal,
+    }).catch(() => {});
   };
 
   const handleResetProgress = () => {
+    const keysToClear = Object.keys(completedSteps).filter(k => completedSteps[k]);
     setCompletedSteps({});
+    if (keysToClear.length > 0) {
+      void batchSectionD1Progress({
+        sectionId: 'rhz365',
+        entries: keysToClear.map(k => ({
+          itemKey: `${dayPrefix}${k}`,
+          isCompleted: false,
+        })),
+      }).catch(() => {});
+    }
   };
 
   const handleMarkAllDecade = () => {
     const updated: Record<string, boolean> = { ...completedSteps };
+    const entries = [];
     for (let i = 1; i <= 10; i++) {
       updated[`bead_${i}`] = true;
+      entries.push({
+        itemKey: `${dayPrefix}bead_${i}`,
+        label: `RHZ365 dzień ${rhzEntry.dayNumber} · Paciorek ${i}`,
+        isCompleted: true,
+      });
     }
     setCompletedSteps(updated);
+    void batchSectionD1Progress({
+      sectionId: 'rhz365',
+      entries,
+    }).catch(() => {});
   };
 
   const speakText = async (id: string, text: string) => {

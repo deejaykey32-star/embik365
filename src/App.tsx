@@ -13,6 +13,7 @@ import { HistadaView } from './components/HistadaView';
 import { Biblia365PlanView } from './components/Biblia365PlanView';
 import { LangustaPlanView } from './components/LangustaPlanView';
 import { SzlakiBiblijneView } from './components/SzlakiBiblijneView';
+import { SectionD1Workspace } from './components/SectionD1Workspace';
 import { AlexPlayerView } from './components/AlexPlayerView';
 import { Peligrim365View } from './components/Peligrim365View';
 import { MszaView } from './components/MszaView';
@@ -882,6 +883,15 @@ export default function App() {
             onOpenDownloadModal={() => setIsDownloadModalOpen(true)}
             onOpenLectorModal={() => setIsLectorModalOpen(true)}
             currentLang={currentLang}
+            theme={theme}
+          />
+        )}
+
+        {/* Trwały zapis postępów i edytowalne elementy w Cloudflare D1 (widoki_na_raj) dla wszystkich sekcji oprócz langusta_plan (własna baza langusta-db) */}
+        {activeSectionId !== 'langusta_plan' && (
+          <SectionD1Workspace
+            section={activeSection}
+            currentDate={currentDate}
             theme={theme}
           />
         )}

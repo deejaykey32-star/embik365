@@ -1,18 +1,18 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
-import { 
-  Sparkles, 
-  ExternalLink, 
-  Share2, 
-  Maximize2, 
-  Minimize2, 
-  RefreshCw, 
-  QrCode, 
-  ShieldCheck, 
-  BookOpen, 
-  ScrollText, 
-  Volume2, 
+import {
+  Sparkles,
+  ExternalLink,
+  Share2,
+  Maximize2,
+  Minimize2,
+  RefreshCw,
+  QrCode,
+  ShieldCheck,
+  BookOpen,
+  ScrollText,
+  Volume2,
   VolumeX,
-  Play, 
+  Play,
   Calendar,
   Layers,
   Heart,
@@ -34,6 +34,12 @@ import {
   SkipForward,
   SkipBack
 } from 'lucide-react';
+import {
+  PORTAL_D1_CODE_EVENT,
+  batchSectionD1Progress,
+  fetchSectionD1State,
+  toggleSectionD1Progress,
+} from '../utils/sectionD1Service';
 import { SectionMeta, CycleDate } from '../types';
 import { getCycleDateByDayNumber } from '../utils/dateCycle';
 import { generateAndDownloadQrBadgePng } from '../utils/qrCodeService';
@@ -45,22 +51,22 @@ import { VideoYouTubeExportModal } from './VideoYouTubeExportModal';
 import { SongVideoExportModal } from './SongVideoExportModal';
 import { Cisza33Player, CISZA33_DURATION_LABEL, pauseAllCisza33Players } from './Cisza33Player';
 import nowyRhzIllustrationImg from '../pliki/RHZ-ilustracja.jpg';
-import { 
-  getRadioBroadcastItem, 
-  buildFullHailMary, 
-  OJCZE_NASZ_PELNY, 
-  CHWALA_OJCU_PELNE, 
+import {
+  getRadioBroadcastItem,
+  buildFullHailMary,
+  OJCZE_NASZ_PELNY,
+  CHWALA_OJCU_PELNE,
   MODLITWA_FATIMSKA_PELNA,
   ZNAK_KRZYZ_PELNY,
   WITAJ_KROLOWO_PELNE,
   WIERZE_W_BOGA_PELNE,
   POD_TWOJA_OBRONE_PELNE
 } from '../utils/radioContentService';
-import { 
-  playLectorSpeech, 
-  stopLectorSpeech, 
-  getLectorConfig, 
-  unlockMobileAudio 
+import {
+  playLectorSpeech,
+  stopLectorSpeech,
+  getLectorConfig,
+  unlockMobileAudio
 } from '../utils/audioLectorService';
 import { SectionGuidePlayerBar } from './SectionGuidePlayerBar';
 
@@ -411,23 +417,79 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
     }
   };
 
+  // Synchronizacja odznaczeń modlitwy Nowy RHZ365 z bazą Cloudflare D1 (section_progress)
+  const nowyRhzPrefix = `c${selectedCycle}_d${safeDay}:`;
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadNowyRhzD1 = async () => {
+      try {
+        const res = await fetchSectionD1State('nowyRHZ');
+        if (cancelled) return;
+        const next: Record<string, boolean> = {};
+        for (const [key, entry] of Object.entries(res.progress || {})) {
+          if (key.startsWith(nowyRhzPrefix) && entry.isCompleted) {
+            next[key.slice(nowyRhzPrefix.length)] = true;
+          }
+        }
+        setCompletedSteps(next);
+      } catch {
+        // ignore offline errors
+      }
+    };
+    void loadNowyRhzD1();
+    const onCodeChanged = () => { void loadNowyRhzD1(); };
+    window.addEventListener(PORTAL_D1_CODE_EVENT, onCodeChanged);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(PORTAL_D1_CODE_EVENT, onCodeChanged);
+    };
+  }, [nowyRhzPrefix]);
+
   const toggleStep = (id: string) => {
+    const nextVal = !completedSteps[id];
     setCompletedSteps(prev => ({
       ...prev,
-      [id]: !prev[id]
+      [id]: nextVal
     }));
+    void toggleSectionD1Progress({
+      sectionId: 'nowyRHZ',
+      itemKey: `${nowyRhzPrefix}${id}`,
+      label: `Nowy RHZ C${selectedCycle} D${safeDay} · ${id}`,
+      isCompleted: nextVal,
+    }).catch(() => {});
   };
 
   const handleResetProgress = () => {
+    const keysToClear = Object.keys(completedSteps).filter(k => completedSteps[k]);
     setCompletedSteps({});
+    if (keysToClear.length > 0) {
+      void batchSectionD1Progress({
+        sectionId: 'nowyRHZ',
+        entries: keysToClear.map(k => ({
+          itemKey: `${nowyRhzPrefix}${k}`,
+          isCompleted: false,
+        })),
+      }).catch(() => {});
+    }
   };
 
   const handleMarkAllDecade = () => {
     const updated = { ...completedSteps };
+    const entries = [];
     for (let i = 1; i <= 10; i++) {
       updated[`bead_${i}`] = true;
+      entries.push({
+        itemKey: `${nowyRhzPrefix}bead_${i}`,
+        label: `Nowy RHZ C${selectedCycle} D${safeDay} · Paciorek ${i}`,
+        isCompleted: true,
+      });
     }
     setCompletedSteps(updated);
+    void batchSectionD1Progress({
+      sectionId: 'nowyRHZ',
+      entries,
+    }).catch(() => {});
   };
 
   const speakText = async (id: string, text: string) => {
@@ -628,11 +690,11 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
   // Wyznaczenie aktywnego kroku lektora
   let activeStep: 'intro' | number | 'conclusion' | null = null;
   if (
-    activeSpeechId === 'speech_passage' || 
-    activeSpeechId === 'speech_med' || 
+    activeSpeechId === 'speech_passage' ||
+    activeSpeechId === 'speech_med' ||
     activeSpeechId === 'speech_pater' ||
-    activeSpeechId?.startsWith('speech_passage_') || 
-    activeSpeechId?.startsWith('speech_med_') || 
+    activeSpeechId?.startsWith('speech_passage_') ||
+    activeSpeechId?.startsWith('speech_med_') ||
     activeSpeechId?.startsWith('speech_pater_')
   ) {
     activeStep = 'intro';
@@ -641,20 +703,20 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
     const num = parseInt(parts[parts.length - 1], 10);
     if (!isNaN(num)) activeStep = num;
   } else if (
-    activeSpeechId === 'speech_glory' || 
-    activeSpeechId === 'speech_fatima' || 
+    activeSpeechId === 'speech_glory' ||
+    activeSpeechId === 'speech_fatima' ||
     activeSpeechId === 'speech_prayer' ||
-    activeSpeechId?.startsWith('speech_glory_') || 
-    activeSpeechId?.startsWith('speech_fatima_') || 
+    activeSpeechId?.startsWith('speech_glory_') ||
+    activeSpeechId?.startsWith('speech_fatima_') ||
     activeSpeechId?.startsWith('speech_prayer_')
   ) {
     activeStep = 'conclusion';
   }
 
-  const fontClass = 
+  const fontClass =
     fontSize === 'normal' ? 'text-[12pt] leading-[1.15]' :
-    fontSize === 'large' ? 'text-[14pt] leading-[1.2]' :
-    'text-[16pt] leading-[1.25]';
+      fontSize === 'large' ? 'text-[14pt] leading-[1.2]' :
+        'text-[16pt] leading-[1.25]';
 
   // Pomocnik renderowania Modlitw Wstępnych (Tajemnica 0)
   const renderTajemnicaZeroCards = () => (
@@ -1107,10 +1169,21 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
               <button
                 onClick={() => {
                   const updated = { ...completedSteps };
+                  const entries = [];
                   for (let i = 1; i <= 10; i++) {
-                    updated[isSingleView ? `bead_${i}` : `m${m.day}_bead_${i}`] = true;
+                    const k = isSingleView ? `bead_${i}` : `m${m.day}_bead_${i}`;
+                    updated[k] = true;
+                    entries.push({
+                      itemKey: `${nowyRhzPrefix}${k}`,
+                      label: `Nowy RHZ C${selectedCycle} D${safeDay} · ${k}`,
+                      isCompleted: true,
+                    });
                   }
                   setCompletedSteps(updated);
+                  void batchSectionD1Progress({
+                    sectionId: 'nowyRHZ',
+                    entries,
+                  }).catch(() => {});
                 }}
                 className="px-3 py-1.5 rounded-xl bg-amber-600/15 hover:bg-amber-600/25 text-amber-800 dark:text-amber-300 text-xs font-bold transition cursor-pointer"
               >
@@ -1144,88 +1217,86 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
               )}
             </div>
           ) : (
-          <div className="space-y-3.5 pt-2">
-            {m.cl.map((cl, idx) => {
-              const beadNum = idx + 1;
-              const beadKey = isSingleView ? `bead_${beadNum}` : `m${m.day}_bead_${beadNum}`;
-              const speechKey = `speech_bead_${m.day}_${beadNum}`;
-              const isDone = !!completedSteps[beadKey];
-              const fullHailMary = buildFullHailMary(cl);
+            <div className="space-y-3.5 pt-2">
+              {m.cl.map((cl, idx) => {
+                const beadNum = idx + 1;
+                const beadKey = isSingleView ? `bead_${beadNum}` : `m${m.day}_bead_${beadNum}`;
+                const speechKey = `speech_bead_${m.day}_${beadNum}`;
+                const isDone = !!completedSteps[beadKey];
+                const fullHailMary = buildFullHailMary(cl);
 
-              return (
-                <div
-                  key={beadNum}
-                  id={`nowyrhz-bead-${m.day}-${beadNum}`}
-                  onClick={() => toggleStep(beadKey)}
-                  className={`p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer scroll-mt-20 ${
-                    isDone
+                return (
+                  <div
+                    key={beadNum}
+                    id={`nowyrhz-bead-${m.day}-${beadNum}`}
+                    onClick={() => toggleStep(beadKey)}
+                    className={`p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer scroll-mt-20 ${isDone
                       ? 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-500/50 shadow-xs'
                       : 'bg-white dark:bg-[#141d2c] border-[#e7ddd1] dark:border-[#223048] hover:border-amber-500/40'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <div className="flex items-center gap-2.5">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleStep(beadKey);
-                        }}
-                        className="text-amber-700 dark:text-amber-400 cursor-pointer"
-                      >
-                        {isDone ? (
-                          <CheckCircle2 className="w-5 h-5 text-amber-600" />
-                        ) : (
-                          <div className="w-5 h-5 rounded-full border-2 border-amber-600/40 flex items-center justify-center text-[10px] font-bold text-amber-800 dark:text-amber-300">
-                            {beadNum}
-                          </div>
-                        )}
-                      </button>
-                      <span className={`px-2.5 py-0.5 rounded-lg text-xs font-bold ${
-                        isDone
+                      }`}
+                  >
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleStep(beadKey);
+                          }}
+                          className="text-amber-700 dark:text-amber-400 cursor-pointer"
+                        >
+                          {isDone ? (
+                            <CheckCircle2 className="w-5 h-5 text-amber-600" />
+                          ) : (
+                            <div className="w-5 h-5 rounded-full border-2 border-amber-600/40 flex items-center justify-center text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                              {beadNum}
+                            </div>
+                          )}
+                        </button>
+                        <span className={`px-2.5 py-0.5 rounded-lg text-xs font-bold ${isDone
                           ? 'bg-amber-600 text-white'
                           : 'bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300'
-                      }`}>
-                        Paciorek #{beadNum} z 10
-                      </span>
+                          }`}>
+                          Paciorek #{beadNum} z 10
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            copyText(`bead_${m.day}_${beadNum}`, fullHailMary);
+                          }}
+                          className="p-1.5 rounded-lg hover:bg-amber-600/20 text-amber-800 dark:text-amber-300 transition cursor-pointer"
+                          title="Kopiuj modlitwę"
+                        >
+                          {copiedId === `bead_${m.day}_${beadNum}` ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                        </button>
+
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            speakText(speechKey, fullHailMary);
+                          }}
+                          className="p-1.5 rounded-lg hover:bg-amber-600/20 text-amber-800 dark:text-amber-300 transition cursor-pointer"
+                          title="Odsłuchaj lektorem"
+                        >
+                          {activeSpeechId === speechKey ? <VolumeX className="w-4 h-4 text-amber-600" /> : <Volume2 className="w-4 h-4" />}
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          copyText(`bead_${m.day}_${beadNum}`, fullHailMary);
-                        }}
-                        className="p-1.5 rounded-lg hover:bg-amber-600/20 text-amber-800 dark:text-amber-300 transition cursor-pointer"
-                        title="Kopiuj modlitwę"
-                      >
-                        {copiedId === `bead_${m.day}_${beadNum}` ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-                      </button>
-
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          speakText(speechKey, fullHailMary);
-                        }}
-                        className="p-1.5 rounded-lg hover:bg-amber-600/20 text-amber-800 dark:text-amber-300 transition cursor-pointer"
-                        title="Odsłuchaj lektorem"
-                      >
-                        {activeSpeechId === speechKey ? <VolumeX className="w-4 h-4 text-amber-600" /> : <Volume2 className="w-4 h-4" />}
-                      </button>
+                    {/* Tekst modlitwy ze wstawką po słowie Jezus */}
+                    <div className={`font-serif-book text-[#2e2319] dark:text-[#e2e8f0] text-justify leading-relaxed ${fontClass}`}>
+                      Zdrowaś Maryjo, łaski pełna, Pan z Tobą, błogosławionaś Ty między niewiastami i błogosławiony owoc żywota Twojego Jezus,{' '}
+                      <span className="inline-block my-0.5 px-2.5 py-0.5 rounded-lg font-bold bg-amber-500/20 dark:bg-amber-500/25 text-amber-950 dark:text-amber-200 border border-amber-500/40">
+                        „{cl}”
+                      </span>{' '}
+                      Święta Maryjo, Matko Boża, módl się za nami grzesznymi teraz i w godzinę śmierci naszej. Amen.
                     </div>
                   </div>
-
-                  {/* Tekst modlitwy ze wstawką po słowie Jezus */}
-                  <div className={`font-serif-book text-[#2e2319] dark:text-[#e2e8f0] text-justify leading-relaxed ${fontClass}`}>
-                    Zdrowaś Maryjo, łaski pełna, Pan z Tobą, błogosławionaś Ty między niewiastami i błogosławiony owoc żywota Twojego Jezus,{' '}
-                    <span className="inline-block my-0.5 px-2.5 py-0.5 rounded-lg font-bold bg-amber-500/20 dark:bg-amber-500/25 text-amber-950 dark:text-amber-200 border border-amber-500/40">
-                      „{cl}”
-                    </span>{' '}
-                    Święta Maryjo, Matko Boża, módl się za nami grzesznymi teraz i w godzinę śmierci naszej. Amen.
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
           )}
         </div>
 
@@ -1352,11 +1423,11 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
 
   return (
     <div className="min-h-dvh bg-[#faf7f2] dark:bg-[#080d16] text-[#2c241e] dark:text-[#e4e8f0] pb-24 transition-colors duration-300 font-sans-ui">
-      
+
       {/* 1. Hero Header Banner */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#f2ece2] via-[#faf6ef] to-[#faf7f2] dark:from-[#0d1525] dark:via-[#090f1a] dark:to-[#080d16] border-b border-[#e5d8c8] dark:border-[#1d2738] pt-8 pb-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-4">
-          
+
           {/* Top badges & action buttons */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-600/15 to-sky-600/15 border border-amber-600/30 text-amber-800 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
@@ -1418,10 +1489,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
 
             {/* Lektor AI Audio Guide Bar */}
             <div className="pt-2">
-              <SectionGuidePlayerBar 
-                sectionId="nowyRHZ" 
-                currentLang={currentLang} 
-                variant="banner" 
+              <SectionGuidePlayerBar
+                sectionId="nowyRHZ"
+                currentLang={currentLang}
+                variant="banner"
               />
             </div>
           </div>
@@ -1440,11 +1511,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                       : Math.max(1, safeDay || 1);
                     updateCycleAndDay(1, targetDay);
                   }}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
-                    selectedCycle === 1
-                      ? 'bg-amber-600 text-white shadow-sm'
-                      : 'text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-300'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${selectedCycle === 1
+                    ? 'bg-amber-600 text-white shadow-sm'
+                    : 'text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-300'
+                    }`}
                 >
                   <span>Cykl 1</span>
                   <span className="text-[10px] opacity-80 font-normal hidden sm:inline">(25 XII – 17 VI)</span>
@@ -1459,11 +1529,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                       : Math.max(1, safeDay || 1);
                     updateCycleAndDay(2, targetDay);
                   }}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
-                    selectedCycle === 2
-                      ? 'bg-amber-600 text-white shadow-sm'
-                      : 'text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-300'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${selectedCycle === 2
+                    ? 'bg-amber-600 text-white shadow-sm'
+                    : 'text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-300'
+                    }`}
                 >
                   <span>Cykl 2</span>
                   <span className="text-[10px] opacity-80 font-normal hidden sm:inline">(25 VI – 16 XII)</span>
@@ -1498,11 +1567,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
           <div className="flex items-center gap-2 pt-2 border-t border-[#e2d5c4] dark:border-[#1e293c]">
             <button
               onClick={() => setActiveTab('text_reader')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer ${
-                activeTab === 'text_reader'
-                  ? 'bg-amber-600 text-white shadow-md'
-                  : 'bg-white/80 dark:bg-[#121a28] text-[#5e4b3b] dark:text-slate-300 hover:bg-amber-100 dark:hover:bg-[#1b263a] border border-[#dac8b4] dark:border-[#24334a]'
-              }`}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer ${activeTab === 'text_reader'
+                ? 'bg-amber-600 text-white shadow-md'
+                : 'bg-white/80 dark:bg-[#121a28] text-[#5e4b3b] dark:text-slate-300 hover:bg-amber-100 dark:hover:bg-[#1b263a] border border-[#dac8b4] dark:border-[#24334a]'
+                }`}
             >
               <BookOpen className="w-4 h-4" />
               <span>Okno z tekstem modlitwy (175 dni)</span>
@@ -1510,11 +1578,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
 
             <button
               onClick={() => setActiveTab('pwa_app')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer ${
-                activeTab === 'pwa_app'
-                  ? 'bg-amber-600 text-white shadow-md'
-                  : 'bg-white/80 dark:bg-[#121a28] text-[#5e4b3b] dark:text-slate-300 hover:bg-amber-100 dark:hover:bg-[#1b263a] border border-[#dac8b4] dark:border-[#24334a]'
-              }`}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer ${activeTab === 'pwa_app'
+                ? 'bg-amber-600 text-white shadow-md'
+                : 'bg-white/80 dark:bg-[#121a28] text-[#5e4b3b] dark:text-slate-300 hover:bg-amber-100 dark:hover:bg-[#1b263a] border border-[#dac8b4] dark:border-[#24334a]'
+                }`}
             >
               <Sparkles className="w-4 h-4" />
               <span>Aplikacja Nowy RHZ (PWA)</span>
@@ -1522,11 +1589,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
 
             <button
               onClick={() => setActiveTab('stages')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer ${
-                activeTab === 'stages'
-                  ? 'bg-amber-600 text-white shadow-md'
-                  : 'bg-white/80 dark:bg-[#121a28] text-[#5e4b3b] dark:text-slate-300 hover:bg-amber-100 dark:hover:bg-[#1b263a] border border-[#dac8b4] dark:border-[#24334a]'
-              }`}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer ${activeTab === 'stages'
+                ? 'bg-amber-600 text-white shadow-md'
+                : 'bg-white/80 dark:bg-[#121a28] text-[#5e4b3b] dark:text-slate-300 hover:bg-amber-100 dark:hover:bg-[#1b263a] border border-[#dac8b4] dark:border-[#24334a]'
+                }`}
             >
               <Layers className="w-4 h-4" />
               <span>Przegląd 7 Etapów</span>
@@ -1541,7 +1607,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
       {/* ========================================================= */}
       {activeTab === 'text_reader' && (
         <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
-          
+
           {/* Pływający pasek odtwarzacza sekwencyjnego z lektorem */}
           {isSequencePlaying && sequenceQueue[currentQueueIndex] && (
             <div className="fixed bottom-4 left-3 right-3 sm:left-6 sm:right-6 md:max-w-3xl md:mx-auto z-50 bg-[#faf6ef]/95 dark:bg-[#141e2e]/95 backdrop-blur-md text-[#2a2016] dark:text-white border-2 border-amber-600/60 dark:border-amber-500/70 rounded-2xl p-3.5 sm:p-4 shadow-2xl flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom duration-300">
@@ -1604,31 +1670,28 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                 <div className="inline-flex rounded-2xl bg-[#f0e8dc] dark:bg-[#162132] p-1 border border-[#e2d2c0] dark:border-[#22314a]">
                   <button
                     onClick={() => setPrayerScope('single')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                      prayerScope === 'single'
-                        ? 'bg-amber-600 text-white shadow-xs'
-                        : 'text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-300'
-                    }`}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${prayerScope === 'single'
+                      ? 'bg-amber-600 text-white shadow-xs'
+                      : 'text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-300'
+                      }`}
                   >
                     1 Tajemnica
                   </button>
                   <button
                     onClick={() => setPrayerScope('part')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                      prayerScope === 'part'
-                        ? 'bg-amber-600 text-white shadow-xs'
-                        : 'text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-300'
-                    }`}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${prayerScope === 'part'
+                      ? 'bg-amber-600 text-white shadow-xs'
+                      : 'text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-300'
+                      }`}
                   >
                     Cała Część (5 tajemnic)
                   </button>
                   <button
                     onClick={() => setPrayerScope('stage')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                      prayerScope === 'stage'
-                        ? 'bg-amber-600 text-white shadow-xs'
-                        : 'text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-300'
-                    }`}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${prayerScope === 'stage'
+                      ? 'bg-amber-600 text-white shadow-xs'
+                      : 'text-stone-700 dark:text-stone-300 hover:text-amber-700 dark:hover:text-amber-300'
+                      }`}
                   >
                     Cały Etap (25 tajemnic)
                   </button>
@@ -1643,11 +1706,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                     <button
                       key={sz}
                       onClick={() => setFontSize(sz)}
-                      className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
-                        fontSize === sz
-                          ? 'bg-amber-600 text-white shadow-xs'
-                          : 'text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-[#233147]'
-                      }`}
+                      className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${fontSize === sz
+                        ? 'bg-amber-600 text-white shadow-xs'
+                        : 'text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-[#233147]'
+                        }`}
                     >
                       {sz === 'normal' ? '12 pt' : sz === 'large' ? '14 pt' : '16 pt'}
                     </button>
@@ -1723,7 +1785,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                   ) : (
                     <button
                       onClick={() => {
-                        const queue = safeDay === 0 
+                        const queue = safeDay === 0
                           ? buildPrayerQueue([], true)
                           : buildPrayerQueue([mystery], includeIntroPrayers);
                         startSequence(queue);
@@ -1732,8 +1794,8 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                     >
                       <Play className="w-3.5 h-3.5 fill-white" />
                       <span>
-                        {safeDay === 0 
-                          ? 'Odmawiaj Modlitwy Wstępne z lektorem' 
+                        {safeDay === 0
+                          ? 'Odmawiaj Modlitwy Wstępne z lektorem'
                           : 'Odmawiaj tę tajemnicę z lektorem'}
                       </span>
                     </button>
@@ -1753,11 +1815,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                     <button
                       key={stg}
                       onClick={() => setSelectedStageNum(stg)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                        selectedStageNum === stg
-                          ? 'bg-amber-600 text-white shadow-xs'
-                          : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-amber-100'
-                      }`}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${selectedStageNum === stg
+                        ? 'bg-amber-600 text-white shadow-xs'
+                        : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-amber-100'
+                        }`}
                     >
                       Etap {stg} ({stages[stg - 1].num})
                     </button>
@@ -1778,11 +1839,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                           setSelectedPartNum(prt);
                           setActiveMysteryTabInPart(0);
                         }}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                          selectedPartNum === prt
-                            ? 'bg-amber-600 text-white shadow-xs'
-                            : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-amber-100'
-                        }`}
+                        className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${selectedPartNum === prt
+                          ? 'bg-amber-600 text-white shadow-xs'
+                          : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-amber-100'
+                          }`}
                       >
                         Część {prt}: {partTitle}
                       </button>
@@ -1830,21 +1890,19 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
                   <button
                     onClick={() => setActiveMysteryTabInPart(0)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                      activeMysteryTabInPart === 0
-                        ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900'
-                        : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
-                    }`}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${activeMysteryTabInPart === 0
+                      ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900'
+                      : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
+                      }`}
                   >
                     Wszystkie 5 tajemnic na raz
                   </button>
                   <button
                     onClick={() => setActiveMysteryTabInPart(-1)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                      activeMysteryTabInPart === -1
-                        ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900'
-                        : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
-                    }`}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${activeMysteryTabInPart === -1
+                      ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900'
+                      : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
+                      }`}
                   >
                     Tajemnica 0 (Wstęp)
                   </button>
@@ -1852,11 +1910,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                     <button
                       key={m.day}
                       onClick={() => setActiveMysteryTabInPart(idx + 1)}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                        activeMysteryTabInPart === idx + 1
-                          ? 'bg-amber-600 text-white shadow-xs'
-                          : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-amber-100'
-                      }`}
+                      className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${activeMysteryTabInPart === idx + 1
+                        ? 'bg-amber-600 text-white shadow-xs'
+                        : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-amber-100'
+                        }`}
                     >
                       Tajemnica {idx + 1} (Dzień {m.day})
                     </button>
@@ -1879,11 +1936,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                         setSelectedStageNum(stg);
                         setActivePartTabInStage(0);
                       }}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                        selectedStageNum === stg
-                          ? 'bg-amber-600 text-white shadow-xs'
-                          : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-amber-100'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${selectedStageNum === stg
+                        ? 'bg-amber-600 text-white shadow-xs'
+                        : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-amber-100'
+                        }`}
                     >
                       Etap {stages[stg - 1].num}: {stages[stg - 1].title}
                     </button>
@@ -1938,21 +1994,19 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
                   <button
                     onClick={() => setActivePartTabInStage(0)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                      activePartTabInStage === 0
-                        ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900'
-                        : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
-                    }`}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${activePartTabInStage === 0
+                      ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900'
+                      : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
+                      }`}
                   >
                     Cały etap (wszystkie 5 części razem)
                   </button>
                   <button
                     onClick={() => setActivePartTabInStage(-1)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                      activePartTabInStage === -1
-                        ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900'
-                        : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
-                    }`}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${activePartTabInStage === -1
+                      ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900'
+                      : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
+                      }`}
                   >
                     Tajemnica 0 (Wstęp)
                   </button>
@@ -1960,11 +2014,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                     <button
                       key={prt}
                       onClick={() => setActivePartTabInStage(prt)}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                        activePartTabInStage === prt
-                          ? 'bg-amber-600 text-white shadow-xs'
-                          : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-amber-100'
-                      }`}
+                      className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${activePartTabInStage === prt
+                        ? 'bg-amber-600 text-white shadow-xs'
+                        : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-amber-100'
+                        }`}
                     >
                       Część {prt} (5 tajemnic)
                     </button>
@@ -2205,16 +2258,15 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
           )}
         </section>
       )}
-      
+
 
       {/* ZAKŁADKA 2: APLIKACJA NOWY RHZ (PWA / IFRAME) */}
       {/* ========================================================= */}
       {activeTab === 'pwa_app' && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-          <div className={`relative bg-white dark:bg-[#0c1322] rounded-3xl border border-amber-500/30 dark:border-amber-500/20 shadow-xl overflow-hidden transition-all duration-300 ${
-            isFullscreen ? 'fixed inset-2 z-50 rounded-2xl flex flex-col' : ''
-          }`}>
-            
+          <div className={`relative bg-white dark:bg-[#0c1322] rounded-3xl border border-amber-500/30 dark:border-amber-500/20 shadow-xl overflow-hidden transition-all duration-300 ${isFullscreen ? 'fixed inset-2 z-50 rounded-2xl flex flex-col' : ''
+            }`}>
+
             {/* Frame Toolbar */}
             <div className="px-4 py-3 bg-gradient-to-r from-[#f3e7d4] via-[#f7efe2] to-[#efe2ce] dark:from-[#1f3a5f] dark:via-[#1a2d48] dark:to-[#142337] text-[#2a2016] dark:text-white flex items-center justify-between gap-3 border-b border-amber-600/25 dark:border-amber-500/20">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -2325,11 +2377,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                 return (
                   <div
                     key={cItem.cycle}
-                    className={`rounded-xl p-3.5 border transition-all flex flex-wrap items-center justify-between gap-2 ${
-                      isSelected
-                        ? 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-500/60 shadow-xs'
-                        : 'bg-[#faf6f0] dark:bg-[#131d30] border-[#e5d8c8] dark:border-[#1f2c42]'
-                    }`}
+                    className={`rounded-xl p-3.5 border transition-all flex flex-wrap items-center justify-between gap-2 ${isSelected
+                      ? 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-500/60 shadow-xs'
+                      : 'bg-[#faf6f0] dark:bg-[#131d30] border-[#e5d8c8] dark:border-[#1f2c42]'
+                      }`}
                   >
                     <button
                       type="button"
@@ -2479,11 +2530,10 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
                                   key={m.day}
                                   type="button"
                                   onClick={() => openMysteryInReader(selectedCycle, m.day)}
-                                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition flex items-center justify-between gap-2 cursor-pointer border ${
-                                    isCurrent
-                                      ? 'bg-amber-600/20 dark:bg-amber-900/40 border-amber-500/60 text-amber-950 dark:text-amber-100 font-semibold'
-                                      : 'bg-white/80 dark:bg-[#0f1729] hover:bg-amber-50 dark:hover:bg-[#192640] border-transparent hover:border-amber-500/35 text-[#3a2e22] dark:text-[#cbd5e1]'
-                                  }`}
+                                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition flex items-center justify-between gap-2 cursor-pointer border ${isCurrent
+                                    ? 'bg-amber-600/20 dark:bg-amber-900/40 border-amber-500/60 text-amber-950 dark:text-amber-100 font-semibold'
+                                    : 'bg-white/80 dark:bg-[#0f1729] hover:bg-amber-50 dark:hover:bg-[#192640] border-transparent hover:border-amber-500/35 text-[#3a2e22] dark:text-[#cbd5e1]'
+                                    }`}
                                   title={`Otwórz tajemnicę: Dzień ${m.day} (${dateLabel}) — ${m.t}`}
                                 >
                                   <div className="flex items-baseline gap-2 min-w-0">
