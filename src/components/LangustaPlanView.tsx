@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   BookOpen,
   ExternalLink,
@@ -10,7 +10,8 @@ import {
   Headphones,
   Layers,
   Sparkles,
-  Calendar
+  Calendar,
+  Cloud
 } from 'lucide-react';
 import { SectionMeta } from '../types';
 
@@ -21,26 +22,74 @@ interface Props {
 }
 
 const LANGUSTA_PLAN_URL = 'https://langusta.pages.dev';
+const LANGUSTA_D1_CODE_KEY = 'langusta_plan_d1_code';
+const DEFAULT_LANGUSTA_D1_CODE = 'LANGUSTA-MAIN';
+
+function loadLangustaD1Code(): string {
+  try {
+    const saved = (localStorage.getItem(LANGUSTA_D1_CODE_KEY) || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    if (saved.length >= 4 && saved.length <= 64) return saved;
+  } catch {
+    // ignore
+  }
+  return DEFAULT_LANGUSTA_D1_CODE;
+}
 
 export const LangustaPlanView: React.FC<Props> = ({ currentLang = 'pl', theme = 'light' }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
+  const [d1Code, setD1Code] = useState<string>(() => loadLangustaD1Code());
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const buildUrl = (lang: string, mode: 'light' | 'dark') => {
+  const buildUrl = (lang: string, mode: 'light' | 'dark', code: string) => {
     const params = new URLSearchParams();
     if (lang) params.set('lang', lang);
     if (mode) params.set('theme', mode);
+    if (code) params.set('code', code);
     const q = params.toString();
     return q ? `${LANGUSTA_PLAN_URL}/?${q}` : LANGUSTA_PLAN_URL;
   };
 
-  const initialUrlRef = useRef(buildUrl(currentLang, theme));
+  const initialUrlRef = useRef(buildUrl(currentLang, theme, d1Code));
   const targetUrl = initialUrlRef.current;
-  const liveUrl = buildUrl(currentLang, theme);
+  const liveUrl = buildUrl(currentLang, theme, d1Code);
+
+  // Live theme sync -> langusta.pages.dev iframe
+  useEffect(() => {
+    try {
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: 'DROGA365_SET_THEME', theme },
+        LANGUSTA_PLAN_URL
+      );
+    } catch {
+      // ignore
+    }
+  }, [theme]);
+
+  // Listen for sync code updates from langusta.pages.dev iframe
+  useEffect(() => {
+    const onMessage = (ev: MessageEvent) => {
+      if (ev.origin !== LANGUSTA_PLAN_URL) return;
+      const data = ev.data;
+      if (data && data.type === 'LANGUSTA_SYNC_CODE_CHANGED' && typeof data.code === 'string') {
+        const cleaned = data.code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        if (cleaned.length >= 4 && cleaned.length <= 64) {
+          setD1Code(cleaned);
+          try {
+            localStorage.setItem(LANGUSTA_D1_CODE_KEY, cleaned);
+          } catch {
+            // ignore
+          }
+        }
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
 
   const handleReload = () => {
+    initialUrlRef.current = buildUrl(currentLang, theme, d1Code);
     setIframeKey(k => k + 1);
   };
 
@@ -84,12 +133,16 @@ export const LangustaPlanView: React.FC<Props> = ({ currentLang = 'pl', theme = 
                   <Layers className="w-3.5 h-3.5 text-amber-300" />
                   <span>Plan 4-letni i roczny • 4 tory równoległe</span>
                 </span>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 flex items-center gap-1">
+                  <Cloud className="w-3.5 h-3.5 text-emerald-300" />
+                  <span>Cloudflare D1 • {d1Code}</span>
+                </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold font-heading-cinzel tracking-tight text-white mb-2">
                 Langusta Plan — Słowo i Langusta • Plan Czytania Biblii
               </h1>
               <p className="text-sm sm:text-base text-amber-100/90 max-w-3xl leading-relaxed">
-                Czteroletni i roczny plan czytania Pisma Świętego na cztery tory równoległe z nagraniami o. Adama Szustaka OP (Langusta na Palmie), powiązanymi rekolekcjami, tekstem Biblii z podświetlaniem słowo po słowie oraz trwałą synchronizacją postępu na langusta.pages.dev.
+                Czteroletni i roczny plan czytania Pisma Świętego na cztery tory równoległe z nagraniami o. Adama Szustaka OP (Langusta na Palmie), powiązanymi rekolekcjami, tekstem Biblii z podświetlaniem słowo po słowie oraz trwałym zapisem i edycją postępu, notatek i elementów w bazie Cloudflare D1 (<span className="font-mono text-amber-200">{d1Code}</span>).
               </p>
             </div>
 
@@ -153,8 +206,8 @@ export const LangustaPlanView: React.FC<Props> = ({ currentLang = 'pl', theme = 
               <span>Podświetlanie tekstu słowo po słowie</span>
             </div>
             <div className="flex items-center gap-2 text-amber-100">
-              <BookOpen className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>Powiązane rekolekcje i zapis postępu</span>
+              <Cloud className="w-4 h-4 text-emerald-300 shrink-0" />
+              <span>Cloudflare D1 • Trwały zapis i edycja postępu</span>
             </div>
           </div>
         </div>
