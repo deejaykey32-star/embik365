@@ -698,6 +698,7 @@ export default function App() {
         onOpenAdmin={() => setIsAdminOpen(true)}
         theme={theme}
         onToggleTheme={toggleTheme}
+        onSetTheme={(next) => setThemeMode(next)}
         githubConnected={Boolean(githubConfig.token)}
         currentLang={currentLang}
         onLanguageChange={handleLanguageChange}
@@ -705,7 +706,7 @@ export default function App() {
         onOpenLectorModal={() => setIsLectorModalOpen(true)}
         onOpenSettings={() => setActiveSectionId('ustawienia')}
         userProfile={userProfile}
-        onOpenUserProfile={() => openUserProfileModal(userProfile.authenticated ? 'login' : 'login')}
+        onOpenUserProfile={(tab) => openUserProfileModal(tab || 'login')}
       />
 
       {/* 2. Horizontal Section Tabs */}
@@ -738,6 +739,11 @@ export default function App() {
             onOpenAdmin={() => setIsAdminOpen(true)}
             onOpenQrModal={() => setIsAdminOpen(true)}
             currentLang={currentLang}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            onSetTheme={(next) => setThemeMode(next)}
+            userProfile={userProfile}
+            onOpenUserProfile={openUserProfileModal}
           />
         ) : activeSectionId === 'ustawienia' ? (
           <AppSettingsView

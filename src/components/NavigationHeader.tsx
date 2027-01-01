@@ -38,6 +38,7 @@ interface Props {
   onOpenAdmin: () => void;
   theme: AppTheme;
   onToggleTheme: () => void;
+  onSetTheme?: (next: AppTheme) => void;
   githubConnected?: boolean;
   currentLang: string;
   onOpenDownloadModal: () => void;
@@ -45,7 +46,7 @@ interface Props {
   onCopyLink?: () => void;
   onOpenSettings?: () => void;
   userProfile?: { authenticated: boolean; profileId: string | null; alias: string };
-  onOpenUserProfile?: () => void;
+  onOpenUserProfile?: (tab?: 'login' | 'register') => void;
 }
 
 export const NavigationHeader: React.FC<Props> = ({
@@ -59,6 +60,7 @@ export const NavigationHeader: React.FC<Props> = ({
   onOpenAdmin,
   theme,
   onToggleTheme,
+  onSetTheme: _onSetTheme,
   githubConnected = false,
   currentLang,
   onLanguageChange,
@@ -148,26 +150,100 @@ export const NavigationHeader: React.FC<Props> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-[var(--c-header)] backdrop-blur-md border-b border-[var(--c-border)] pt-safe transition-colors duration-300">
-      {/* Pasek kontaktowy w nagłówku */}
-      <div className="border-b border-[var(--c-border)]/60 bg-[var(--c-surface)]/70">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-1 flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-0.5 text-[11px] sm:text-xs">
-          <a
-            href="tel:+48502115374"
-            className="inline-flex items-center gap-1.5 font-semibold text-[var(--c-text-soft)] hover:text-[var(--c-accent)] transition-colors"
-            title="Zadzwoń: (+48) 502 115 374"
-          >
-            <Phone className="w-3 h-3 text-[var(--c-accent)] shrink-0" />
-            <span>(+48) 502 115 374</span>
-          </a>
-          <span aria-hidden="true" className="text-[var(--c-border-strong)]">·</span>
-          <a
-            href="mailto:deejaykey365@gmail.com"
-            className="inline-flex items-center gap-1.5 font-semibold text-[var(--c-text-soft)] hover:text-[var(--c-accent)] transition-colors"
-            title="Napisz e-mail: deejaykey365@gmail.com"
-          >
-            <Mail className="w-3 h-3 text-[var(--c-accent)] shrink-0" />
-            <span>deejaykey365@gmail.com</span>
-          </a>
+      {/* Pasek narzędziowy w nagłówku: kontakt + zawsze widoczny motyw i logowanie/rejestracja */}
+      <div className="border-b border-[var(--c-border)]/70 bg-[var(--c-surface)]/90">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] sm:text-xs">
+            <a
+              href="tel:+48502115374"
+              className="inline-flex items-center gap-1.5 font-semibold text-[var(--c-text-soft)] hover:text-[var(--c-accent)] transition-colors"
+              title="Zadzwoń: (+48) 502 115 374"
+            >
+              <Phone className="w-3 h-3 text-[var(--c-accent)] shrink-0" />
+              <span>(+48) 502 115 374</span>
+            </a>
+            <span aria-hidden="true" className="text-[var(--c-border-strong)]">·</span>
+            <a
+              href="mailto:deejaykey365@gmail.com"
+              className="inline-flex items-center gap-1.5 font-semibold text-[var(--c-text-soft)] hover:text-[var(--c-accent)] transition-colors"
+              title="Napisz e-mail: deejaykey365@gmail.com"
+            >
+              <Mail className="w-3 h-3 text-[var(--c-accent)] shrink-0" />
+              <span>deejaykey365@gmail.com</span>
+            </a>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            {/* Wyraźny przełącznik motywu Light / Dark (zawsze widoczny) */}
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              id="btn-theme-toggle"
+              className="inline-flex items-center rounded-full border border-[var(--c-border-strong)] bg-[var(--c-card)] p-0.5 text-[11px] sm:text-xs font-semibold shadow-xs cursor-pointer hover:border-[var(--c-accent)] transition-colors"
+              title={theme === 'dark' ? 'Przełącz na jasny motyw' : 'Przełącz na ciemny motyw'}
+              aria-label={theme === 'dark' ? 'Przełącz na jasny motyw' : 'Przełącz na ciemny motyw'}
+              aria-pressed={theme === 'dark'}
+            >
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-full transition-colors ${
+                  theme !== 'dark'
+                    ? 'bg-[var(--c-accent)] text-[var(--c-accent-contrast)] font-bold shadow-xs'
+                    : 'text-[var(--c-text-muted)]'
+                }`}
+              >
+                <Sun className="w-3.5 h-3.5 shrink-0" />
+                <span>Jasny</span>
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-full transition-colors ${
+                  theme === 'dark'
+                    ? 'bg-[var(--c-accent)] text-[var(--c-accent-contrast)] font-bold shadow-xs'
+                    : 'text-[var(--c-text-muted)]'
+                }`}
+              >
+                <Moon className="w-3.5 h-3.5 shrink-0" />
+                <span>Ciemny</span>
+              </span>
+            </button>
+
+            {onOpenUserProfile && (
+              userProfile?.authenticated ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenUserProfile('login')}
+                  id="btn-user-profile"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-emerald-500/50 bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-800 dark:text-emerald-200 text-[11px] sm:text-xs font-bold shadow-xs cursor-pointer transition-colors"
+                  title={`Twój profil prywatny (${userProfile.profileId})`}
+                >
+                  <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span className="max-w-[130px] truncate">{userProfile.alias || 'Mój profil'}</span>
+                </button>
+              ) : (
+                <div className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onOpenUserProfile('login')}
+                    id="btn-user-login"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[var(--c-border-strong)] bg-[var(--c-card)] hover:border-[var(--c-accent)] text-[var(--c-text)] text-[11px] sm:text-xs font-semibold shadow-xs cursor-pointer transition-colors"
+                    title="Zaloguj się do swojego profilu (bez RODO)"
+                  >
+                    <LogIn className="w-3.5 h-3.5 ui-accent shrink-0" />
+                    <span>Zaloguj się</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenUserProfile('register')}
+                    id="btn-user-profile"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[var(--c-accent)] text-[var(--c-accent-contrast)] hover:opacity-90 text-[11px] sm:text-xs font-bold shadow-xs cursor-pointer transition-opacity"
+                    title="Utwórz anonimowy profil użytkownika (bez RODO)"
+                  >
+                    <UserPlus className="w-3.5 h-3.5 shrink-0" />
+                    <span>Rejestracja</span>
+                  </button>
+                </div>
+              )
+            )}
+          </div>
         </div>
       </div>
 
@@ -262,7 +338,7 @@ export const NavigationHeader: React.FC<Props> = ({
                 id="select-app-language"
                 value={currentLang}
                 onChange={e => onLanguageChange(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-[var(--c-text)] focus:outline-hidden cursor-pointer"
+                className="bg-transparent text-xs font-semibold text-[var(--c-text)] focus:outline-hidden cursor-pointer max-w-[6.5rem]"
               >
                 {SUPPORTED_LANGUAGES.map(lang => (
                   <option key={lang.code} value={lang.code} className="bg-[var(--c-card)] text-[var(--c-text)]">
@@ -284,47 +360,6 @@ export const NavigationHeader: React.FC<Props> = ({
               </button>
             )}
 
-            <button
-              onClick={onToggleTheme}
-              id="btn-theme-toggle"
-              className="ui-btn ui-btn-icon"
-              title={theme === 'dark' ? 'Przełącz na jasny motyw' : 'Przełącz na ciemny motyw'}
-              aria-label={theme === 'dark' ? 'Jasny motyw' : 'Ciemny motyw'}
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-[#785434]" />}
-            </button>
-
-            {onOpenUserProfile && (
-              <button
-                onClick={onOpenUserProfile}
-                id="btn-user-profile"
-                className={`ui-btn hidden sm:inline-flex ${
-                  userProfile?.authenticated
-                    ? 'border-emerald-500/50 bg-emerald-600/15 text-emerald-800 dark:text-emerald-200'
-                    : ''
-                }`}
-                title={
-                  userProfile?.authenticated
-                    ? `Twój profil prywatny (${userProfile.profileId})`
-                    : 'Zaloguj się lub utwórz anonimowy profil (bez RODO)'
-                }
-              >
-                {userProfile?.authenticated ? (
-                  <>
-                    <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <span className="hidden md:inline max-w-[110px] truncate">
-                      {userProfile.alias || 'Mój profil'}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="w-4 h-4 ui-accent" />
-                    <span className="hidden md:inline">Profil</span>
-                  </>
-                )}
-              </button>
-            )}
-
             {adminUser ? (
               <button
                 onClick={onOpenAdmin}
@@ -339,11 +374,11 @@ export const NavigationHeader: React.FC<Props> = ({
               <button
                 onClick={onOpenAdmin}
                 id="btn-login-google"
-                className="ui-btn hidden sm:inline-flex"
-                title="Zaloguj się"
+                className="ui-btn hidden sm:inline-flex text-[var(--c-text-muted)]"
+                title="Panel administratora"
               >
-                <LogIn className="w-4 h-4 ui-accent" />
-                <span className="hidden md:inline">Zaloguj</span>
+                <ShieldCheck className="w-4 h-4 opacity-75" />
+                <span className="hidden md:inline">Admin</span>
               </button>
             )}
 
@@ -389,7 +424,7 @@ export const NavigationHeader: React.FC<Props> = ({
                     </button>
                   )}
                   {onOpenUserProfile && (
-                    <button role="menuitem" className={menuItemClass} onClick={runAndClose(onOpenUserProfile)}>
+                    <button role="menuitem" className={menuItemClass} onClick={runAndClose(() => onOpenUserProfile('login'))}>
                       {userProfile?.authenticated ? (
                         <UserCheck className="w-4 h-4 text-emerald-500" />
                       ) : (
@@ -398,13 +433,13 @@ export const NavigationHeader: React.FC<Props> = ({
                       <span>
                         {userProfile?.authenticated
                           ? `Mój profil (${userProfile.alias || 'aktywny'})`
-                          : 'Zaloguj / Utwórz profil (bez RODO)'}
+                          : 'Zaloguj / Rejestracja profilu'}
                       </span>
                     </button>
                   )}
                   <button role="menuitem" className={menuItemClass} onClick={runAndClose(onOpenAdmin)}>
-                    {adminUser ? <ShieldCheck className="w-4 h-4 text-emerald-500" /> : <LogIn className="w-4 h-4 ui-accent" />}
-                    <span>{adminUser ? 'Panel administratora' : 'Zaloguj się'}</span>
+                    <ShieldCheck className={`w-4 h-4 ${adminUser ? 'text-emerald-500' : 'ui-accent'}`} />
+                    <span>Panel administratora</span>
                   </button>
                   <div className="xs:hidden border-t border-[var(--c-border)] mt-1 pt-2 px-3 pb-1">
                     <label htmlFor="select-app-language-menu" className="block text-[11px] font-semibold ui-muted mb-1">Język</label>

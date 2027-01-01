@@ -1,4 +1,4 @@
-const VERSION = 'v13-2026-12-29-safe-assets';
+const VERSION = 'v14-2027-01-01-header-auth-theme';
 const SHELL_CACHE = `droga365-shell-${VERSION}`;
 const ASSET_CACHE = `droga365-assets-${VERSION}`;
 const RUNTIME_CACHE = `droga365-runtime-${VERSION}`;

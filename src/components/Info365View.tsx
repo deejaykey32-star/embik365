@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { 
   SectionId, 
   AdminUser,
+  AppTheme,
   SectionShowcaseConfig,
   HomePageConfig
 } from '../types';
+import type { PortalAuthState } from '../utils/portalAuthService';
 import { 
   Compass, 
   ArrowRight, 
@@ -44,7 +46,12 @@ import {
   Truck,
   Clock,
   Phone,
-  Mail
+  Mail,
+  Sun,
+  Moon,
+  LogIn,
+  UserPlus,
+  UserCheck
 } from 'lucide-react';
 import { RADIO_STATIONS, RadioStationId, getRadioBroadcastItem, RadioBroadcastItem } from '../utils/radioContentService';
 import { generateAndDownloadQrBadgePng, getSavedQrCodes, getQrCodeForSection } from '../utils/qrCodeService';
@@ -73,6 +80,11 @@ interface Info365ViewProps {
   onOpenAdmin?: () => void;
   onOpenQrModal?: () => void;
   currentLang?: string;
+  theme?: AppTheme;
+  onToggleTheme?: () => void;
+  onSetTheme?: (next: AppTheme) => void;
+  userProfile?: PortalAuthState;
+  onOpenUserProfile?: (tab: 'login' | 'register') => void;
 }
 
 export const Info365View: React.FC<Info365ViewProps> = ({
@@ -81,7 +93,12 @@ export const Info365View: React.FC<Info365ViewProps> = ({
   onLogin,
   onOpenAdmin,
   onOpenQrModal,
-  currentLang = 'pl'
+  currentLang = 'pl',
+  theme = 'light',
+  onToggleTheme,
+  onSetTheme,
+  userProfile,
+  onOpenUserProfile
 }) => {
   const [config, setConfig] = useState<HomePageConfig>(() => getHomePageConfig());
   const [translatedConfig, setTranslatedConfig] = useState<HomePageConfig | null>(null);
@@ -312,6 +329,103 @@ export const Info365View: React.FC<Info365ViewProps> = ({
               <span>Reset</span>
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Pasek szybkiego dostępu nad treścią: Tryb jasny/ciemny oraz Logowanie i Rejestracja (bez RODO) */}
+      {(onSetTheme || onToggleTheme || onOpenUserProfile) && (
+        <div
+          className="mb-6 rounded-2xl border border-amber-500/35 bg-[var(--c-card)]/95 p-3 sm:p-4 shadow-md flex flex-col md:flex-row md:items-center md:justify-between gap-3"
+          role="region"
+          aria-label="Tryb wyświetlania i Konto (bez RODO)"
+        >
+          {/* Sekcja 1: Tryb jasny / ciemny */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-xs font-bold text-[var(--c-text-muted)] uppercase tracking-wide">
+              Motyw:
+            </span>
+            <div
+              role="group"
+              aria-label="Wybór trybu jasnego lub ciemnego"
+              className="inline-flex items-center rounded-xl border border-[var(--c-border-strong)] bg-[var(--c-surface)] p-1 gap-1"
+            >
+              <button
+                type="button"
+                id="home-btn-theme-light"
+                onClick={() => (onSetTheme ? onSetTheme('light') : theme === 'dark' && onToggleTheme?.())}
+                aria-pressed={theme === 'light'}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  theme === 'light'
+                    ? 'bg-[var(--c-accent)] text-[var(--c-accent-contrast)] shadow-xs'
+                    : 'text-[var(--c-text-soft)] hover:bg-[var(--c-card)]'
+                }`}
+              >
+                <Sun className="w-3.5 h-3.5 shrink-0" />
+                <span>Tryb jasny</span>
+              </button>
+              <button
+                type="button"
+                id="home-btn-theme-dark"
+                onClick={() => (onSetTheme ? onSetTheme('dark') : theme !== 'dark' && onToggleTheme?.())}
+                aria-pressed={theme === 'dark'}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  theme === 'dark'
+                    ? 'bg-[var(--c-accent)] text-[var(--c-accent-contrast)] shadow-xs'
+                    : 'text-[var(--c-text-soft)] hover:bg-[var(--c-card)]'
+                }`}
+              >
+                <Moon className="w-3.5 h-3.5 shrink-0" />
+                <span>Tryb ciemny</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Sekcja 2: Indywidualny profil (bez RODO) — Logowanie i Rejestracja */}
+          {onOpenUserProfile && (
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              {userProfile?.authenticated ? (
+                <>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 text-xs font-bold">
+                    <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>Zalogowano: {userProfile.alias}</span>
+                  </span>
+                  <button
+                    type="button"
+                    id="home-btn-profile"
+                    onClick={() => onOpenUserProfile('login')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/50 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs cursor-pointer transition-colors"
+                  >
+                    <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                    <span>Mój profil</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className="text-xs font-semibold text-[var(--c-text-muted)]">
+                    Indywidualny profil (bez RODO):
+                  </span>
+                  <button
+                    type="button"
+                    id="home-btn-login"
+                    onClick={() => onOpenUserProfile('login')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--c-border-strong)] bg-[var(--c-surface)] hover:border-[var(--c-accent)] text-[var(--c-text)] text-xs font-bold shadow-xs cursor-pointer transition-colors"
+                  >
+                    <LogIn className="w-3.5 h-3.5 ui-accent shrink-0" />
+                    <span>Zaloguj się</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="home-btn-register"
+                    onClick={() => onOpenUserProfile('register')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--c-accent)] text-[var(--c-accent-contrast)] hover:opacity-90 text-xs font-bold shadow-xs cursor-pointer transition-opacity"
+                  >
+                    <UserPlus className="w-3.5 h-3.5 shrink-0" />
+                    <span>Rejestracja</span>
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
       )}
 

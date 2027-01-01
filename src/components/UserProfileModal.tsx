@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Check,
   Copy,
@@ -51,6 +51,14 @@ export const UserProfileModal: React.FC<Props> = ({
   const [notice, setNotice] = useState<string | null>(null);
   const [issuedRecoveryKey, setIssuedRecoveryKey] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTab(initialTab);
+      setError(null);
+      setNotice(null);
+    }
+  }, [isOpen, initialTab]);
 
   if (!isOpen) return null;
 
