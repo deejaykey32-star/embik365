@@ -127,10 +127,10 @@ const ROUTE_META: Record<string, RouteMeta> = {
     enDesc: '11 interactive study modules with biblical maps, 3D models, genealogies, encyclopedia, and Gospel synopsis.',
   },
   '/polecane': {
-    plTitle: 'Polecane — Kaznodzieje, bibliści i teolodzy komentujący Biblię | Widoki na Raj',
-    plDesc: 'Polecani polscy kaznodzieje, bibliści i teolodzy: o. Adam Szustak OP, o. Remigiusz Recław SJ, dr hab. Marcin Majewski, ks. Wojciech Węgrzyniak, ks. Waldemar Chrostowski, ks. Mariusz Rosik i inni.',
-    enTitle: 'Recommended — Polish Preachers, Biblical Scholars & Theologians | Views of Paradise',
-    enDesc: 'Curated directory of recommended preachers, biblical scholars, and theologians commenting on Scripture and theology.',
+    plTitle: 'Polecane — Kaznodzieje, bibliści, teolodzy i komentarze do KKK | Widoki na Raj',
+    plDesc: '24 polecanych autorów i ośrodków: Biblia, Katechizm Kościoła Katolickiego (KKK), patrystyka, tomizm oraz nauka i wiara — o. Adam Szustak, o. Remi Recław, dr Marcin Majewski, ks. Grzegorz Strzelczyk, ks. Marek Starowieyski, ks. Michał Heller, prof. Krzysztof Meissner, Instytut Tomistyczny, Opactwo w Tyńcu i inni.',
+    enTitle: 'Recommended — Polish Preachers, Biblical Scholars, KKK & Theologians | Views of Paradise',
+    enDesc: 'Curated directory of 24 Polish preachers, biblical scholars, Catechism (KKK) commentators, patristic scholars, theologians, and science-and-faith thinkers.',
   },
   '/liturgia-online': {
     plTitle: 'Liturgia Online — Transmisje Mszy Świętych i nabożeństw na żywo | Widoki na Raj',

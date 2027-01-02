@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BookMarked,
   BookOpen,
   Compass,
   ExternalLink,
@@ -8,6 +9,7 @@ import {
   GraduationCap,
   Map,
   Mic,
+  ScrollText,
   Search,
   Sparkles,
   X,
@@ -17,7 +19,15 @@ import { AppTheme, SectionId, SectionMeta } from '../types';
 import { SectionGuidePlayerBar } from './SectionGuidePlayerBar';
 import polecaneSlowoImg from '../pliki/polecane-slowo-main.svg';
 
-export type SpeakerCategory = 'all' | 'kaznodzieje' | 'biblisci' | 'teologia' | 'duchowosc';
+export type SpeakerCategory =
+  | 'all'
+  | 'kaznodzieje'
+  | 'biblisci'
+  | 'katechizm'
+  | 'teologia'
+  | 'patrystyka'
+  | 'nauka_filozofia'
+  | 'duchowosc';
 
 export interface RecommendedSpeaker {
   id: string;
@@ -25,6 +35,7 @@ export interface RecommendedSpeaker {
   initials: string;
   role: string;
   project: string;
+  focusWork?: string;
   description: string;
   tags: string[];
   categories: Exclude<SpeakerCategory, 'all'>[];
@@ -45,6 +56,7 @@ export const RECOMMENDED_SPEAKERS: RecommendedSpeaker[] = [
     initials: 'AS',
     role: 'Kaznodzieja · Dominikanin',
     project: 'Langusta na Palmie',
+    focusWork: 'Pismo Święte i komentarze codzienne',
     description:
       'Jeden z najbardziej rozpoznawalnych polskich kaznodziejów internetowych. Prowadzi codzienne czytanie i przystępny komentarz do Pisma Świętego, rekolekcje oraz serie duchowe budujące żywą relację ze Słowem.',
     tags: ['Czytanie Biblii', 'Rekolekcje', 'Duchowość'],
@@ -61,6 +73,7 @@ export const RECOMMENDED_SPEAKERS: RecommendedSpeaker[] = [
     initials: 'RR',
     role: 'Kaznodzieja · Jezuita',
     project: 'Remi Recław · Mocni w Duchu',
+    focusWork: 'Ewangelia i rozeznawanie ignacjańskie',
     description:
       'Jezuita, duszpasterz i rekolekcjonista związany ze wspólnotą Mocni w Duchu w Łodzi. Dzieli się żywym komentarzem do Ewangelii, nauką modlitwy Słowem Bożym i praktycznym rozeznawaniem duchowym.',
     tags: ['Ewangelia', 'Modlitwa Słowem', 'Rozeznawanie'],
@@ -77,6 +90,7 @@ export const RECOMMENDED_SPEAKERS: RecommendedSpeaker[] = [
     initials: 'MM',
     role: 'Biblista · Hebraista (UPJPII / UJ)',
     project: 'Biblia oczami biblisty',
+    focusWork: 'Stary Testament i język hebrajski',
     description:
       'Wykładowca akademicki, hebraista i autor cenionych książek biblijnych. Przystępnie wyjaśnia kontekst historyczno-kulturowy, język hebrajski i głębię Starego Testamentu bez uproszczeń.',
     tags: ['Egzegeza', 'Język hebrajski', 'Stary Testament'],
@@ -91,6 +105,7 @@ export const RECOMMENDED_SPEAKERS: RecommendedSpeaker[] = [
     initials: 'WW',
     role: 'Biblista · Kaznodzieja (UPJPII)',
     project: 'Wojciech Węgrzyniak · Damy z Bogiem radę',
+    focusWork: 'Psalmy i czytania dnia',
     description:
       'Biblista specjalizujący się w Starym Testamencie i Psalmach. Jego krótkie komentarze do czytań dnia łączą solidną wiedzę egzegetyczną z realizmem codziennego życia i humorem.',
     tags: ['Czytania dnia', 'Psalmy', 'Stary Testament'],
@@ -107,6 +122,7 @@ export const RECOMMENDED_SPEAKERS: RecommendedSpeaker[] = [
     initials: 'WC',
     role: 'Biblista · Teolog (Nagroda Ratzingera)',
     project: 'Ks. Prof. Waldemar Chrostowski – Nauczanie',
+    focusWork: 'Teologia biblijna Starego Testamentu',
     description:
       'Wybitny polski biblista, profesor teologii i laureat Nagrody Ratzingera. Publikuje obszerne wykłady o teologii biblijnej, Starym Testamencie, dialogu i historii Ziemi Świętej.',
     tags: ['Teologia biblijna', 'Stary Testament', 'Ziemia Święta'],
@@ -121,6 +137,7 @@ export const RECOMMENDED_SPEAKERS: RecommendedSpeaker[] = [
     initials: 'MR',
     role: 'Biblista · Teolog Nowego Testamentu (PWT)',
     project: 'Mariusz Rosik',
+    focusWork: 'Nowy Testament i świat Jezusa',
     description:
       'Profesor Papieskiego Wydziału Teologicznego we Wrocławiu. Prowadzi wykłady z egzegezy Nowego Testamentu, świata Jezusa, Ewangelii oraz listów św. Pawła z szerokim tłem starożytnym.',
     tags: ['Nowy Testament', 'Świat Jezusa', 'Listy św. Pawła'],
@@ -135,6 +152,7 @@ export const RECOMMENDED_SPEAKERS: RecommendedSpeaker[] = [
     initials: 'TN',
     role: 'Kaznodzieja · Dominikanin',
     project: 'Strefa Wodza',
+    focusWork: 'Ewangelia i duchowość codzienności',
     description:
       'Wędrowny kaznodzieja dominikański, autor książek i konferencji. W „Strefie Wodza” w spokojnym, uważnym stylu komentuje Ewangelię i pomaga odnajdywać sens wiary w codzienności.',
     tags: ['Kazania', 'Ewangelia', 'Wiara w codzienności'],
@@ -149,6 +167,7 @@ export const RECOMMENDED_SPEAKERS: RecommendedSpeaker[] = [
     initials: 'KP',
     role: 'Teolog · Liturgista',
     project: 'Baptysterium · Milczące Słowo',
+    focusWork: 'Liturgia, Eucharystia i sakramenty',
     description:
       'Teolog i liturgista z Krakowa, znany z jasnych i głębokich komentarzy o Eucharystii, roku liturgicznym oraz sakramentach. Łączy rzetelną teologię z żywym duszpasterstwem.',
     tags: ['Teologia liturgii', 'Eucharystia', 'Mistagogia'],
@@ -165,6 +184,7 @@ export const RECOMMENDED_SPEAKERS: RecommendedSpeaker[] = [
     initials: 'KW',
     role: 'Teolog duchowości · Kierownik duchowy',
     project: 'Centrum Formacji Duchowej (CFD Kraków)',
+    focusWork: 'Lectio Divina i cisza',
     description:
       'Dyrektor Centrum Formacji Duchowej Salwatorianów w Krakowie. Mistrz wprowadzenia w modlitwę lectio divina, rozeznawanie duchowe, milczenie oraz głębokie słuchanie Słowa Bożego.',
     tags: ['Lectio Divina', 'Modlitwa Słowem', 'Cisza'],
@@ -181,6 +201,7 @@ export const RECOMMENDED_SPEAKERS: RecommendedSpeaker[] = [
     initials: 'ML',
     role: 'Kaznodzieja · Paulin · Teolog',
     project: 'Kilka słów o Słowie',
+    focusWork: 'Ewangelia i teologia kultury',
     description:
       'Paulin, teolog i medioznawca z Jasnej Góry. W cyklu „Kilka słów o Słowie” oraz homiliach łączy wrażliwość kulturową i literacką z klarownym przesłaniem Ewangelii.',
     tags: ['Ewangelia', 'Teologia i kultura', 'Homilie'],
@@ -195,10 +216,11 @@ export const RECOMMENDED_SPEAKERS: RecommendedSpeaker[] = [
     initials: 'GR',
     role: 'Teolog · Historyk Kościoła · Kaznodzieja',
     project: 'kard. Grzegorz Ryś official',
+    focusWork: 'Historia Kościoła i Ojcowie Kościoła',
     description:
       'Historyk Kościoła i ceniony kaznodzieja. Jego homilie, rekolekcje i refleksje sięgają do źródeł biblijnych oraz Ojców Kościoła, ukazując żywą Ewangelię dla współczesnego człowieka.',
     tags: ['Historia Kościoła', 'Homilie', 'Ojcowie Kościoła'],
-    categories: ['kaznodzieje', 'teologia'],
+    categories: ['kaznodzieje', 'patrystyka', 'teologia'],
     youtubeUrl: 'https://www.youtube.com/@abp_GrzegorzRys_official',
     accentBg: 'from-red-700 to-rose-800',
     accentText: 'text-red-700 dark:text-rose-300',
@@ -209,10 +231,11 @@ export const RECOMMENDED_SPEAKERS: RecommendedSpeaker[] = [
     initials: 'JS',
     role: 'Teolog dogmatyczny · Dominikanin',
     project: 'Wykłady teologiczne i „W drodze”',
+    focusWork: 'Dogmatyka i nauczanie Kościoła',
     description:
       'Wybitny teolog dogmatyczny, autor klasycznych książek odpowiadających na najtrudniejsze pytania o wiarę, moralność i Pismo Święte z niezwykłą precyzją, spokojem i jasnością.',
     tags: ['Dogmatyka', 'Pytania o wiarę', 'Pismo Święte'],
-    categories: ['teologia', 'duchowosc'],
+    categories: ['teologia', 'katechizm'],
     youtubeUrl:
       'https://www.youtube.com/results?search_query=o.+Jacek+Salij+OP+teologia+Biblia',
     youtubeLabel: 'Szukaj na YouTube',
@@ -220,6 +243,216 @@ export const RECOMMENDED_SPEAKERS: RecommendedSpeaker[] = [
     secondaryLabel: 'wdrodze.pl',
     accentBg: 'from-slate-600 to-stone-800',
     accentText: 'text-slate-700 dark:text-slate-300',
+  },
+
+  // --- Katechizm Kościoła Katolickiego (KKK) & Doktryna ---
+  {
+    id: 'prawie-moraly-kkk',
+    name: 'Prawie Morały — Katechizm numer po numerze',
+    initials: 'PM',
+    role: 'Komentarz do KKK · Seria katechetyczna',
+    project: 'Prawie Morały',
+    focusWork: 'Katechizm Kościoła Katolickiego',
+    description:
+      'Jeden z najbardziej systematycznych polskich projektów wideo omawiających Katechizm Kościoła Katolickiego numer po numerze — przystępnym językiem, z odniesieniami do codziennego życia.',
+    tags: ['KKK numer po numerze', 'Credo i sakramenty', 'Katecheza'],
+    categories: ['katechizm', 'teologia'],
+    youtubeUrl: 'https://www.youtube.com/@Prawiemoraly',
+    accentBg: 'from-amber-600 to-yellow-700',
+    accentText: 'text-amber-700 dark:text-amber-300',
+  },
+  {
+    id: 'misericordia-fundamenty',
+    name: 'Telewizja Misericordia — „Fundamenty Wiary”',
+    initials: 'TM',
+    role: 'Katecheza dogmatyczna · Wykłady KKK',
+    project: 'TvMisericordiaPL',
+    focusWork: 'Katechizm Kościoła Katolickiego',
+    description:
+      'Obszerne wykłady i katechezy dogmatyczne w ramach cyklu „Fundamenty Wiary”, prowadzące blok po bloku przez kolejne numery Katechizmu Kościoła Katolickiego i doktrynę Kościoła.',
+    tags: ['Katechizm (KKK)', 'Fundamenty Wiary', 'Doktryna'],
+    categories: ['katechizm', 'teologia'],
+    youtubeUrl: 'https://www.youtube.com/@TvMisericordiaPL',
+    accentBg: 'from-rose-700 to-red-800',
+    accentText: 'text-rose-700 dark:text-rose-300',
+  },
+  {
+    id: 'opactwo-tyniec',
+    name: 'Opactwo Benedyktynów w Tyńcu',
+    initials: 'OB',
+    role: 'Monastycyzm · Liturgia i KKK',
+    project: 'Opactwo Benedyktynów · Tyniec',
+    focusWork: 'KKK, Liturgia i Ojcowie Pustyni',
+    description:
+      'Konferencje i wykłady mnichów benedyktyńskich poświęcone czytaniu Katechizmu Kościoła Katolickiego w kluczu liturgicznym, tradycji Ojców Pustyni oraz modlitwy kontemplacyjnej.',
+    tags: ['KKK i liturgia', 'Ojcowie Pustyni', 'Monastycyzm'],
+    categories: ['katechizm', 'duchowosc', 'patrystyka'],
+    youtubeUrl: 'https://www.youtube.com/@OpactwoBenedyktynow',
+    secondaryUrl: 'https://tyniec.benedyktyni.pl',
+    secondaryLabel: 'tyniec.benedyktyni.pl',
+    accentBg: 'from-stone-700 to-emerald-900',
+    accentText: 'text-emerald-800 dark:text-emerald-300',
+  },
+
+  // --- Teologia dogmatyczna, tomizm i dzieła ---
+  {
+    id: 'grzegorz-strzelczyk',
+    name: 'ks. dr hab. Grzegorz Strzelczyk',
+    initials: 'GS',
+    role: 'Teolog dogmatyczny · UŚ',
+    project: 'Teologia z Katowic',
+    focusWork: 'Dogmatyka i Katechizm (KKK)',
+    description:
+      'Chrystolog i wykładowca teologii dogmatycznej. W cyklu „Teologia z Katowic” oraz licznych debatach w przejrzysty, rzetelny sposób tłumaczy dogmaty wiary i nauczanie Katechizmu.',
+    tags: ['Chrystologia', 'Dogmatyka', 'Teologia z Katowic'],
+    categories: ['teologia', 'katechizm'],
+    youtubeUrl: 'https://www.youtube.com/@grzegorz.strzelczyk',
+    accentBg: 'from-sky-700 to-blue-800',
+    accentText: 'text-sky-700 dark:text-sky-300',
+  },
+  {
+    id: 'instytut-tomistyczny',
+    name: 'Instytut Tomistyczny & o. dr hab. Tomasz Gałuszka OP',
+    initials: 'IT',
+    role: 'Tomizm · Teologia klasyczna · Historia',
+    project: 'Instytut Tomistyczny · Dominikanie',
+    focusWork: 'Suma Teologiczna św. Tomasza',
+    description:
+      'Wykłady otwarte i serie poświęcone myśli św. Tomasza z Akwinu (w tym Opera Omnia), teologii piękna, filozofii klasycznej oraz harmonii między wiarą i rozumem.',
+    tags: ['Św. Tomasz z Akwinu', 'Tomizm', 'Filozofia klasyczna'],
+    categories: ['teologia', 'patrystyka', 'nauka_filozofia'],
+    youtubeUrl: 'https://www.youtube.com/@instytuttomistyczny5810',
+    secondaryUrl: 'https://www.youtube.com/@dominikanieplportal',
+    secondaryLabel: 'dominikanie.pl',
+    accentBg: 'from-neutral-700 to-amber-800',
+    accentText: 'text-amber-800 dark:text-amber-300',
+  },
+  {
+    id: 'wozniak-kupczak',
+    name: 'ks. prof. Robert Woźniak & o. prof. Jarosław Kupczak OP',
+    initials: 'WK',
+    role: 'Dogmatyka · Antropologia · Teologia Ciała',
+    project: 'Akademia Katolicka · Wykłady teologiczne',
+    focusWork: 'Dogmaty i Teologia Ciała',
+    description:
+      'Wybitni polscy teolodzy zajmujący się trynitologią, dogmatyką oraz antropologią chrześcijańską i nauczaniem św. Jana Pawła II (encykliki, katechezy o Teologii Ciała).',
+    tags: ['Dogmaty po ludzku', 'Teologia Ciała', 'Jan Paweł II'],
+    categories: ['teologia', 'katechizm'],
+    youtubeUrl: 'https://www.youtube.com/@pwtwwarszawa',
+    youtubeLabel: 'Akademia Katolicka',
+    secondaryUrl:
+      'https://www.youtube.com/results?search_query=ks.+Robert+Wo%C5%BAniak+o.+Jaros%C5%82aw+Kupczak+teologia',
+    secondaryLabel: 'Wykłady YT',
+    accentBg: 'from-purple-700 to-indigo-800',
+    accentText: 'text-purple-700 dark:text-purple-300',
+  },
+
+  // --- Patrystyka i wczesne chrześcijaństwo ---
+  {
+    id: 'marek-starowieyski',
+    name: 'ks. prof. Marek Starowieyski',
+    initials: 'MS',
+    role: 'Patrolog · Historyk wczesnego Kościoła',
+    project: 'Wykłady patrystyczne i apokryfy',
+    focusWork: 'Ojcowie Kościoła i Apokryfy',
+    description:
+      'Jeden z najwybitniejszych polskich patrologów i tłumaczy literatury wczesnochrześcijańskiej oraz apokryfów. Jego wykłady odkrywają korzenie tradycji biblijnej i pierwszych wieków Kościoła.',
+    tags: ['Patrystyka', 'Ojcowie Kościoła', 'Apokryfy'],
+    categories: ['patrystyka', 'biblisci'],
+    youtubeUrl:
+      'https://www.youtube.com/results?search_query=ks.+prof.+Marek+Starowieyski+Ojcowie+Ko%C5%9Bcio%C5%82a+wyk%C5%82ad',
+    youtubeLabel: 'Wykłady na YouTube',
+    accentBg: 'from-amber-800 to-stone-800',
+    accentText: 'text-amber-800 dark:text-amber-300',
+  },
+  {
+    id: 'jozef-naumowicz',
+    name: 'ks. prof. Józef Naumowicz',
+    initials: 'JN',
+    role: 'Patrolog · Bizantynolog (UKSW)',
+    project: 'Historia wczesnego chrześcijaństwa',
+    focusWork: 'Filokalia i wczesne chrześcijaństwo',
+    description:
+      'Specjalista w zakresie literatury wczesnochrześcijańskiej, Bizancjum, duchowości Filokalii, teologii ikon oraz historycznych początków świąt chrześcijańskich.',
+    tags: ['Bizancjum', 'Filokalia i ikony', 'Wczesny Kościół'],
+    categories: ['patrystyka', 'duchowosc'],
+    youtubeUrl:
+      'https://www.youtube.com/results?search_query=ks.+prof.+J%C3%B3zef+Naumowicz+patrystyka+wyk%C5%82ad',
+    youtubeLabel: 'Wykłady na YouTube',
+    accentBg: 'from-cyan-700 to-teal-800',
+    accentText: 'text-cyan-700 dark:text-cyan-300',
+  },
+
+  // --- Szkoła biblijna KUL ---
+  {
+    id: 'wrobel-witczyk',
+    name: 'ks. prof. Mirosław Wróbel & ks. prof. Henryk Witczyk',
+    initials: 'WW',
+    role: 'Bibliści · Szkoła Biblijna KUL',
+    project: 'Instytut Nauk Biblijnych KUL',
+    focusWork: 'Biblia Aramejska · KUL',
+    description:
+      'Czołowi polscy bibliści KUL (m.in. autorzy przekładu Biblii Aramejskiej oraz członkowie Papieskiej Komisji Biblijnej). Wyjaśniają teologię Nowego Testamentu, judaizm biblijny i egzegezę.',
+    tags: ['Biblia Aramejska', 'Egzegeza KUL', 'Teologia biblijna'],
+    categories: ['biblisci', 'teologia'],
+    youtubeUrl:
+      'https://www.youtube.com/results?search_query=ks.+Miros%C5%82aw+Wr%C3%B3bel+ks.+Henryk+Witczyk+Biblia+KUL',
+    youtubeLabel: 'Wykłady na YouTube',
+    accentBg: 'from-emerald-700 to-green-800',
+    accentText: 'text-emerald-700 dark:text-emerald-300',
+  },
+
+  // --- Nauka, Filozofia i Apologetyka ---
+  {
+    id: 'michal-heller',
+    name: 'ks. prof. Michał Heller & Copernicus Center',
+    initials: 'MH',
+    role: 'Kosmolog · Filozof · Teolog (Nagroda Templetona)',
+    project: 'Copernicus Center',
+    focusWork: 'Nauka, Kosmologia i Teologia',
+    description:
+      'Światowej sławy kosmolog i teolog oraz założone przez niego Centrum Kopernika. Czołowe polskie miejsce dialogu między fizyką, kosmologią i teorią ewolucji a filozofią i wiarą.',
+    tags: ['Nauka a wiara', 'Kosmologia', 'Teologia stworzenia'],
+    categories: ['nauka_filozofia', 'teologia'],
+    youtubeUrl: 'https://www.youtube.com/@CopernicusCenter',
+    secondaryUrl: 'https://copernicuscenter.edu.pl',
+    secondaryLabel: 'copernicuscenter.edu.pl',
+    accentBg: 'from-indigo-700 to-slate-800',
+    accentText: 'text-indigo-700 dark:text-indigo-300',
+  },
+  {
+    id: 'krzysztof-meissner',
+    name: 'prof. Krzysztof Meissner',
+    initials: 'KM',
+    role: 'Fizyk teoretyczny (UW)',
+    project: 'Profesor Krzysztof A. Meissner',
+    focusWork: 'Fizyka a wiara w Stwórcę',
+    description:
+      'Wybitny fizyk teoretyczny i popularyzator nauki. W przystępnych wykładach ukazuje racjonalność praw przyrody, kosmologię oraz głęboką zgodność rzetelnej nauki z wiarą w Boga Stwórcę.',
+    tags: ['Fizyka i wiara', 'Kosmologia', 'Rozum i Stwórca'],
+    categories: ['nauka_filozofia'],
+    youtubeUrl: 'https://www.youtube.com/@krzysztofmeissner17',
+    accentBg: 'from-blue-700 to-indigo-900',
+    accentText: 'text-blue-700 dark:text-blue-300',
+  },
+  {
+    id: 'wojtysiak-artemiuk',
+    name: 'prof. Jacek Wojtysiak & ks. dr hab. Przemysław Artemiuk',
+    initials: 'WA',
+    role: 'Filozofia Boga · Teologia fundamentalna · Apologetyka',
+    project: 'Bóg na logikę & Nowa apologetyka',
+    focusWork: 'Filozofia Boga i Apologetyka',
+    description:
+      'Filozof z KUL (autor „Bóg na logikę”) oraz teolog fundamentalny UKSW. Odpowiadają na współczesne pytania o istnienie Boga, racjonalność wiary i historyczność Zmartwychwstania.',
+    tags: ['Bóg na logikę', 'Apologetyka', 'Teologia fundamentalna'],
+    categories: ['nauka_filozofia', 'teologia'],
+    youtubeUrl:
+      'https://www.youtube.com/results?search_query=prof.+Jacek+Wojtysiak+ks.+Przemys%C5%82aw+Artemiuk+apologetyka+filozofia+Boga',
+    youtubeLabel: 'Wykłady na YouTube',
+    secondaryUrl: 'https://www.youtube.com/@PerspektywyWiary',
+    secondaryLabel: 'Perspektywy Wiary',
+    accentBg: 'from-teal-700 to-cyan-800',
+    accentText: 'text-teal-700 dark:text-cyan-300',
   },
 ];
 
@@ -230,11 +463,38 @@ interface FilterDef {
 }
 
 const FILTERS: FilterDef[] = [
-  { id: 'all', label: 'Wszyscy', shortLabel: 'Wszyscy' },
+  { id: 'all', label: 'Wszystkie', shortLabel: 'Wszystkie' },
   { id: 'kaznodzieje', label: 'Kaznodzieje', shortLabel: 'Kaznodzieje' },
   { id: 'biblisci', label: 'Bibliści', shortLabel: 'Bibliści' },
-  { id: 'teologia', label: 'Teologia', shortLabel: 'Teologia' },
+  { id: 'katechizm', label: 'Katechizm (KKK)', shortLabel: 'KKK' },
+  { id: 'teologia', label: 'Teologia & Dzieła', shortLabel: 'Teologia' },
+  { id: 'patrystyka', label: 'Patrystyka & Historia', shortLabel: 'Patrystyka' },
+  { id: 'nauka_filozofia', label: 'Nauka, Filozofia & Apologetyka', shortLabel: 'Nauka i Filozofia' },
   { id: 'duchowosc', label: 'Duchowość & Lectio Divina', shortLabel: 'Duchowość' },
+];
+
+const PRIMARY_SOURCES = [
+  {
+    title: 'Katechizm Kościoła Katolickiego (KKK)',
+    subtitle: 'Pełny tekst polski online',
+    desc: 'Cztery części oficjalnego wykładu wiary: Wyznanie wiary, Celebracja misterium (sakramenty), Życie w Chrystusie oraz Modlitwa chrześcijańska.',
+    url: 'https://www.katechizm.opoka.org.pl',
+    linkLabel: 'katechizm.opoka.org.pl',
+  },
+  {
+    title: 'Stolica Apostolska i Sobór Watykański II',
+    subtitle: 'Dokumenty Magisterium',
+    desc: 'Encykliki papieskie, konstytucje dogmatyczne i duszpasterskie Soboru Watykańskiego II oraz dokumenty nauczania Kościoła.',
+    url: 'https://www.vatican.va',
+    linkLabel: 'vatican.va',
+  },
+  {
+    title: 'Biblia Tysiąclecia online',
+    subtitle: 'Pełny polski przekład Pisma Świętego',
+    desc: 'Klasyczne wydanie Starego i Nowego Testamentu z przypisami i odnośnikami do szybkiego sprawdzania cytatów w wykładach.',
+    url: 'https://biblia.deon.pl',
+    linkLabel: 'biblia.deon.pl',
+  },
 ];
 
 interface Props {
@@ -258,7 +518,10 @@ export const PolecaneSlowoView: React.FC<Props> = ({
       all: RECOMMENDED_SPEAKERS.length,
       kaznodzieje: 0,
       biblisci: 0,
+      katechizm: 0,
       teologia: 0,
+      patrystyka: 0,
+      nauka_filozofia: 0,
       duchowosc: 0,
     };
     RECOMMENDED_SPEAKERS.forEach((sp) => {
@@ -280,6 +543,7 @@ export const PolecaneSlowoView: React.FC<Props> = ({
         sp.name,
         sp.role,
         sp.project,
+        sp.focusWork || '',
         sp.description,
         ...sp.tags,
       ]
@@ -302,23 +566,23 @@ export const PolecaneSlowoView: React.FC<Props> = ({
             </div>
 
             <h1 className="font-heading-cinzel text-2xl sm:text-3xl lg:text-4xl font-bold text-[var(--c-text)] leading-tight">
-              Kaznodzieje, bibliści i teolodzy
+              Kaznodzieje, bibliści, teolodzy i specjaliści
             </h1>
 
             <p className="text-sm sm:text-base text-[var(--c-text-soft)] leading-relaxed max-w-2xl">
-              Starannie dobrany przegląd sprawdzonych polskich autorów, którzy z głębią,
-              wiernością Tradycji i jasnością komentują Pismo Święte, liturgię oraz teologię —
-              od codziennych homilii po akademicką egzegezę.
+              Przekrojowy przewodnik po sprawdzonych polskich autorach i ośrodkach
+              komentujących Pismo Święte, <strong>Katechizm Kościoła Katolickiego (KKK)</strong>,
+              dogmatykę, Sumę Teologiczną, patrystykę oraz dialog nauki, filozofii i wiary.
             </p>
 
             <div className="pt-1 flex flex-wrap items-center gap-2.5 text-xs font-semibold text-[var(--c-text-soft)]">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--c-bg)] border border-[var(--c-border)]">
                 <Mic className="w-3.5 h-3.5 text-[var(--c-accent)]" />
-                {RECOMMENDED_SPEAKERS.length} polecanych głosów
+                {RECOMMENDED_SPEAKERS.length} polecanych głosów i ośrodków
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--c-bg)] border border-[var(--c-border)]">
                 <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                Biblia · Egzegeza · Teologia · Lectio Divina
+                Biblia · Katechizm (KKK) · Dogmatyka · Patrystyka · Nauka i Wiara
               </span>
             </div>
 
@@ -336,7 +600,7 @@ export const PolecaneSlowoView: React.FC<Props> = ({
             <div className="rounded-2xl overflow-hidden border border-[var(--c-border)] shadow-md bg-[#1b140d]">
               <img
                 src={polecaneSlowoImg}
-                alt="Polecane — Kaznodzieje i bibliści komentujący Biblię i teologię"
+                alt="Polecane — Kaznodzieje, bibliści, teolodzy i specjaliści"
                 className="w-full h-auto block object-cover aspect-[16/9]"
               />
             </div>
@@ -346,8 +610,12 @@ export const PolecaneSlowoView: React.FC<Props> = ({
 
       {/* Filter & Search bar */}
       <section className="rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)] p-3.5 sm:p-4 shadow-xs space-y-3">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist" aria-label="Filtruj kategorię">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div
+            className="flex flex-wrap items-center gap-1.5 sm:gap-2"
+            role="tablist"
+            aria-label="Filtruj dyscyplinę"
+          >
             {FILTERS.map((f) => {
               const active = activeCategory === f.id;
               return (
@@ -379,14 +647,14 @@ export const PolecaneSlowoView: React.FC<Props> = ({
             })}
           </div>
 
-          <div className="relative w-full md:w-72 shrink-0">
+          <div className="relative w-full lg:w-72 shrink-0">
             <Search className="w-4 h-4 text-[var(--c-text-soft)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Szukaj kaznodziei, biblisty lub tematu…"
-              aria-label="Szukaj kaznodziei, biblisty lub tematu"
+              placeholder="Szukaj autora, KKK, dzieła lub tematu…"
+              aria-label="Szukaj autora, KKK, dzieła lub tematu"
               className="w-full pl-9 pr-8 py-2 rounded-xl text-sm bg-[var(--c-bg)] border border-[var(--c-border)] text-[var(--c-text)] placeholder:text-[var(--c-text-soft)]/70 focus:outline-none focus:ring-2 focus:ring-[var(--c-accent)]/40 focus:border-[var(--c-accent)]"
             />
             {query && (
@@ -407,7 +675,7 @@ export const PolecaneSlowoView: React.FC<Props> = ({
       {filteredSpeakers.length === 0 ? (
         <div className="rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)] p-8 text-center space-y-3">
           <p className="text-sm sm:text-base font-semibold text-[var(--c-text)]">
-            Nie znaleziono autorów pasujących do wyszukiwania.
+            Nie znaleziono autorów ani ośrodków pasujących do wyszukiwania.
           </p>
           <button
             type="button"
@@ -448,6 +716,14 @@ export const PolecaneSlowoView: React.FC<Props> = ({
                     </p>
                   </div>
                 </div>
+
+                {/* Focus work badge */}
+                {sp.focusWork && (
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--c-accent-soft)]/70 border border-[var(--c-accent)]/20 text-[11px] font-bold text-[var(--c-accent)]">
+                    <BookMarked className="w-3 h-3 shrink-0" />
+                    <span>{sp.focusWork}</span>
+                  </div>
+                )}
 
                 {/* Description */}
                 <p className="text-sm text-[var(--c-text-soft)] leading-relaxed">
@@ -508,9 +784,50 @@ export const PolecaneSlowoView: React.FC<Props> = ({
         </section>
       )}
 
+      {/* Primary theological texts online */}
+      <section className="rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)] p-5 sm:p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <ScrollText className="w-4 h-4 text-[var(--c-accent)]" />
+          <h2 className="font-heading-cinzel text-base sm:text-lg font-bold text-[var(--c-text)]">
+            Źródła i teksty podstawowe online
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {PRIMARY_SOURCES.map((src) => (
+            <a
+              key={src.url}
+              href={src.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group p-4 rounded-xl bg-[var(--c-bg)] border border-[var(--c-border)] hover:border-[var(--c-accent)] transition-colors flex flex-col justify-between gap-3"
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="text-sm font-bold text-[var(--c-text)] leading-snug">
+                    {src.title}
+                  </h3>
+                  <ExternalLink className="w-3.5 h-3.5 text-[var(--c-text-soft)] group-hover:text-[var(--c-accent)] shrink-0 mt-0.5" />
+                </div>
+                <p className="text-[11px] font-semibold text-[var(--c-accent)]">
+                  {src.subtitle}
+                </p>
+                <p className="text-xs text-[var(--c-text-soft)] leading-relaxed">
+                  {src.desc}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--c-text)] group-hover:text-[var(--c-accent)]">
+                <Globe className="w-3.5 h-3.5" />
+                {src.linkLabel}
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+
       {/* Subtle note about external links */}
       <p className="text-xs text-[var(--c-text-soft)] text-center leading-relaxed px-2">
-        Odnośniki prowadzą do oficjalnych kanałów YouTube i stron źródłowych autorów.
+        Odnośniki prowadzą do oficjalnych kanałów YouTube i stron źródłowych autorów oraz instytucji.
         Zestawienie ma charakter wyłącznie edukacyjno-formacyjny.
       </p>
 

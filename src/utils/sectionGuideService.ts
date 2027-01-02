@@ -145,19 +145,23 @@ Użyj menu wyboru roku, aby przejść przez wieloletni cykl biblijny lub pobierz
 
   polecane_slowo: {
     id: 'polecane_slowo',
-    sectionName: 'Polecane • Kaznodzieje i Bibliści',
-    title: 'Przewodnik po sekcji Polecane — kaznodzieje, bibliści i teolodzy',
-    subtitle: 'Zestawienie sprawdzonych głosów komentujących Biblię, liturgię i teologię',
+    sectionName: 'Polecane • Kaznodzieje, Bibliści i Teolodzy',
+    title: 'Przewodnik po sekcji Polecane — Biblia, KKK, teologia i nauka',
+    subtitle: '24 sprawdzone głosy i ośrodki komentujące Pismo Święte, Katechizm (KKK), patrystykę i filozofię',
     badge: 'Kaznodzieje & Bibliści',
     script: `Witaj w sekcji Polecane w kategorii Słowo i Czytania.
 
-Zebraliśmy tutaj sprawdzonych polskich kaznodziejów, biblistów oraz teologów, którzy w przystępny i rzetelny sposób komentują Pismo Święte, liturgię i duchowość chrześcijańską.
+Zebraliśmy tutaj dwadzieścia cztery sprawdzone polskie głosy i ośrodki: kaznodziejów, biblistów, teologów dogmatycznych, patrologów oraz specjalistów podejmujących dialog między nauką a wiarą.
 
-Na początku zestawienia znajdziesz ojca Adama Szustaka, twórcę kanału Langusta na Palmie oraz zintegrowanego z naszym portalem planu czytania Biblii, ojca Remigiusza Recława ze wspólnoty Mocni w Duchu oraz hebraistę i biblistę doktora habilitowanego Marcina Majewskiego.
+Znajdziesz tu między innymi ojca Adama Szustaka z Langusty na Palmie, ojca Remigiusza Recława ze wspólnoty Mocni w Duchu oraz biblistów: doktora habilitowanego Marcina Majewskiego, księdza Wojciecha Węgrzyniaka, profesora Waldemara Chrostowskiego, profesora Mariusza Rosika oraz szkołę biblijną KUL z księdzem Mirosławem Wróblem i księdzem Henrykiem Witczykiem.
 
-Obok nich czekają wykłady i komentarze księdza Wojciecha Węgrzyniaka, profesora Waldemara Chrostowskiego, profesora Mariusza Rosika, ojca Tomasza Nowaka, księdza Krzysztofa Porosło, księdza Krzysztofa Wonsa z krakowskiego Centrum Formacji Duchowej, ojca Michała Legana, kardynała Grzegorza Rysia oraz ojca profesora Jacka Salija.
+Osobną grupę tworzą komentarze do Katechizmu Kościoła Katolickiego, w tym seria Prawie Morały numer po numerze, cykl Fundamenty Wiary Telewizji Misericordia oraz konferencje Opactwa Benedyktynów w Tyńcu.
 
-Możesz filtrować listę według kategorii — Kaznodzieje, Bibliści, Teologia lub Duchowość — oraz wyszukiwać konkretne osoby i tematy. Życzymy owocnego spotkania ze Słowem!`
+Dla pogłębienia dzieł teologicznych i historii Kościoła polecamy księdza Grzegorza Strzelczyka, Instytut Tomistyczny i ojca Tomasza Gałuszkę, księdza Roberta Woźniaka, ojca Jarosława Kupczaka, ojca Jacka Salija oraz patrologów: księdza Marka Starowieyskiego i księdza Józefa Naumowicza.
+
+W dziale nauki, filozofii i apologetyki czekają wykłady księdza profesora Michała Hellera i Copernicus Center, profesora Krzysztofa Meissnera, profesora Jacka Wojtysiaka i księdza Przemysława Artemiuka.
+
+Na dole strony znajdziesz także bezpośrednie odnośniki do pełnych tekstów źródłowych online: Katechizmu Kościoła Katolickiego, dokumentów Stolicy Apostolskiej oraz Biblii Tysiąclecia. Życzymy owocnego spotkania ze Słowem i mądrością Kościoła!`
   },
 
   histada: {

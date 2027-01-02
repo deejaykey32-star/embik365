@@ -124,10 +124,10 @@ export const SECTIONS: SectionMeta[] = [
   {
     id: 'polecane_slowo',
     name: 'Polecane',
-    shortTitle: 'Polecane · Kaznodzieje i Bibliści',
-    subtitle: 'Kaznodzieje, bibliści i teolodzy komentujący Biblię i teologię',
+    shortTitle: 'Polecane · Kaznodzieje, Bibliści i Teolodzy',
+    subtitle: 'Biblia, Katechizm (KKK), dogmatyka, patrystyka, tomizm oraz nauka i wiara',
     type: 'info',
-    description: 'Zestawienie polecanych polskich kaznodziejów, biblistów i teologów komentujących Pismo Święte: m.in. o. Adam Szustak OP, o. Remigiusz Recław SJ, dr hab. Marcin Majewski, ks. Wojciech Węgrzyniak, ks. Waldemar Chrostowski, ks. Mariusz Rosik i inni.',
+    description: '24 polecanych polskich kaznodziejów, biblistów, teologów i ośrodków komentujących Pismo Święte, Katechizm Kościoła Katolickiego (KKK), Sumę Teologiczną, Ojców Kościoła oraz dialog nauki i wiary (m.in. o. Adam Szustak OP, o. Remi Recław SJ, dr hab. Marcin Majewski, ks. Grzegorz Strzelczyk, ks. Marek Starowieyski, ks. Michał Heller, prof. Krzysztof Meissner, Instytut Tomistyczny, Opactwo w Tyńcu).',
     badge: 'Kaznodzieje & Bibliści',
     icon: 'GraduationCap',
     accentColor: '#b45309', // amber-700

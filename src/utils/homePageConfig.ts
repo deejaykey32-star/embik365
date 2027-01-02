@@ -182,11 +182,11 @@ export const DEFAULT_HOME_PAGE_CONFIG: HomePageConfig = {
     {
       id: 'polecane_slowo',
       name: 'Polecane',
-      badge: 'Kaznodzieje & Bibliści',
-      shortDesc: 'Sprawdzone głosy komentujące Biblię i teologię: o. Adam Szustak OP, o. Remigiusz Recław SJ, dr hab. Marcin Majewski i inni.',
-      fullDesc: 'Zestawienie polecanych polskich kaznodziejów, biblistów i teologów komentujących Pismo Święte, liturgię i duchowość: m.in. o. Adam Szustak OP, o. Remigiusz „Remi” Recław SJ, dr hab. Marcin Majewski, ks. dr hab. Wojciech Węgrzyniak, ks. prof. Waldemar Chrostowski, ks. prof. Mariusz Rosik, o. Tomasz Nowak OP, ks. Krzysztof Porosło i inni.',
+      badge: 'Kaznodzieje, Bibliści & KKK',
+      shortDesc: '24 sprawdzone głosy: Biblia, Katechizm Kościoła Katolickiego (KKK), dogmatyka, patrystyka, tomizm oraz nauka i wiara.',
+      fullDesc: 'Przekrojowy przewodnik po 24 polskich kaznodziejach, biblistach, teologach i ośrodkach komentujących Pismo Święte, Katechizm Kościoła Katolickiego (KKK), Sumę Teologiczną, Ojców Kościoła oraz relację nauki i wiary: o. Adam Szustak OP, o. Remi Recław SJ, dr hab. Marcin Majewski, ks. Grzegorz Strzelczyk, ks. Marek Starowieyski, ks. Michał Heller, prof. Krzysztof Meissner, Instytut Tomistyczny, Opactwo w Tyńcu i inni.',
       imageUrl: polecaneSlowoImg,
-      imageAlt: 'Polecane — Kaznodzieje i bibliści komentujący Biblię i teologię',
+      imageAlt: 'Polecane — Kaznodzieje, bibliści, teolodzy i komentarze do KKK',
       color: '#b45309',
       bgGradient: 'from-amber-950/20 via-emerald-950/10 to-transparent',
       hidden: false
