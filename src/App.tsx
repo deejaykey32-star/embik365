@@ -49,6 +49,20 @@ import { Sparkles, X, ExternalLink, Compass } from 'lucide-react';
 
 import { parseUrlRoute, updateBrowserUrlSlug } from './utils/slugRouter';
 import { applyRouteSeo, detectInitialLanguageFromHost } from './utils/seoManager';
+import { attachSameOriginIframeLectorBridges, clearIframePlaybackIfInactive } from './utils/iframeLectorBridge';
+import {
+  GlobalFontScale,
+  LastReadSnapshot,
+  USER_PREFS_EVENT,
+  applyGlobalFontScale,
+  getGlobalFontScale,
+  getLocalLastRead,
+  queueSaveUserPreferences,
+  recordLastRead,
+  setUserPrefsAuthFlag,
+  stepGlobalFontScale,
+  syncAndMigrateUserPreferencesWithD1,
+} from './utils/userPreferencesService';
 
 export default function App() {
   // Parse initial URL slug route
@@ -115,7 +129,25 @@ export default function App() {
     try {
       localStorage.setItem('drogowskazy_theme', themeMode);
     } catch {}
+    queueSaveUserPreferences({ themeMode });
   }, [themeMode]);
+
+  // Globalna skala czcionki całej aplikacji (100% / 112% / 125% / 140%) z zapisem w D1
+  const [fontScale, setFontScale] = useState<GlobalFontScale>(() => getGlobalFontScale());
+
+  useEffect(() => {
+    applyGlobalFontScale(fontScale, false);
+  }, [fontScale]);
+
+  const handleChangeFontScale = (nextScale: GlobalFontScale) => {
+    const applied = applyGlobalFontScale(nextScale, true);
+    setFontScale(applied);
+  };
+
+  const handleStepFontScale = (direction: 'up' | 'down') => {
+    const applied = stepGlobalFontScale(direction);
+    setFontScale(applied);
+  };
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -147,19 +179,57 @@ export default function App() {
     setIsUserProfileModalOpen(true);
   };
 
+  const [lastReadSnapshot, setLastReadSnapshot] = useState<LastReadSnapshot | null>(() => getLocalLastRead());
+
   useEffect(() => {
     let cancelled = false;
+    const applyAuthAndSync = async (state: PortalAuthState) => {
+      if (cancelled) return;
+      setUserProfile(state);
+      setUserPrefsAuthFlag(state.authenticated);
+      if (state.authenticated) {
+        const synced = await syncAndMigrateUserPreferencesWithD1();
+        if (cancelled || !synced) return;
+        if (synced.themeMode === 'light' || synced.themeMode === 'dark' || synced.themeMode === 'system') {
+          setThemeMode(synced.themeMode);
+        }
+        if (synced.fontScale) {
+          setFontScale(synced.fontScale);
+        }
+        if (synced.lastSectionId) {
+          setLastReadSnapshot({
+            sectionId: synced.lastSectionId,
+            dayNumber: synced.lastDayNumber || 1,
+            dateKey: synced.lastDateKey || '',
+            updatedAt: synced.updatedAt || '',
+          });
+        }
+      }
+    };
+
     void fetchAuthSession().then((state) => {
-      if (!cancelled) setUserProfile(state);
+      void applyAuthAndSync(state);
     });
+
     const onAuthChanged = (ev: Event) => {
       const detail = (ev as CustomEvent<PortalAuthState>).detail;
-      if (detail) setUserProfile(detail);
+      if (detail) {
+        void applyAuthAndSync(detail);
+      }
     };
+    const onPrefsUpdated = (ev: Event) => {
+      const detail = (ev as CustomEvent)?.detail;
+      if (detail?.fontScale) setFontScale(detail.fontScale);
+      const latest = getLocalLastRead();
+      if (latest) setLastReadSnapshot(latest);
+    };
+
     window.addEventListener(PORTAL_AUTH_EVENT, onAuthChanged);
+    window.addEventListener(USER_PREFS_EVENT, onPrefsUpdated);
     return () => {
       cancelled = true;
       window.removeEventListener(PORTAL_AUTH_EVENT, onAuthChanged);
+      window.removeEventListener(USER_PREFS_EVENT, onPrefsUpdated);
     };
   }, []);
 
@@ -190,6 +260,7 @@ export default function App() {
       url.searchParams.set('lang', lang);
       window.history.replaceState({}, '', url.toString());
     } catch {}
+    queueSaveUserPreferences({ language: lang });
   };
 
   // 3. Current Section & Date initialized from URL slug
@@ -677,6 +748,43 @@ export default function App() {
     }
   }, [activeSectionId]);
 
+  // Podłącz mostek lektora (Pauza + postęp czytania) do wszystkich osadzonych ramek same-origin
+  useEffect(() => {
+    clearIframePlaybackIfInactive();
+    const mainEl = document.getElementById('main-content');
+    if (!mainEl) return;
+    const cleanup = attachSameOriginIframeLectorBridges(mainEl, activeSection.name);
+    return () => {
+      cleanup();
+    };
+  }, [activeSectionId, activeSection.name]);
+
+  // Zapisuj ostatnio czytaną sekcję i dzień (do szybkiego powrotu "Kontynuuj lekturę" oraz Cloudflare D1)
+  useEffect(() => {
+    if (activeSectionId !== 'info365' && activeSectionId !== 'ustawienia') {
+      recordLastRead(activeSectionId, currentDate.dayNumber, currentDate.dateKey);
+      setLastReadSnapshot({
+        sectionId: activeSectionId,
+        dayNumber: currentDate.dayNumber,
+        dateKey: currentDate.dateKey,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+  }, [activeSectionId, currentDate.dayNumber, currentDate.dateKey]);
+
+  const showDateNavigator = [
+    'wnr365',
+    'wnr366',
+    'rhz365',
+    'nowyRHZ',
+    'biblia365',
+    'ebook_wnr',
+    'ebook_rhz',
+    'ebook_nowyrhz',
+    'ebook_biblia',
+    'bio365',
+  ].includes(activeSectionId);
+
   const pdfCounts: Record<string, number> = {};
   uploads.forEach(u => {
     pdfCounts[u.sectionId] = (pdfCounts[u.sectionId] || 0) + 1;
@@ -707,6 +815,9 @@ export default function App() {
         onOpenSettings={() => setActiveSectionId('ustawienia')}
         userProfile={userProfile}
         onOpenUserProfile={(tab) => openUserProfileModal(tab || 'login')}
+        fontScale={fontScale}
+        onStepFontScale={handleStepFontScale}
+        showDateNavigator={showDateNavigator}
       />
 
       {/* 2. Horizontal Section Tabs */}
@@ -744,6 +855,13 @@ export default function App() {
             onSetTheme={(next) => setThemeMode(next)}
             userProfile={userProfile}
             onOpenUserProfile={openUserProfileModal}
+            lastRead={lastReadSnapshot}
+            onResumeLastRead={(snap) => {
+              setActiveSectionId(snap.sectionId as SectionId);
+              if (snap.dayNumber >= 1 && snap.dayNumber <= 366) {
+                setCurrentDate(getCycleDateByDayNumber(snap.dayNumber));
+              }
+            }}
           />
         ) : activeSectionId === 'ustawienia' ? (
           <AppSettingsView

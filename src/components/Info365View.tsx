@@ -7,6 +7,8 @@ import {
   HomePageConfig
 } from '../types';
 import type { PortalAuthState } from '../utils/portalAuthService';
+import type { LastReadSnapshot } from '../utils/userPreferencesService';
+import { getSectionById } from '../data/defaultSections';
 import { 
   Compass, 
   ArrowRight, 
@@ -70,6 +72,7 @@ import { HomeYoutubePlayer } from './HomeYoutubePlayer';
 import jezusMainImg from '../pliki/jezus-main.jpg';
 import widokiMisjaImg from '../pliki/widoki-misja-main.png';
 import okladkiKompletImg from '../pliki/okładki-komplet.png';
+import portfolioDkutaImg from '../pliki/portfolio-dkuta-main.svg';
 import { AMAZON_SERIES_URL } from './KsiazkiAmazonView';
 import { getUIText, translateTextWithFreeApi } from '../utils/translationService';
 
@@ -85,6 +88,8 @@ interface Info365ViewProps {
   onSetTheme?: (next: AppTheme) => void;
   userProfile?: PortalAuthState;
   onOpenUserProfile?: (tab: 'login' | 'register') => void;
+  lastRead?: LastReadSnapshot | null;
+  onResumeLastRead?: (snapshot: LastReadSnapshot) => void;
 }
 
 export const Info365View: React.FC<Info365ViewProps> = ({
@@ -95,10 +100,12 @@ export const Info365View: React.FC<Info365ViewProps> = ({
   onOpenQrModal,
   currentLang = 'pl',
   theme = 'light',
-  onToggleTheme,
-  onSetTheme,
+  onToggleTheme: _onToggleTheme,
+  onSetTheme: _onSetTheme,
   userProfile,
-  onOpenUserProfile
+  onOpenUserProfile: _onOpenUserProfile,
+  lastRead,
+  onResumeLastRead
 }) => {
   const [config, setConfig] = useState<HomePageConfig>(() => getHomePageConfig());
   const [translatedConfig, setTranslatedConfig] = useState<HomePageConfig | null>(null);
@@ -332,102 +339,31 @@ export const Info365View: React.FC<Info365ViewProps> = ({
         </div>
       )}
 
-      {/* Pasek szybkiego dostępu nad treścią: Tryb jasny/ciemny oraz Logowanie i Rejestracja (bez RODO) */}
-      {(onSetTheme || onToggleTheme || onOpenUserProfile) && (
-        <div
-          className="mb-6 rounded-2xl border border-amber-500/35 bg-[var(--c-card)]/95 p-3 sm:p-4 shadow-md flex flex-col md:flex-row md:items-center md:justify-between gap-3"
-          role="region"
-          aria-label="Tryb wyświetlania i Konto (bez RODO)"
-        >
-          {/* Sekcja 1: Tryb jasny / ciemny */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-xs font-bold text-[var(--c-text-muted)] uppercase tracking-wide">
-              Motyw:
-            </span>
-            <div
-              role="group"
-              aria-label="Wybór trybu jasnego lub ciemnego"
-              className="inline-flex items-center rounded-xl border border-[var(--c-border-strong)] bg-[var(--c-surface)] p-1 gap-1"
+      {/* Kompaktowy pasek "Kontynuuj ostatnią lekturę" (synchronizowany z Cloudflare D1 dla zalogowanego użytkownika) */}
+      {lastRead && onResumeLastRead && (() => {
+        const resumeSec = getSectionById(lastRead.sectionId as SectionId);
+        if (!resumeSec || resumeSec.id === 'info365') return null;
+        return (
+          <div className="mb-5 rounded-2xl border border-[var(--c-accent)]/40 bg-[var(--c-card)] px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="text-[11px] font-bold uppercase tracking-wider ui-accent">
+                Kontynuuj ostatnią lekturę {userProfile?.authenticated ? '· Sync D1' : ''}
+              </div>
+              <div className="text-sm font-bold text-[var(--c-text)] truncate">
+                {resumeSec.name} · Dzień {lastRead.dayNumber}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onResumeLastRead(lastRead)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--c-accent)] text-[var(--c-accent-contrast)] text-xs font-bold shadow-xs hover:opacity-90 cursor-pointer shrink-0 transition-opacity"
             >
-              <button
-                type="button"
-                id="home-btn-theme-light"
-                onClick={() => (onSetTheme ? onSetTheme('light') : theme === 'dark' && onToggleTheme?.())}
-                aria-pressed={theme === 'light'}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  theme === 'light'
-                    ? 'bg-[var(--c-accent)] text-[var(--c-accent-contrast)] shadow-xs'
-                    : 'text-[var(--c-text-soft)] hover:bg-[var(--c-card)]'
-                }`}
-              >
-                <Sun className="w-3.5 h-3.5 shrink-0" />
-                <span>Tryb jasny</span>
-              </button>
-              <button
-                type="button"
-                id="home-btn-theme-dark"
-                onClick={() => (onSetTheme ? onSetTheme('dark') : theme !== 'dark' && onToggleTheme?.())}
-                aria-pressed={theme === 'dark'}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  theme === 'dark'
-                    ? 'bg-[var(--c-accent)] text-[var(--c-accent-contrast)] shadow-xs'
-                    : 'text-[var(--c-text-soft)] hover:bg-[var(--c-card)]'
-                }`}
-              >
-                <Moon className="w-3.5 h-3.5 shrink-0" />
-                <span>Tryb ciemny</span>
-              </button>
-            </div>
+              <span>Wznów</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
-
-          {/* Sekcja 2: Indywidualny profil (bez RODO) — Logowanie i Rejestracja */}
-          {onOpenUserProfile && (
-            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-              {userProfile?.authenticated ? (
-                <>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 text-xs font-bold">
-                    <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span>Zalogowano: {userProfile.alias}</span>
-                  </span>
-                  <button
-                    type="button"
-                    id="home-btn-profile"
-                    onClick={() => onOpenUserProfile('login')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/50 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs cursor-pointer transition-colors"
-                  >
-                    <UserCheck className="w-3.5 h-3.5 shrink-0" />
-                    <span>Mój profil</span>
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span className="text-xs font-semibold text-[var(--c-text-muted)]">
-                    Indywidualny profil (bez RODO):
-                  </span>
-                  <button
-                    type="button"
-                    id="home-btn-login"
-                    onClick={() => onOpenUserProfile('login')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--c-border-strong)] bg-[var(--c-surface)] hover:border-[var(--c-accent)] text-[var(--c-text)] text-xs font-bold shadow-xs cursor-pointer transition-colors"
-                  >
-                    <LogIn className="w-3.5 h-3.5 ui-accent shrink-0" />
-                    <span>Zaloguj się</span>
-                  </button>
-                  <button
-                    type="button"
-                    id="home-btn-register"
-                    onClick={() => onOpenUserProfile('register')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--c-accent)] text-[var(--c-accent-contrast)] hover:opacity-90 text-xs font-bold shadow-xs cursor-pointer transition-opacity"
-                  >
-                    <UserPlus className="w-3.5 h-3.5 shrink-0" />
-                    <span>Rejestracja</span>
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+        );
+      })()}
 
       {/* Centralna grafika nagłówkowa na stronie głównej: Widoki na Raj — Misja Barw i Kolorów */}
       <div className="w-full flex justify-center items-center mb-6 sm:mb-8 animate-fade-in">
@@ -754,6 +690,72 @@ export const Info365View: React.FC<Info365ViewProps> = ({
           );
         })}
       </div>
+
+      {/* ========================================================================= */}
+      {/* DEDYKOWANA SEKCJA: INNE MOJE APLIKACJE — PORTFOLIO (portfolio-dkuta.pages.dev) */}
+      {/* ========================================================================= */}
+      <section
+        aria-label="Inne moje aplikacje — Portfolio projektów"
+        className="mt-10 mb-8 rounded-3xl bg-gradient-to-br from-[#0f172a] via-[#172136] to-[#1e1b2e] border-2 border-amber-400/40 text-white p-5 sm:p-8 shadow-2xl overflow-hidden relative"
+      >
+        <div className="absolute -top-20 -right-20 w-80 h-80 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          {/* Ilustracja sekcji */}
+          <a
+            href="https://portfolio-dkuta.pages.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lg:col-span-5 block group rounded-2xl overflow-hidden border border-amber-400/35 shadow-xl bg-[#090d16]"
+            title="Otwórz portfolio innych moich aplikacji: portfolio-dkuta.pages.dev"
+          >
+            <img
+              src={portfolioDkutaImg}
+              alt="Inne moje aplikacje — Portfolio projektów (portfolio-dkuta.pages.dev)"
+              className="w-full h-auto object-cover group-hover:scale-[1.03] transition-transform duration-500"
+              loading="lazy"
+            />
+          </a>
+
+          {/* Opis i odnośnik */}
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-400/40 inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-amber-300" />
+                <span>Portfolio • portfolio-dkuta.pages.dev</span>
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                Autorskie aplikacje webowe &amp; PWA
+              </span>
+            </div>
+
+            <h3 className="text-xl sm:text-3xl font-heading-cinzel font-bold text-white leading-tight">
+              Inne moje aplikacje i projekty
+            </h3>
+
+            <p className="text-sm sm:text-base text-slate-200/95 leading-relaxed">
+              Odkryj pełny katalog moich pozostałych aplikacji webowych, narzędzi interaktywnych, projektów edukacyjnych, multimedialnych oraz rozwiązań PWA opublikowanych na Cloudflare Pages. Wszystko zebrane w jednym przejrzystym portfolio z bezpośrednim dostępem online.
+            </p>
+
+            <div className="pt-1 flex flex-wrap items-center gap-3">
+              <a
+                href="https://portfolio-dkuta.pages.dev"
+                target="_blank"
+                rel="noopener noreferrer"
+                id="home-btn-portfolio-dkuta"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-[#120c04] font-extrabold text-sm shadow-lg transition-all hover:scale-[1.02] active:scale-95"
+              >
+                <span>Zobacz inne moje aplikacje</span>
+                <ExternalLink className="w-4 h-4 shrink-0" />
+              </a>
+              <span className="text-xs font-mono text-amber-200/85 break-all">
+                portfolio-dkuta.pages.dev
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
 
 {/* ========================================================================= */}
       {/* DEDYKOWANA SEKCJA: KUP SERIĘ KSIĄŻEK „WIDOKI NA RAJ” NA AMAZON.PL          */}

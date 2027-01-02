@@ -88,14 +88,14 @@
     max-width: 100%;
   }
 
-  @media (max-width: 360px) {
-    html {
-      font-size: 14.5px;
-    }
+  /* Czytelna, wygodna baza typografii (bez zmniejszania na smartfonach) */
+  body {
+    font-size: 1rem;
+    line-height: 1.6;
   }
 
   @media (min-width: 1920px) {
-    html {
+    html:not([data-font-scale]) {
       font-size: 17px;
     }
   }

@@ -29,6 +29,7 @@ import { DigitalRosary } from './DigitalRosary';
 import { RhzPrayerGuide } from './RhzPrayerGuide';
 import { getRhzEntryForDay } from '../data/rhz365Data';
 import { playLectorSpeech, stopLectorSpeech, getLectorConfig, unlockMobileAudio, getSerialLectorState, saveSerialLectorState } from '../utils/audioLectorService';
+import { queueSaveUserPreferences } from '../utils/userPreferencesService';
 import { SectionGuidePlayerBar } from './SectionGuidePlayerBar';
 import { getQrCodeForSection, generateAndDownloadQrBadgePng } from '../utils/qrCodeService';
 import { QrImageDisplay } from './QrImageDisplay';
@@ -102,7 +103,7 @@ export const StandardReader: React.FC<Props> = ({
   React.useEffect(() => {
     const handleStateChange = (e: any) => {
       const state = e.detail?.state;
-      setIsSpeaking(state === 'playing');
+      setIsSpeaking(state === 'playing' || state === 'loading');
     };
     const handleFontChange = (e: any) => {
       if (e.detail) setFontSize(e.detail);
@@ -158,6 +159,7 @@ export const StandardReader: React.FC<Props> = ({
     try {
       localStorage.setItem('drogowskazy_reader_font_size', size);
     } catch {}
+    queueSaveUserPreferences({ readerFontSize: size });
   };
 
   const isTogglingRef = useRef(false);

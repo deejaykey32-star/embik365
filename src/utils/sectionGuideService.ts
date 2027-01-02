@@ -335,7 +335,7 @@ export function stopSectionGuideLector(): void {
 
 export function isSectionGuidePlaying(sectionId?: string): boolean {
   const state = getLectorPlaybackState();
-  if (state !== 'playing' && state !== 'paused') return false;
+  if (state !== 'playing' && state !== 'paused' && state !== 'loading') return false;
   if (!activeGuideSectionId) return false;
   if (!sectionId) return true;
   return activeGuideSectionId === sectionId;

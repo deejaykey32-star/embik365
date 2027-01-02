@@ -29,7 +29,9 @@ import {
   Flame,
   ChevronDown,
   Home,
-  X
+  X,
+  ExternalLink,
+  LayoutGrid
 } from 'lucide-react';
 import { SectionId, AdminUser, SectionMeta } from '../types';
 import { SECTIONS } from '../data/defaultSections';
@@ -322,7 +324,7 @@ export const SectionNav: React.FC<Props> = ({
       className="relative z-30 bg-[var(--c-surface)] border-b border-[var(--c-border)] transition-colors duration-300"
     >
       <div className="w-full max-w-[min(80rem,100vw)] mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 py-2">
+        <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 py-2 overflow-x-auto no-scrollbar sm:overflow-visible">
           {/* Przycisk Start (Strona główna) */}
           <button
             type="button"
@@ -397,6 +399,21 @@ export const SectionNav: React.FC<Props> = ({
               </div>
             );
           })}
+
+          {/* Przycisk z odsyłaczem do innych aplikacji (portfolio-dkuta.pages.dev) */}
+          <a
+            href="https://portfolio-dkuta.pages.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            id="nav-external-portfolio"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 min-h-10 rounded-xl text-xs sm:text-[13px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer border border-[var(--c-accent)]/50 bg-[var(--c-accent-soft)] hover:bg-[var(--c-accent)] text-[var(--c-accent)] hover:text-[var(--c-accent-contrast)]"
+            title="Otwórz portfolio innych moich aplikacji (portfolio-dkuta.pages.dev)"
+          >
+            <LayoutGrid className="w-4 h-4 shrink-0" />
+            <span className="sm:hidden">Portfolio</span>
+            <span className="hidden sm:inline">Inne aplikacje</span>
+            <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-85" />
+          </a>
         </div>
       </div>
 

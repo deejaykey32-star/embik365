@@ -164,6 +164,8 @@ export const LectorSettingsModal: React.FC<Props> = ({
       text: textToSpeak,
       config,
       overrideLang: config.lang,
+      title: 'Próba głosu lektora',
+      sectionName: 'Ustawienia lektora',
       onStart: () => setIsPlayingTest(true),
       onEnd: () => {
         setIsPlayingTest(false);

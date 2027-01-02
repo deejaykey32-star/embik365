@@ -37,6 +37,8 @@ import {
   unlockMobileAudio,
   getLectorPlaybackState 
 } from '../utils/audioLectorService';
+import { fetchSectionD1State, toggleSectionD1Progress } from '../utils/sectionD1Service';
+import { PORTAL_AUTH_EVENT } from '../utils/portalAuthService';
 
 interface Props {
   theme?: 'light' | 'dark';
@@ -462,20 +464,71 @@ export const PetlaTrzechSanktuariowSubsection: React.FC<Props> = ({ theme = 'lig
     }
   });
 
+  // Synchronizacja postępu Pętli Trzech Sanktuariów z Cloudflare D1 dla zalogowanego użytkownika
+  useEffect(() => {
+    let cancelled = false;
+    const loadFromD1 = async () => {
+      try {
+        const res = await fetchSectionD1State('peligrim365');
+        if (cancelled || !res.authenticated) return;
+        const d1Days: number[] = [];
+        const d1Checks: Record<string, boolean> = {};
+        for (const [key, entry] of Object.entries(res.progress || {})) {
+          if (!entry.isCompleted) continue;
+          if (key.startsWith('petla:day:')) {
+            const num = parseInt(key.slice('petla:day:'.length), 10);
+            if (Number.isFinite(num) && num >= 1) d1Days.push(num);
+          } else if (key.startsWith('petla:check:')) {
+            d1Checks[key.slice('petla:check:'.length)] = true;
+          }
+        }
+        if (d1Days.length > 0) {
+          setCompletedDays(Array.from(new Set(d1Days)).sort((a, b) => a - b));
+        }
+        if (Object.keys(d1Checks).length > 0) {
+          setCheckedList(d1Checks);
+        }
+      } catch {
+        // ignore offline errors
+      }
+    };
+    void loadFromD1();
+    const onAuth = () => { void loadFromD1(); };
+    window.addEventListener(PORTAL_AUTH_EVENT, onAuth);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(PORTAL_AUTH_EVENT, onAuth);
+    };
+  }, []);
+
   const toggleCheck = (id: string) => {
+    const nextVal = !checkedList[id];
     setCheckedList(prev => {
-      const updated = { ...prev, [id]: !prev[id] };
+      const updated = { ...prev, [id]: nextVal };
       try { localStorage.setItem('petla_checklist', JSON.stringify(updated)); } catch {}
       return updated;
     });
+    void toggleSectionD1Progress({
+      sectionId: 'peligrim365',
+      itemKey: `petla:check:${id}`,
+      label: `Pętla · Przygotowanie (${id})`,
+      isCompleted: nextVal
+    }).catch(() => {});
   };
 
   const toggleDayCompleted = (dayNum: number) => {
+    const nextCompleted = !completedDays.includes(dayNum);
     setCompletedDays(prev => {
-      const updated = prev.includes(dayNum) ? prev.filter(n => n !== dayNum) : [...prev, dayNum];
+      const updated = nextCompleted ? [...prev, dayNum] : prev.filter(n => n !== dayNum);
       try { localStorage.setItem('petla_completed_days', JSON.stringify(updated)); } catch {}
       return updated;
     });
+    void toggleSectionD1Progress({
+      sectionId: 'peligrim365',
+      itemKey: `petla:day:${dayNum}`,
+      label: `Pętla Trzech Sanktuariów · Dzień ${dayNum}`,
+      isCompleted: nextCompleted
+    }).catch(() => {});
   };
 
   // Sync lector state listener

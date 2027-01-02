@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 
 import { RhzDayEntry } from '../data/rhz365Data';
+import { queueSaveUserPreferences, USER_PREFS_EVENT } from '../utils/userPreferencesService';
 
 interface DigitalRosaryProps {
   mysteryTitle?: string;
@@ -59,8 +60,27 @@ export const DigitalRosary: React.FC<DigitalRosaryProps> = ({
     try {
       localStorage.setItem('rhz365_rosary_variant', variant);
     } catch {}
+    queueSaveUserPreferences({ rosaryVariant: variant });
     setActiveStep(0); // reset to cross when switching models
   };
+
+  useEffect(() => {
+    const onPrefs = (ev: Event) => {
+      const next = (ev as CustomEvent)?.detail?.rosaryVariant as RosaryVariant | undefined;
+      if (
+        next &&
+        [
+          'full_50_rgba', 'full_50_cmyk',
+          'line_13_rgba', 'line_13_cmyk',
+          'circle_13_rgba', 'circle_13_cmyk'
+        ].includes(next)
+      ) {
+        setActiveVariant(next);
+      }
+    };
+    window.addEventListener(USER_PREFS_EVENT, onPrefs);
+    return () => window.removeEventListener(USER_PREFS_EVENT, onPrefs);
+  }, []);
 
   // 2. Active step tracking
   const [activeStep, setActiveStep] = useState<number>(0);

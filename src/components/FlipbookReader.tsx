@@ -32,6 +32,7 @@ import { getWnrPdfPage } from '../data/wnrPdfPagesData';
 import { getBibliaEntryForDayAndYear, getBibliaFourYearsForDay } from '../data/biblia365Data';
 import { cleanBibliaContentForSpeech } from '../utils/bibliaSpeech';
 import { playLectorSpeech, stopLectorSpeech, getLectorConfig, unlockMobileAudio, getSerialLectorState, saveSerialLectorState } from '../utils/audioLectorService';
+import { queueSaveUserPreferences, USER_PREFS_EVENT } from '../utils/userPreferencesService';
 import { SectionGuidePlayerBar } from './SectionGuidePlayerBar';
 import { getQrCodeForSection, generateAndDownloadQrBadgePng } from '../utils/qrCodeService';
 import { QrImageDisplay } from './QrImageDisplay';
@@ -465,7 +466,7 @@ export const FlipbookReader: React.FC<Props> = ({
   useEffect(() => {
     const handleStateChange = (e: any) => {
       const state = e.detail?.state;
-      setIsSpeaking(state === 'playing');
+      setIsSpeaking(state === 'playing' || state === 'loading');
     };
     window.addEventListener('drogowskazy_lector_state_changed', handleStateChange);
     return () => window.removeEventListener('drogowskazy_lector_state_changed', handleStateChange);
@@ -532,18 +533,39 @@ export const FlipbookReader: React.FC<Props> = ({
       : null
   );
 
-  // Save current reading position and layout mode to localStorage
+  // Save current reading position and layout mode to localStorage + Cloudflare D1
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_POS_KEY, currentPageNum.toString());
     } catch {}
-  }, [currentPageNum, STORAGE_POS_KEY]);
+    queueSaveUserPreferences({ flipbookPositions: { [section.id]: currentPageNum } });
+  }, [currentPageNum, STORAGE_POS_KEY, section.id]);
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_LAYOUT_KEY, layoutMode);
     } catch {}
+    queueSaveUserPreferences({ flipbookLayout: layoutMode });
   }, [layoutMode]);
+
+  useEffect(() => {
+    const onPrefs = (ev: Event) => {
+      const detail = (ev as CustomEvent)?.detail;
+      if (!detail) return;
+      if (detail.flipbookLayout === 'single' || detail.flipbookLayout === 'spread') {
+        setLayoutMode(detail.flipbookLayout);
+      }
+      if (Array.isArray(detail.bookmarks)) {
+        setBookmarkedDays(detail.bookmarks);
+      }
+      const pos = detail.flipbookPositions?.[section.id];
+      if (typeof pos === 'number' && pos >= 1 && pos <= 1460) {
+        setCurrentPageNum(pos);
+      }
+    };
+    window.addEventListener(USER_PREFS_EVENT, onPrefs);
+    return () => window.removeEventListener(USER_PREFS_EVENT, onPrefs);
+  }, [section.id]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchStartX(e.targetTouches[0].clientX);
@@ -697,7 +719,7 @@ export const FlipbookReader: React.FC<Props> = ({
       text: textToSpeak,
       config: lectorCfg,
       overrideLang: currentLang,
-      title: entry.title,
+      title: singlePageData.title || entry.title,
       sectionName: section.name,
       artworkUrl: section.imageUrl,
       onStart: () => {
@@ -852,6 +874,7 @@ export const FlipbookReader: React.FC<Props> = ({
     try {
       localStorage.setItem('drogowskazy_bookmarks', JSON.stringify(updated));
     } catch {}
+    queueSaveUserPreferences({ bookmarks: updated });
   };
 
   // Theme styling

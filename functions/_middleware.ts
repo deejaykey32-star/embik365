@@ -108,6 +108,78 @@ const ROUTE_META: Record<string, RouteMeta> = {
     enTitle: 'Visual Art & Interactive 3D Models — Hourglass, Pyramids & Network | Views of Paradise',
     enDesc: 'Interactive 3D visualizations, hourglass simulations, double pyramid models, and symbolic artwork.',
   },
+  '/langusta-plan': {
+    plTitle: 'Langusta Plan — Słowo i Langusta • 9 planów czytania Biblii | Widoki na Raj',
+    plDesc: '9 planów czytania Pisma Świętego z nagraniami o. Adama Szustaka OP, synchronizowaną transkrypcją z podziałem na rozdział i komentarz oraz zapisem w Cloudflare D1.',
+    enTitle: 'Langusta Plan — Bible Reading Plans & Synchronized Audio | Views of Paradise',
+    enDesc: 'Structured Bible reading plans with synchronized audio, chapter and commentary transcript blocks, and Cloudflare D1 progress tracking.',
+  },
+  '/biblia365plan': {
+    plTitle: 'Biblia 365 Plan — Roczny plan czytania Pisma Świętego z lektorem AI | Widoki na Raj',
+    plDesc: 'Kompleksowy plan lektury Biblii dzień po dniu z komentarzem hebrajsko-greckim, kontekstem historycznym i lektorem AI.',
+    enTitle: 'Biblia 365 Plan — Annual Scripture Reading Plan with AI Narrator | Views of Paradise',
+    enDesc: 'Comprehensive daily Bible reading plan with Hebrew-Greek commentary, historical context, and AI narration.',
+  },
+  '/szlaki-biblijne': {
+    plTitle: 'Szlaki Biblijne — Atlasy, makiety 3D i studium Pisma Świętego | Widoki na Raj',
+    plDesc: '11 modułów i 100 opracowań: Ziemia Obiecana, Mojżesz i Jozue, Śladami Jezusa, 20 map historii zbawienia, 12 makiet 3D i encyklopedia biblijna.',
+    enTitle: 'Biblical Trails — Interactive Atlases, 3D Models & Scripture Study | Views of Paradise',
+    enDesc: '11 interactive study modules with biblical maps, 3D models, genealogies, encyclopedia, and Gospel synopsis.',
+  },
+  '/liturgia-online': {
+    plTitle: 'Liturgia Online — Transmisje Mszy Świętych i nabożeństw na żywo | Widoki na Raj',
+    plDesc: 'Zweryfikowany katalog transmisji Mszy Świętych online oraz 6 kategorii nabożeństw na żywo (Adoracja 24/7, Koronka, Różaniec, Apel Jasnogórski).',
+    enTitle: 'Online Liturgy — Live Holy Mass & Devotions Directory | Views of Paradise',
+    enDesc: 'Verified directory of live Holy Mass broadcasts and 24/7 online devotions.',
+  },
+  '/spowiedz': {
+    plTitle: 'Spowiedź — Szyfrowany Rachunek Sumienia (AES-256) i przygotowanie | Widoki na Raj',
+    plDesc: 'Prywatny, lokalnie szyfrowany rachunek sumienia (AES-256) w oparciu o KKK i nauczanie Kościoła z darmowym lektorem TTS.',
+    enTitle: 'Confession — Local AES-256 Encrypted Examination of Conscience | Views of Paradise',
+    enDesc: 'Private locally encrypted examination of conscience based on the Catechism with built-in TTS audio.',
+  },
+  '/pompejanka': {
+    plTitle: 'Pompejanka — 54-dniowa Nowenna Pompejańska z kalendarzem postępów | Widoki na Raj',
+    plDesc: 'Pełny przewodnik po 54-dniowej Nowennie Pompejańskiej (27 dni błagalnej i 27 dni dziękczynnej), wszystkie części Różańca i Tajemnice Ciszy 33 min.',
+    enTitle: 'Pompeii Novena — 54-Day Rosary Guide & Progress Tracker | Views of Paradise',
+    enDesc: 'Complete 54-day Pompeii Novena prayer guide with all Rosary mysteries, 33-minute Silence contemplation, and progress tracking.',
+  },
+  '/swiatynia': {
+    plTitle: 'Świątynia 3D — Makiety Świątyni Salomona i Nowego Jeruzalem | Widoki na Raj',
+    plDesc: 'Interaktywne makiety 2D i 3D Świątyni Salomona oraz Nowego Jeruzalem z analizą wymiarów biblijnych i rzutów.',
+    enTitle: 'Temple 3D — Solomon Temple & New Jerusalem Interactive Models | Views of Paradise',
+    enDesc: 'Interactive 2D/3D architectural models of Solomon Temple and the New Jerusalem with biblical dimensions.',
+  },
+  '/widoki': {
+    plTitle: 'Widoki Peligrim365 — Droga przez Słowo na 365 dni | Widoki na Raj',
+    plDesc: '365 dni pielgrzymowania od jutrzni do komplety z filmem dnia, mapą i biblioteką materiałów.',
+    enTitle: 'Widoki Peligrim365 — 365-Day Word & Pilgrimage Rhythm | Views of Paradise',
+    enDesc: '365-day pilgrimage rhythm from morning to night prayer with daily reflection videos and maps.',
+  },
+  '/portal-embik365': {
+    plTitle: 'Portal eMBiK365 — Przestrzeń Spotkania i Siedem Barw Misji | Widoki na Raj',
+    plDesc: 'Manifest Przestrzeni Spotkania, Siedem Barw Misji i architektura Privacy by Design zgodna z RODO.',
+    enTitle: 'eMBiK365 Portal — Space of Encounter & Privacy by Design | Views of Paradise',
+    enDesc: 'The Seven Colors of Mission manifesto and GDPR-first Privacy by Design community architecture.',
+  },
+  '/alexplayer': {
+    plTitle: 'Widoki & Alex Player — Muzyka i nagrania YouTube z tekstem | Widoki na Raj',
+    plDesc: 'Odtwarzacz nagrań muzycznych, pieśni i materiałów YouTube z zsynchronizowanym tekstem.',
+    enTitle: 'Widoki & Alex Player — Music & Synchronized Lyrics Player | Views of Paradise',
+    enDesc: 'Music and video player with synchronized lyrics from the Views of Paradise ecosystem.',
+  },
+  '/bio365': {
+    plTitle: 'Bio365 — Świadectwo i biografia w cyklu 365 dni (Flipbook) | Widoki na Raj',
+    plDesc: 'Autorskie świadectwo i wspomnienia w 365-dniowym formacie książki flipbook z lektorem AI.',
+    enTitle: 'Bio365 — 365-Day Testimony & Biography Flipbook | Views of Paradise',
+    enDesc: 'Personal testimony and reflections presented as an interactive 365-day flipbook with AI narration.',
+  },
+  '/ustawienia': {
+    plTitle: 'Ustawienia, Powiększenie Czcionki i Instalacja Aplikacji PWA | Widoki na Raj',
+    plDesc: 'Dostosuj motyw, rozmiar czcionki, głos lektora AI oraz zainstaluj aplikację Droga365 (PWA, Android APK, iOS).',
+    enTitle: 'Settings, Font Size & App Installation (PWA / Android / iOS) | Views of Paradise',
+    enDesc: 'Configure theme, global font size, AI narrator voice, offline cache, and install Droga365.',
+  },
 };
 
 export const onRequest: PagesFunction = async (context) => {
@@ -174,6 +246,12 @@ export const onRequest: PagesFunction = async (context) => {
 
   newHeaders.set('Access-Control-Allow-Origin', '*');
   newHeaders.set('Access-Control-Allow-Methods', 'GET, HEAD, POST, PATCH, DELETE, OPTIONS');
+  if (!newHeaders.has('X-Content-Type-Options')) {
+    newHeaders.set('X-Content-Type-Options', 'nosniff');
+  }
+  if (!newHeaders.has('Referrer-Policy')) {
+    newHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  }
 
   const isEnDomain = hostname === 'viewsofparadise.pl';
   const isCanonicalDomain = hostname === 'widokinaraj.pl' || isEnDomain;

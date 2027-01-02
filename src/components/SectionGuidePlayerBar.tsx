@@ -54,9 +54,10 @@ export const SectionGuidePlayerBar: React.FC<Props> = ({
     };
 
     const handleLectorStateChange = () => {
-      setPlaybackState(getLectorPlaybackState());
+      const st = getLectorPlaybackState();
+      setPlaybackState(st);
       const activeId = getActiveGuideSectionId();
-      setIsPlaying(activeId === guide.id && (getLectorPlaybackState() === 'playing' || getLectorPlaybackState() === 'paused'));
+      setIsPlaying(activeId === guide.id && (st === 'playing' || st === 'paused' || st === 'loading'));
     };
 
     window.addEventListener('drogowskazy_section_guide_changed', handleGuideChange);
@@ -176,7 +177,7 @@ export const SectionGuidePlayerBar: React.FC<Props> = ({
               </span>
               {isPlaying && (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white animate-pulse">
-                  {playbackState === 'playing' ? 'ODTWARZANIE' : 'PAUZA'}
+                  {playbackState === 'loading' ? 'ŁADOWANIE' : playbackState === 'playing' ? 'ODTWARZANIE' : 'PAUZA'}
                 </span>
               )}
             </div>

@@ -1,13 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
-  Play,
-  Pause,
-  Square,
   SkipBack,
   SkipForward,
   Headphones,
   Settings,
-  X,
   Volume2,
   VolumeX,
   Radio as RadioIcon
@@ -20,6 +16,12 @@ import {
   resumeLectorSpeech,
   stopLectorSpeech,
   playLectorSpeech,
+  seekLectorSpeech,
+  seekLectorByDelta,
+  getCurrentAudioProgress,
+  AudioPlaybackProgress,
+  getActiveLectorMeta,
+  ActiveLectorMeta,
   getLectorConfig,
   getSerialLectorState,
   saveSerialLectorState,
@@ -32,12 +34,19 @@ import {
   RadioPlaybackState
 } from '../utils/radioPlaybackManager';
 import { RADIO_STATIONS } from '../utils/radioContentService';
-import { 
-  getSectionGuide, 
-  getActiveGuideSectionId, 
-  playSectionGuideLector, 
-  stopSectionGuideLector 
+import {
+  getSectionGuide,
+  getActiveGuideSectionId,
+  playSectionGuideLector,
+  stopSectionGuideLector
 } from '../utils/sectionGuideService';
+import {
+  IFRAME_PLAYBACK_EVENT,
+  IframePlaybackState,
+  getIframePlaybackState,
+  controlIframePlayback
+} from '../utils/iframeLectorBridge';
+import { UnifiedPlaybackBar } from './UnifiedPlaybackBar';
 
 interface Props {
   currentDate: CycleDate;
@@ -61,16 +70,38 @@ export const FloatingAudioPlayer: React.FC<Props> = ({
   onNavigateSection
 }) => {
   const [playbackState, setPlaybackState] = useState<LectorPlaybackState>(() => getLectorPlaybackState());
+  const [audioProgress, setAudioProgress] = useState<AudioPlaybackProgress>(() => getCurrentAudioProgress());
+  const [lectorMeta, setLectorMeta] = useState<ActiveLectorMeta>(() => getActiveLectorMeta());
   const [serialState, setSerialState] = useState<SerialLectorState>(() => getSerialLectorState());
   const [radioState, setRadioState] = useState<RadioPlaybackState>(() => globalRadioManager.getState());
   const [guideActiveId, setGuideActiveId] = useState<string | null>(() => getActiveGuideSectionId());
+  const [iframePlayback, setIframePlayback] = useState<IframePlaybackState>(() => getIframePlaybackState());
   const [isMinimized, setIsMinimized] = useState(false);
+
+  const prevActiveRef = useRef(false);
+  const prevSessionRef = useRef(0);
 
   // Sync state on custom events
   useEffect(() => {
     const handleStateChange = () => {
-      setPlaybackState(getLectorPlaybackState());
+      const nextState = getLectorPlaybackState();
+      setPlaybackState(nextState);
       setGuideActiveId(getActiveGuideSectionId());
+      setLectorMeta(getActiveLectorMeta());
+      setAudioProgress(getCurrentAudioProgress());
+    };
+    const handleProgressChange = (e: any) => {
+      if (e.detail) {
+        setAudioProgress(e.detail);
+      }
+    };
+    const handleMetaChange = (e: any) => {
+      const meta: ActiveLectorMeta = e.detail || getActiveLectorMeta();
+      setLectorMeta(meta);
+      if (meta.sessionId && meta.sessionId !== prevSessionRef.current) {
+        prevSessionRef.current = meta.sessionId;
+        setIsMinimized(false);
+      }
     };
     const handleSerialChange = (e: any) => {
       setSerialState(e.detail || getSerialLectorState());
@@ -82,27 +113,72 @@ export const FloatingAudioPlayer: React.FC<Props> = ({
       setGuideActiveId(e.detail?.sectionId || getActiveGuideSectionId());
       setPlaybackState(getLectorPlaybackState());
     };
+    const handleIframePlayback = (e: any) => {
+      const next: IframePlaybackState = e.detail || getIframePlaybackState();
+      setIframePlayback(next);
+      if (next.active && !prevActiveRef.current) {
+        setIsMinimized(false);
+      }
+    };
 
     window.addEventListener('drogowskazy_lector_state_changed', handleStateChange);
+    window.addEventListener('drogowskazy_audio_playback_progress', handleProgressChange);
+    window.addEventListener('drogowskazy_lector_meta_changed', handleMetaChange);
     window.addEventListener('drogowskazy_serial_lector_updated', handleSerialChange);
     window.addEventListener(RADIO_PLAYBACK_EVENT_NAME, handleRadioChange);
     window.addEventListener('drogowskazy_section_guide_changed', handleGuideChange);
+    window.addEventListener(IFRAME_PLAYBACK_EVENT, handleIframePlayback);
 
     return () => {
       window.removeEventListener('drogowskazy_lector_state_changed', handleStateChange);
+      window.removeEventListener('drogowskazy_audio_playback_progress', handleProgressChange);
+      window.removeEventListener('drogowskazy_lector_meta_changed', handleMetaChange);
       window.removeEventListener('drogowskazy_serial_lector_updated', handleSerialChange);
       window.removeEventListener(RADIO_PLAYBACK_EVENT_NAME, handleRadioChange);
       window.removeEventListener('drogowskazy_section_guide_changed', handleGuideChange);
+      window.removeEventListener(IFRAME_PLAYBACK_EVENT, handleIframePlayback);
     };
   }, []);
 
   const isRadioActive = radioState.isRadioActive;
+  const isPortalAudioActive =
+    playbackState !== 'idle' || serialState.isActive || isRadioActive || Boolean(guideActiveId);
+  const isIframeAudioActive = !isPortalAudioActive && iframePlayback.active;
+  const isVisible = isPortalAudioActive || isIframeAudioActive;
 
-  // Show player if playing, paused, serial lector is active, guide is active, or 24/7 radio is broadcasting
-  const isVisible = playbackState !== 'idle' || serialState.isActive || isRadioActive || Boolean(guideActiveId);
+  useEffect(() => {
+    if (isVisible && !prevActiveRef.current) {
+      setIsMinimized(false);
+    }
+    prevActiveRef.current = isVisible;
+  }, [isVisible]);
 
   if (!isVisible) {
     return null;
+  }
+
+  // Tryb lektora/audio uruchomionego wewnątrz osadzonej sekcji same-origin (iframe)
+  if (isIframeAudioActive) {
+    return (
+      <UnifiedPlaybackBar
+        id="floating-playback-bar-iframe"
+        ariaLabel="Sterowanie odtwarzaniem lektora w sekcji"
+        isPlaying={iframePlayback.isPlaying}
+        isLoading={false}
+        currentTime={iframePlayback.currentTime}
+        duration={iframePlayback.duration}
+        progressPercent={iframePlayback.progressPercent}
+        title={iframePlayback.title || activeSection.name}
+        subtitle={iframePlayback.subtitle || activeSection.name}
+        canSeek={iframePlayback.canSeek}
+        onTogglePlayPause={() => controlIframePlayback('toggle')}
+        onSeekTo={(sec) => controlIframePlayback('seek_to', sec)}
+        onSeekDelta={(delta) => controlIframePlayback('seek_delta', delta)}
+        onStop={() => controlIframePlayback('stop')}
+        isMinimized={isMinimized}
+        onToggleMinimize={() => setIsMinimized(v => !v)}
+      />
+    );
   }
 
   const handleTogglePlayPause = () => {
@@ -115,6 +191,10 @@ export const FloatingAudioPlayer: React.FC<Props> = ({
       return;
     }
 
+    if (playbackState === 'loading') {
+      stopLectorSpeech();
+      return;
+    }
     if (playbackState === 'playing') {
       pauseLectorSpeech();
     } else if (playbackState === 'paused') {
@@ -232,8 +312,7 @@ export const FloatingAudioPlayer: React.FC<Props> = ({
   };
 
   const toggleSerialMode = () => {
-    const updated = !serialState.autoNext;
-    saveSerialLectorState({ autoNext: updated });
+    saveSerialLectorState({ autoNext: !serialState.autoNext });
   };
 
   const stationMeta = isRadioActive && radioState.stationId
@@ -243,259 +322,118 @@ export const FloatingAudioPlayer: React.FC<Props> = ({
   const activeGuideId = guideActiveId || getActiveGuideSectionId();
   const guideItem = activeGuideId ? getSectionGuide(activeGuideId) : null;
 
-  const activeBadge = isRadioActive
-    ? '🔴 RADIO 24/7 LIVE'
-    : guideItem
-    ? guideItem.badge
-    : activeSection.name;
-
-  const activeSubInfo = isRadioActive
-    ? `${stationMeta?.shortName || 'Radio'} • Dzień ${radioState.dayNumber} z ${radioState.totalDays}`
-    : guideItem
-    ? guideItem.sectionName
-    : `Dzień ${currentDate.dayNumber} z 366`;
-
   const activeTitle = isRadioActive
     ? (radioState.currentBroadcastItem?.headlineTitle || stationMeta?.name || 'Radio Internetowe 24/7')
     : guideItem
     ? guideItem.title
-    : (serialState.lastTitle || displayedEntry.title || 'Odtwarzacz Lektora');
+    : (lectorMeta.title || serialState.lastTitle || displayedEntry.title || activeSection.name);
 
-  if (isMinimized) {
-    return (
-      <div className="fixed bottom-4 right-4 z-50 animate-bounce-short">
-        <button
-          onClick={() => setIsMinimized(false)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-600 via-amber-700 to-amber-900 text-white rounded-full shadow-2xl hover:scale-105 transition-all border border-amber-400/40 cursor-pointer"
-          title="Rozwiń odtwarzacz lektora"
-        >
-          {isRadioActive ? (
-            <RadioIcon className="w-5 h-5 text-red-400 animate-pulse" />
-          ) : (
-            <Volume2 className="w-5 h-5 text-amber-300 animate-pulse" />
-          )}
-          <span className="text-xs font-semibold max-w-[140px] truncate">{activeTitle}</span>
-          <span className="flex h-2 w-2 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-300"></span>
-          </span>
-        </button>
-      </div>
-    );
-  }
+  const activeSubtitle = isRadioActive
+    ? `${stationMeta?.shortName || 'Radio 24/7'} · Dzień ${radioState.dayNumber}/${radioState.totalDays}`
+    : guideItem
+    ? guideItem.sectionName
+    : (lectorMeta.sectionName || `${activeSection.name} · Dzień ${currentDate.dayNumber}/366`);
+
+  const isLoading = playbackState === 'loading' || (lectorMeta.isLoading && playbackState !== 'playing' && playbackState !== 'paused');
+  const isPlaying = playbackState === 'playing';
+  const canSeek = !isRadioActive && !isLoading && (lectorMeta.canSeek || audioProgress.duration > 0);
+  const showDailyControls = !isRadioActive && !guideItem && serialState.isActive;
+
+  const rightActions = isRadioActive ? (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          if (onNavigateSection) {
+            onNavigateSection('radio');
+          } else {
+            window.location.href = `/radio?stacja=${radioState.stationId || 'nowyrhz'}`;
+          }
+        }}
+        className="hidden sm:inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] text-xs font-semibold text-[var(--c-text)] hover:opacity-90 cursor-pointer whitespace-nowrap"
+        title="Przejdź do studia radiowego"
+      >
+        <RadioIcon className="w-3.5 h-3.5 text-rose-500 animate-pulse" />
+        <span>Studio</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => globalRadioManager.toggleMute()}
+        className="inline-flex items-center justify-center p-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] text-[var(--c-text-soft)] hover:text-[var(--c-text)] cursor-pointer transition active:scale-95"
+        title={radioState.isMuted ? 'Odcisz podsłuch radia' : 'Wycisz podsłuch radia'}
+        aria-label={radioState.isMuted ? 'Odcisz podsłuch radia' : 'Wycisz podsłuch radia'}
+      >
+        {radioState.isMuted ? <VolumeX className="w-3.5 h-3.5 text-amber-500" /> : <Volume2 className="w-3.5 h-3.5 text-[var(--c-accent)]" />}
+      </button>
+    </>
+  ) : (
+    <>
+      {showDailyControls && (
+        <>
+          <button
+            type="button"
+            onClick={handlePrev}
+            className="hidden md:inline-flex items-center justify-center p-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] text-[var(--c-text-soft)] hover:text-[var(--c-text)] cursor-pointer transition active:scale-95"
+            title="Poprzedni dzień"
+            aria-label="Poprzedni dzień"
+          >
+            <SkipBack className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleNext}
+            className="hidden md:inline-flex items-center justify-center p-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] text-[var(--c-text-soft)] hover:text-[var(--c-text)] cursor-pointer transition active:scale-95"
+            title="Następny dzień"
+            aria-label="Następny dzień"
+          >
+            <SkipForward className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={toggleSerialMode}
+            className={`hidden lg:inline-flex items-center justify-center p-2 rounded-xl border cursor-pointer transition active:scale-95 ${
+              serialState.autoNext
+                ? 'border-[var(--c-accent)]/60 bg-[var(--c-accent-soft)] text-[var(--c-accent)]'
+                : 'border-[var(--c-border)] bg-[var(--c-surface)] text-[var(--c-text-muted)] hover:text-[var(--c-text)]'
+            }`}
+            title={serialState.autoNext ? 'Tryb seryjny WŁĄCZONY (czyta dzień po dniu)' : 'Włącz tryb seryjny'}
+            aria-label="Przełącz tryb seryjny"
+          >
+            <Headphones className="w-3.5 h-3.5" />
+          </button>
+        </>
+      )}
+      <button
+        type="button"
+        onClick={onOpenLectorModal}
+        className="inline-flex items-center justify-center p-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] text-[var(--c-text-soft)] hover:text-[var(--c-text)] cursor-pointer transition active:scale-95"
+        title="Ustawienia głosu lektora"
+        aria-label="Ustawienia głosu lektora"
+      >
+        <Settings className="w-3.5 h-3.5" />
+      </button>
+    </>
+  );
 
   return (
-    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[96%] max-w-2xl animate-fade-in-up">
-      <div className="bg-[#120e0b]/95 dark:bg-[#070c14]/95 backdrop-blur-2xl border-2 border-amber-500/40 text-amber-50 rounded-2xl shadow-2xl p-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
-        
-        {/* Track Title & Metadata Area */}
-        <div className="flex items-center gap-3 w-full sm:w-auto min-w-0">
-          <div className="relative flex-shrink-0">
-            <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${isRadioActive ? 'from-red-600 to-amber-700' : 'from-amber-500 to-amber-800'} flex items-center justify-center shadow-lg border border-amber-300/40 ${playbackState === 'playing' ? 'animate-pulse' : ''}`}>
-              {isRadioActive ? (
-                <RadioIcon className={`w-6 h-6 text-white ${playbackState === 'playing' ? 'animate-pulse' : ''}`} />
-              ) : (
-                <Volume2 className={`w-6 h-6 text-white ${playbackState === 'playing' ? 'animate-bounce-short' : ''}`} />
-              )}
-            </div>
-            {playbackState === 'playing' && (
-              <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border border-black"></span>
-              </span>
-            )}
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className={`px-2 py-0.5 text-[10px] uppercase font-extrabold tracking-wider rounded-md border ${
-                isRadioActive
-                  ? 'bg-red-600/30 text-red-300 border-red-500/50'
-                  : 'bg-amber-500/30 text-amber-300 border-amber-400/40'
-              }`}>
-                {activeBadge}
-              </span>
-              <span className="text-[11px] text-amber-200/80 font-medium">
-                {activeSubInfo}
-              </span>
-            </div>
-            <h4 className="text-xs sm:text-sm font-bold truncate text-white mt-0.5">
-              {activeTitle}
-            </h4>
-          </div>
-
-          {/* Mobile Close / Minimize */}
-          <button
-            onClick={() => setIsMinimized(true)}
-            className="sm:hidden p-1.5 rounded-lg text-amber-300/60 hover:text-white hover:bg-white/10 transition-colors"
-            title="Zminimalizuj odtwarzacz"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Player Controls Bar */}
-        <div className="flex items-center justify-center gap-1.5 sm:gap-2 w-full sm:w-auto flex-wrap">
-          
-          {isRadioActive ? (
-            <>
-              {/* Studio Radia Link */}
-              <button
-                onClick={() => {
-                  if (onNavigateSection) {
-                    onNavigateSection('radio');
-                  } else {
-                    window.location.href = `/radio?stacja=${radioState.stationId || 'nowyrhz'}`;
-                  }
-                }}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/40 transition text-xs font-bold cursor-pointer"
-                title="Przejdź do studia radiowego"
-              >
-                <RadioIcon className="w-3.5 h-3.5 text-red-400 animate-pulse" />
-                <span>Studio Radia</span>
-              </button>
-
-              {/* Przełącz stację (1..4) */}
-              <button
-                onClick={() => {
-                  const stations = RADIO_STATIONS;
-                  const curIdx = stations.findIndex(s => s.id === radioState.stationId);
-                  const nextIdx = (curIdx + 1) % stations.length;
-                  globalRadioManager.tuneInStation(stations[nextIdx].id, undefined, true);
-                }}
-                className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-600 transition text-xs font-semibold cursor-pointer"
-                title="Przełącz na kolejną stację radiową 24/7"
-              >
-                <RadioIcon className="w-3.5 h-3.5 text-amber-400" />
-                <span className="hidden sm:inline">Stacja:</span>
-                <span className="font-bold text-amber-300">{stationMeta?.badge}</span>
-              </button>
-
-              {/* Wycisz / Odcisz podsłuch */}
-              <button
-                onClick={() => globalRadioManager.toggleMute()}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer shadow-sm active:scale-95 ${
-                  radioState.isMuted
-                    ? 'bg-amber-600 hover:bg-amber-700 text-white'
-                    : 'bg-red-600 hover:bg-red-700 text-white ring-1 ring-red-400'
-                }`}
-                title={radioState.isMuted ? 'Odcisz głośnik podsłuchu' : 'Wycisz podsłuch'}
-              >
-                {radioState.isMuted ? (
-                  <>
-                    <VolumeX className="w-3.5 h-3.5" />
-                    <span>Odcisz</span>
-                  </>
-                ) : (
-                  <>
-                    <Volume2 className="w-3.5 h-3.5 animate-pulse" />
-                    <span>Wycisz</span>
-                  </>
-                )}
-              </button>
-
-              {/* Wyłącz podsłuch radia */}
-              <button
-                onClick={handleStop}
-                className="p-2 rounded-xl bg-red-950/60 hover:bg-red-900/80 text-red-200 border border-red-500/40 transition cursor-pointer"
-                title="Zatrzymaj podsłuch"
-              >
-                <Square className="w-3.5 h-3.5 text-red-300 fill-red-400" />
-              </button>
-            </>
-          ) : (
-            <>
-              {/* Wstecz / Poprzedni Dzień */}
-              <button
-                onClick={handlePrev}
-                className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-amber-950/70 hover:bg-amber-900/80 text-amber-100 border border-amber-500/40 transition-all active:scale-95 cursor-pointer shadow-sm"
-                title="Poprzedni dzień"
-              >
-                <SkipBack className="w-4 h-4 text-amber-300 flex-shrink-0" />
-                <span className="text-xs font-semibold hidden md:inline">Wstecz</span>
-              </button>
-
-              {/* Odtwórz / Pauza (Play / Pause Toggle) */}
-              <button
-                onClick={handleTogglePlayPause}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-white shadow-xl shadow-amber-900/40 hover:brightness-110 border border-amber-300/50 transition-all active:scale-95 cursor-pointer"
-                title={playbackState === 'playing' ? 'Wstrzymaj audycję (Pause)' : 'Rozpocznij/wznów audycję (Play)'}
-              >
-                {playbackState === 'playing' ? (
-                  <>
-                    <Pause className="w-4 h-4 text-white fill-current flex-shrink-0" />
-                    <span className="text-xs font-bold text-white">Pauza</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-4 h-4 text-white fill-current translate-x-0.5 flex-shrink-0" />
-                    <span className="text-xs font-bold text-white">Odtwórz</span>
-                  </>
-                )}
-              </button>
-
-              {/* Stop */}
-              <button
-                onClick={handleStop}
-                className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/80 text-red-100 border border-red-500/40 transition-all active:scale-95 cursor-pointer shadow-sm"
-                title="Zatrzymaj (Stop)"
-              >
-                <Square className="w-3.5 h-3.5 text-red-300 fill-red-400 flex-shrink-0" />
-                <span className="text-xs font-semibold text-red-200 hidden md:inline">Stop</span>
-              </button>
-
-              {/* Przód / Następny Dzień */}
-              <button
-                onClick={handleNext}
-                className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-amber-950/70 hover:bg-amber-900/80 text-amber-100 border border-amber-500/40 transition-all active:scale-95 cursor-pointer shadow-sm"
-                title="Następny dzień"
-              >
-                <span className="text-xs font-semibold hidden md:inline">Przód</span>
-                <SkipForward className="w-4 h-4 text-amber-300 flex-shrink-0" />
-              </button>
-            </>
-          )}
-
-          {/* Separator */}
-          <div className="h-6 w-px bg-amber-500/30 mx-0.5 hidden sm:block" />
-
-          {/* Tryb Seryjny Toggle (widoczny poza radiem) */}
-          {!isRadioActive && (
-            <button
-              onClick={toggleSerialMode}
-              className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl transition-all active:scale-95 cursor-pointer border ${
-                serialState.autoNext
-                  ? 'bg-amber-500/40 text-amber-200 border-amber-400/60 shadow-inner'
-                  : 'bg-amber-950/40 text-amber-300/70 border-amber-500/20 hover:text-amber-200'
-              }`}
-              title={serialState.autoNext ? 'Tryb seryjny WŁĄCZONY (Czyta automatycznie dzień po dniu)' : 'Włącz ciągły tryb seryjny'}
-            >
-              <Headphones className="w-4 h-4 text-amber-300 flex-shrink-0" />
-              <span className="text-[11px] font-semibold hidden lg:inline">Seryjnie</span>
-            </button>
-          )}
-
-          {/* Ustawienia Głosowe (Lektor Settings) */}
-          <button
-            onClick={onOpenLectorModal}
-            className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-amber-950/40 hover:bg-amber-900/60 text-amber-200 border border-amber-500/30 transition-all active:scale-95 cursor-pointer"
-            title="Ustawienia lektora (Głosy męskie/żeńskie, szybkość, ton)"
-          >
-            <Settings className="w-4 h-4 text-amber-300 flex-shrink-0" />
-            <span className="text-[11px] font-semibold hidden lg:inline">Głos</span>
-          </button>
-
-          {/* Desktop Minimize Button */}
-          <button
-            onClick={() => setIsMinimized(true)}
-            className="hidden sm:block p-1.5 rounded-lg text-amber-300/60 hover:text-white hover:bg-white/10 transition-colors ml-0.5"
-            title="Zminimalizuj odtwarzacz"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-      </div>
-    </div>
+    <UnifiedPlaybackBar
+      id="floating-playback-bar"
+      ariaLabel={isRadioActive ? 'Sterowanie odtwarzaniem Radia 24/7' : 'Sterowanie odtwarzaniem lektora'}
+      isPlaying={isPlaying}
+      isLoading={isLoading}
+      currentTime={audioProgress.currentTime}
+      duration={audioProgress.duration}
+      progressPercent={audioProgress.progressPercent}
+      title={activeTitle}
+      subtitle={activeSubtitle}
+      canSeek={canSeek}
+      onTogglePlayPause={handleTogglePlayPause}
+      onSeekTo={(sec) => seekLectorSpeech(sec)}
+      onSeekDelta={(delta) => seekLectorByDelta(delta)}
+      onStop={handleStop}
+      isMinimized={isMinimized}
+      onToggleMinimize={() => setIsMinimized(v => !v)}
+      rightActions={rightActions}
+    />
   );
 };

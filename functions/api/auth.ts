@@ -471,6 +471,12 @@ export const onRequestPost = async ({ request, env }: PagesContext): Promise<Res
         return jsonResponse({ error: 'Nieprawidłowe hasło — konto nie zostało usunięte.' }, 401);
       }
 
+      try {
+        await env.DB.prepare(`DELETE FROM user_preferences WHERE profile_id = ?`).bind(session.profileId).run();
+      } catch {
+        // tabela user_preferences może jeszcze nie istnieć
+      }
+
       await env.DB.batch([
         env.DB.prepare(`DELETE FROM section_progress WHERE sync_code = ?`).bind(session.profileId),
         env.DB.prepare(`DELETE FROM section_items WHERE sync_code = ?`).bind(session.profileId),

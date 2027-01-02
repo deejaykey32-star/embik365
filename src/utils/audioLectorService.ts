@@ -1,5 +1,6 @@
 import { SUPPORTED_LANGUAGES } from '../types';
 import { normalizePolishTextForSpeech } from './polishSpeechNormalizer';
+import { queueSaveUserPreferences } from './userPreferencesService';
 
 export type LectorMode = 'local' | 'online';
 export type LectorGender = 'male' | 'female';
@@ -140,6 +141,16 @@ export function saveLectorConfig(cfg: LectorConfig): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
     window.dispatchEvent(new CustomEvent('drogowskazy_lector_config_updated', { detail: cfg }));
   } catch {}
+  queueSaveUserPreferences({
+    lectorConfig: {
+      lang: cfg.lang,
+      gender: cfg.gender,
+      onlineVoiceId: cfg.onlineVoiceId,
+      rate: cfg.rate,
+      pitch: cfg.pitch,
+      volume: cfg.volume,
+    },
+  });
 }
 
 export function getLocalVoices(): SpeechSynthesisVoice[] {
@@ -221,9 +232,26 @@ export function findBestLocalVoice(
 const activeUtterances = new Set<SpeechSynthesisUtterance>();
 
 let currentAudioElement: HTMLAudioElement | null = null;
-let currentAudioContext: AudioContext | null = null;
 let currentSourceNode: AudioBufferSourceNode | null = null;
 let sharedAudioCtx: AudioContext | null = null;
+
+// Active Web Audio decoded buffer state (enables reliable pause/resume and seek)
+let activeDecodedBuffer: AudioBuffer | null = null;
+let activeDecodedRate = 1.0;
+let activeDecodedVolume = 1.0;
+let activeDecodedDurationSec = 0;
+let activeDecodedOffsetSec = 0;
+let activeDecodedStartedAtCtxTime = 0;
+let activeDecodedSessionId = 0;
+let activeDecodedOnEnd: (() => void) | null = null;
+let activeDecodedOnError: ((err: any) => void) | null = null;
+
+// Active local SpeechSynthesis seek/progress controller
+let localSpeechSeekController: {
+  seekTo: (targetSec: number) => void;
+  setPaused: (paused: boolean) => void;
+  durationSec: number;
+} | null = null;
 
 export interface AudioPlaybackProgress {
   currentTime: number;
@@ -232,11 +260,50 @@ export interface AudioPlaybackProgress {
   sessionId: number;
 }
 
+export interface ActiveLectorMeta {
+  title: string;
+  sectionName: string;
+  artworkUrl?: string;
+  canSeek: boolean;
+  isLoading: boolean;
+  sessionId: number;
+}
+
 let activeProgressTimer: any = null;
 let currentAudioProgressData: AudioPlaybackProgress = { currentTime: 0, duration: 0, progressPercent: 0, sessionId: 0 };
+let currentLectorMeta: ActiveLectorMeta = {
+  title: '',
+  sectionName: '',
+  artworkUrl: undefined,
+  canSeek: false,
+  isLoading: false,
+  sessionId: 0
+};
 
 export function getCurrentAudioProgress(): AudioPlaybackProgress {
   return currentAudioProgressData;
+}
+
+export function getActiveLectorMeta(): ActiveLectorMeta {
+  return currentLectorMeta;
+}
+
+function emitAudioProgress(data: AudioPlaybackProgress): void {
+  currentAudioProgressData = data;
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('drogowskazy_audio_playback_progress', {
+      detail: currentAudioProgressData
+    }));
+  }
+}
+
+function emitLectorMeta(meta: Partial<ActiveLectorMeta>): void {
+  currentLectorMeta = { ...currentLectorMeta, ...meta };
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('drogowskazy_lector_meta_changed', {
+      detail: currentLectorMeta
+    }));
+  }
 }
 
 export function unlockMobileAudio(): AudioContext | null {
@@ -311,7 +378,7 @@ export function saveSerialLectorState(state: Partial<SerialLectorState>): Serial
 }
 
 let keepAliveAudio: HTMLAudioElement | null = null;
-export type LectorPlaybackState = 'idle' | 'playing' | 'paused';
+export type LectorPlaybackState = 'idle' | 'loading' | 'playing' | 'paused';
 let lectorPlaybackState: LectorPlaybackState = 'idle';
 
 export function getLectorPlaybackState(): LectorPlaybackState {
@@ -385,16 +452,148 @@ export function setupMediaSession(
   }
 }
 
+function startDecodedBufferFromOffset(offsetSec: number): void {
+  if (!activeDecodedBuffer || activeDecodedSessionId !== activePlaybackSessionId) return;
+  let audioCtx = sharedAudioCtx;
+  if (!audioCtx || audioCtx.state === 'closed') {
+    audioCtx = unlockMobileAudio();
+  }
+  if (!audioCtx) return;
+
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+
+  if (currentSourceNode) {
+    try {
+      currentSourceNode.onended = null;
+      currentSourceNode.stop();
+    } catch {}
+    currentSourceNode = null;
+  }
+
+  const clampedOffset = Math.max(0, Math.min(Math.max(0, activeDecodedDurationSec - 0.05), offsetSec));
+  const bufferOffsetRaw = Math.max(0, Math.min(activeDecodedBuffer.duration - 0.02, clampedOffset * activeDecodedRate));
+  const mySession = activeDecodedSessionId;
+
+  const source = audioCtx.createBufferSource();
+  source.buffer = activeDecodedBuffer;
+  source.playbackRate.value = activeDecodedRate;
+
+  const gainNode = audioCtx.createGain();
+  gainNode.gain.value = Math.max(0, Math.min(1, activeDecodedVolume));
+
+  source.connect(gainNode);
+  gainNode.connect(audioCtx.destination);
+
+  activeDecodedOffsetSec = clampedOffset;
+  activeDecodedStartedAtCtxTime = audioCtx.currentTime;
+
+  if (activeProgressTimer) {
+    clearInterval(activeProgressTimer);
+    activeProgressTimer = null;
+  }
+
+  const reportProgress = () => {
+    if (mySession !== activePlaybackSessionId || !activeDecodedBuffer) {
+      if (activeProgressTimer) {
+        clearInterval(activeProgressTimer);
+        activeProgressTimer = null;
+      }
+      return;
+    }
+    const elapsed = lectorPlaybackState === 'playing' && currentSourceNode
+      ? Math.max(0, Math.min(activeDecodedDurationSec, activeDecodedOffsetSec + Math.max(0, audioCtx!.currentTime - activeDecodedStartedAtCtxTime)))
+      : Math.max(0, Math.min(activeDecodedDurationSec, activeDecodedOffsetSec));
+    const progressPercent = activeDecodedDurationSec > 0
+      ? Math.min(100, Math.round((elapsed / activeDecodedDurationSec) * 100))
+      : 0;
+    emitAudioProgress({
+      currentTime: elapsed,
+      duration: activeDecodedDurationSec,
+      progressPercent,
+      sessionId: mySession
+    });
+  };
+
+  activeProgressTimer = setInterval(reportProgress, 200);
+  reportProgress();
+
+  source.onended = () => {
+    if (activeProgressTimer) {
+      clearInterval(activeProgressTimer);
+      activeProgressTimer = null;
+    }
+    if (mySession !== activePlaybackSessionId) return;
+    currentSourceNode = null;
+    activeDecodedBuffer = null;
+    emitAudioProgress({
+      currentTime: activeDecodedDurationSec,
+      duration: activeDecodedDurationSec,
+      progressPercent: 100,
+      sessionId: mySession
+    });
+    const endCb = activeDecodedOnEnd;
+    activeDecodedOnEnd = null;
+    activeDecodedOnError = null;
+    if (endCb) endCb();
+  };
+
+  currentSourceNode = source;
+  try {
+    source.start(0, bufferOffsetRaw);
+  } catch (err) {
+    console.warn('AudioBufferSourceNode start error:', err);
+    const errCb = activeDecodedOnError;
+    if (errCb && mySession === activePlaybackSessionId) errCb(err);
+  }
+}
+
 export function pauseLectorSpeech(): void {
+  if (lectorPlaybackState === 'loading') {
+    stopLectorSpeech();
+    return;
+  }
+
+  if (activeDecodedBuffer && currentSourceNode && sharedAudioCtx) {
+    const elapsed = Math.max(
+      0,
+      Math.min(
+        activeDecodedDurationSec,
+        activeDecodedOffsetSec + Math.max(0, sharedAudioCtx.currentTime - activeDecodedStartedAtCtxTime)
+      )
+    );
+    activeDecodedOffsetSec = elapsed;
+    try {
+      currentSourceNode.onended = null;
+      currentSourceNode.stop();
+    } catch {}
+    currentSourceNode = null;
+    if (activeProgressTimer) {
+      clearInterval(activeProgressTimer);
+      activeProgressTimer = null;
+    }
+    const pct = activeDecodedDurationSec > 0
+      ? Math.min(100, Math.round((elapsed / activeDecodedDurationSec) * 100))
+      : 0;
+    emitAudioProgress({
+      currentTime: elapsed,
+      duration: activeDecodedDurationSec,
+      progressPercent: pct,
+      sessionId: activeDecodedSessionId
+    });
+  }
+
   if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking) {
     try { window.speechSynthesis.pause(); } catch {}
+  }
+  if (localSpeechSeekController) {
+    localSpeechSeekController.setPaused(true);
   }
   if (currentAudioElement) {
     try { currentAudioElement.pause(); } catch {}
   }
-  if (currentAudioContext && currentAudioContext.state === 'running') {
-    try { currentAudioContext.suspend(); } catch {}
-  }
+
   lectorPlaybackState = 'paused';
   if (typeof window !== 'undefined' && 'mediaSession' in navigator) {
     try { navigator.mediaSession.playbackState = 'paused'; } catch {}
@@ -403,21 +602,72 @@ export function pauseLectorSpeech(): void {
 }
 
 export function resumeLectorSpeech(): void {
-  if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.paused) {
-    try { window.speechSynthesis.resume(); } catch {}
-  }
-  if (currentAudioElement && currentAudioElement.paused) {
-    try { currentAudioElement.play().catch(() => {}); } catch {}
-  }
-  if (currentAudioContext && currentAudioContext.state === 'suspended') {
-    try { currentAudioContext.resume(); } catch {}
-  }
   startBackgroundAudioKeepAlive();
-  lectorPlaybackState = 'playing';
+
+  if (activeDecodedBuffer && activeDecodedSessionId === activePlaybackSessionId) {
+    lectorPlaybackState = 'playing';
+    startDecodedBufferFromOffset(activeDecodedOffsetSec);
+  } else {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.paused) {
+      try { window.speechSynthesis.resume(); } catch {}
+    }
+    if (localSpeechSeekController) {
+      localSpeechSeekController.setPaused(false);
+    }
+    if (currentAudioElement && currentAudioElement.paused) {
+      try { currentAudioElement.play().catch(() => {}); } catch {}
+    }
+    lectorPlaybackState = 'playing';
+  }
+
   if (typeof window !== 'undefined' && 'mediaSession' in navigator) {
     try { navigator.mediaSession.playbackState = 'playing'; } catch {}
   }
   notifyLectorStateChange();
+}
+
+export function seekLectorSpeech(targetSeconds: number): void {
+  if (!Number.isFinite(targetSeconds)) return;
+
+  if (activeDecodedBuffer && activeDecodedSessionId === activePlaybackSessionId && activeDecodedDurationSec > 0) {
+    const clamped = Math.max(0, Math.min(Math.max(0, activeDecodedDurationSec - 0.1), targetSeconds));
+    activeDecodedOffsetSec = clamped;
+    const pct = Math.min(100, Math.round((clamped / activeDecodedDurationSec) * 100));
+    emitAudioProgress({
+      currentTime: clamped,
+      duration: activeDecodedDurationSec,
+      progressPercent: pct,
+      sessionId: activeDecodedSessionId
+    });
+    if (lectorPlaybackState === 'playing') {
+      startDecodedBufferFromOffset(clamped);
+    }
+    return;
+  }
+
+  if (currentAudioElement && Number.isFinite(currentAudioElement.duration) && currentAudioElement.duration > 0) {
+    const clamped = Math.max(0, Math.min(currentAudioElement.duration - 0.1, targetSeconds));
+    try {
+      currentAudioElement.currentTime = clamped;
+    } catch {}
+    const pct = Math.min(100, Math.round((clamped / currentAudioElement.duration) * 100));
+    emitAudioProgress({
+      currentTime: clamped,
+      duration: currentAudioElement.duration,
+      progressPercent: pct,
+      sessionId: activePlaybackSessionId
+    });
+    return;
+  }
+
+  if (localSpeechSeekController && localSpeechSeekController.durationSec > 0) {
+    localSpeechSeekController.seekTo(targetSeconds);
+  }
+}
+
+export function seekLectorByDelta(deltaSeconds: number): void {
+  const cur = currentAudioProgressData.currentTime || 0;
+  seekLectorSpeech(cur + deltaSeconds);
 }
 
 let activePlaybackSessionId = 0;
@@ -435,6 +685,7 @@ export function stopLectorSpeech(): void {
   stopBackgroundAudioKeepAlive();
 
   activeUtterances.clear();
+  localSpeechSeekController = null;
 
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
@@ -451,33 +702,36 @@ export function stopLectorSpeech(): void {
     currentSourceNode = null;
   }
 
+  activeDecodedBuffer = null;
+  activeDecodedDurationSec = 0;
+  activeDecodedOffsetSec = 0;
+  activeDecodedOnEnd = null;
+  activeDecodedOnError = null;
+
   if (activeProgressTimer) {
     clearInterval(activeProgressTimer);
     activeProgressTimer = null;
   }
-  currentAudioProgressData = { currentTime: 0, duration: 0, progressPercent: 0, sessionId: 0 };
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('drogowskazy_audio_playback_progress', {
-      detail: currentAudioProgressData
-    }));
-  }
+  emitAudioProgress({ currentTime: 0, duration: 0, progressPercent: 0, sessionId: 0 });
+  emitLectorMeta({
+    title: '',
+    sectionName: '',
+    artworkUrl: undefined,
+    canSeek: false,
+    isLoading: false,
+    sessionId: 0
+  });
 
   // Clear HTMLAudioElement and detach handlers first
   if (currentAudioElement) {
     try {
       currentAudioElement.onended = null;
       currentAudioElement.onerror = null;
+      currentAudioElement.ontimeupdate = null;
       currentAudioElement.pause();
       currentAudioElement.src = '';
     } catch {}
     currentAudioElement = null;
-  }
-
-  if (currentAudioContext) {
-    try {
-      currentAudioContext.close();
-    } catch {}
-    currentAudioContext = null;
   }
 
   // Mark serial lector inactive so it won't auto-advance or restart
@@ -622,6 +876,20 @@ export async function playLectorSpeech(options: PlayLectorOptions): Promise<void
   const currentSession = activePlaybackSessionId;
   const isCurrentSession = () => currentSession === activePlaybackSessionId;
 
+  // Natychmiast pokaż pływający pasek z Pauzą i ładowaniem postępu czytania po naciśnięciu Play
+  const fallbackTitle = (title || '').trim() || (text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 72) || 'Odtwarzacz Lektora';
+  lectorPlaybackState = 'loading';
+  emitAudioProgress({ currentTime: 0, duration: 0, progressPercent: 0, sessionId: currentSession });
+  emitLectorMeta({
+    title: fallbackTitle,
+    sectionName: sectionName || '',
+    artworkUrl,
+    canSeek: false,
+    isLoading: true,
+    sessionId: currentSession
+  });
+  notifyLectorStateChange();
+
   let startFired = false;
   let endFired = false;
 
@@ -629,6 +897,7 @@ export async function playLectorSpeech(options: PlayLectorOptions): Promise<void
     if (!isCurrentSession() || startFired) return;
     startFired = true;
     lectorPlaybackState = 'playing';
+    emitLectorMeta({ isLoading: false, canSeek: true });
     if (typeof window !== 'undefined' && 'mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = 'playing'; } catch {}
     }
@@ -640,6 +909,7 @@ export async function playLectorSpeech(options: PlayLectorOptions): Promise<void
     if (!isCurrentSession() || endFired) return;
     endFired = true;
     lectorPlaybackState = 'idle';
+    emitLectorMeta({ isLoading: false, canSeek: false, sessionId: 0 });
     if (typeof window !== 'undefined' && 'mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = 'none'; } catch {}
     }
@@ -651,6 +921,7 @@ export async function playLectorSpeech(options: PlayLectorOptions): Promise<void
     if (!isCurrentSession() || endFired) return;
     endFired = true;
     lectorPlaybackState = 'idle';
+    emitLectorMeta({ isLoading: false, canSeek: false, sessionId: 0 });
     if (typeof window !== 'undefined' && 'mediaSession' in navigator) {
       try { navigator.mediaSession.playbackState = 'none'; } catch {}
     }
@@ -682,7 +953,7 @@ export async function playLectorSpeech(options: PlayLectorOptions): Promise<void
   // 2. Wyczyść tekst ze znaczników markdown (*, #), sigli, numerów wersetów i śmieci
   const cleanedSpeechText = cleanTextForSpeech(text, targetLang);
   if (!cleanedSpeechText) {
-    if (onError) onError('Brak tekstu do przeczytania');
+    wrappedOnError('Brak tekstu do przeczytania');
     return;
   }
 
@@ -991,9 +1262,6 @@ export async function playDecodedAudioBuffer(
 
       if (sessionId !== activePlaybackSessionId) return;
 
-      const source = audioCtx.createBufferSource();
-      source.buffer = decodedData;
-
       // Pitch factor according to voice character
       let pitchFactor = 1.0;
       if (voiceProfile.id.includes('Deep') || voiceProfile.provider.includes('Deep Male')) {
@@ -1007,74 +1275,21 @@ export async function playDecodedAudioBuffer(
       }
 
       const finalRate = Math.max(0.5, Math.min(2.0, config.rate * pitchFactor));
-      source.playbackRate.value = finalRate;
-
-      const gainNode = audioCtx.createGain();
-      gainNode.gain.value = Math.max(0, Math.min(1, config.volume));
-
-      source.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
-
-      const startTime = audioCtx.currentTime;
       const totalAudioDuration = decodedData.duration / finalRate;
 
-      if (activeProgressTimer) {
-        clearInterval(activeProgressTimer);
-        activeProgressTimer = null;
-      }
-
-      const reportProgress = () => {
-        if (sessionId !== activePlaybackSessionId || !currentSourceNode) {
-          if (activeProgressTimer) {
-            clearInterval(activeProgressTimer);
-            activeProgressTimer = null;
-          }
-          return;
-        }
-        const elapsed = Math.max(0, Math.min(totalAudioDuration, (audioCtx.currentTime - startTime)));
-        const progressPercent = Math.min(100, Math.round((elapsed / totalAudioDuration) * 100));
-        currentAudioProgressData = {
-          currentTime: elapsed,
-          duration: totalAudioDuration,
-          progressPercent,
-          sessionId
-        };
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('drogowskazy_audio_playback_progress', {
-            detail: currentAudioProgressData
-          }));
-        }
-      };
-
-      activeProgressTimer = setInterval(reportProgress, 250);
-      reportProgress();
+      activeDecodedBuffer = decodedData;
+      activeDecodedRate = finalRate;
+      activeDecodedVolume = Math.max(0, Math.min(1, config.volume));
+      activeDecodedDurationSec = totalAudioDuration;
+      activeDecodedOffsetSec = 0;
+      activeDecodedSessionId = sessionId;
+      activeDecodedOnEnd = onEnd || null;
+      activeDecodedOnError = onError || null;
 
       if (onStart && sessionId === activePlaybackSessionId) onStart();
+      if (sessionId !== activePlaybackSessionId) return;
 
-      source.onended = () => {
-        if (activeProgressTimer) {
-          clearInterval(activeProgressTimer);
-          activeProgressTimer = null;
-        }
-        if (sessionId !== activePlaybackSessionId) return;
-        currentAudioProgressData = {
-          currentTime: totalAudioDuration,
-          duration: totalAudioDuration,
-          progressPercent: 100,
-          sessionId
-        };
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('drogowskazy_audio_playback_progress', {
-            detail: currentAudioProgressData
-          }));
-        }
-        if (onEnd) onEnd();
-        currentSourceNode = null;
-      };
-
-      currentAudioContext = audioCtx;
-      currentSourceNode = source;
-      source.start(0);
+      startDecodedBufferFromOffset(0);
       return;
     }
   } catch (err) {
@@ -1121,8 +1336,17 @@ async function playAudioBufferWithVoiceEffects(
       const audio = new Audio(url);
       audio.volume = config.volume;
       audio.playbackRate = config.rate;
+      audio.ontimeupdate = () => {
+        if (sessionId !== activePlaybackSessionId) return;
+        const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+        const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+        const pct = dur > 0 ? Math.min(100, Math.round((cur / dur) * 100)) : 0;
+        emitAudioProgress({ currentTime: cur, duration: dur, progressPercent: pct, sessionId });
+      };
       audio.onended = () => {
         if (sessionId !== activePlaybackSessionId) return;
+        const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : currentAudioProgressData.duration;
+        emitAudioProgress({ currentTime: dur, duration: dur, progressPercent: 100, sessionId });
         if (onEnd) onEnd();
         currentAudioElement = null;
       };
@@ -1177,7 +1401,61 @@ function playLocalSpeechFallback(options: LocalSpeechOptions): void {
     return;
   }
 
+  const speechRate = Math.max(0.6, Math.min(1.8, config.rate || 1.0));
+  const chunkStartOffsets: number[] = [];
+  let totalChars = 0;
+  for (const ch of textChunks) {
+    chunkStartOffsets.push(totalChars);
+    totalChars += ch.length + 1;
+  }
+  totalChars = Math.max(1, totalChars);
+  const estimatedTotalDurationSec = Math.max(2, totalChars / (13.5 * speechRate));
+
   let chunkIndex = 0;
+  let activeChunkStartChar = 0;
+  let activeChunkLength = textChunks[0]?.length || 1;
+  let activeChunkCharOffset = 0;
+  let localElapsedSec = 0;
+  let lastProgressTickMs = Date.now();
+  let isLocalPaused = false;
+  let isSeekingLocal = false;
+  let pendingSeekSpeak = false;
+
+  const updateLocalProgress = () => {
+    if (!isCurrentSession()) {
+      if (activeProgressTimer) {
+        clearInterval(activeProgressTimer);
+        activeProgressTimer = null;
+      }
+      return;
+    }
+    const now = Date.now();
+    if (!isLocalPaused && lectorPlaybackState === 'playing') {
+      localElapsedSec += (now - lastProgressTickMs) / 1000;
+    }
+    lastProgressTickMs = now;
+
+    const charPos = Math.min(totalChars, activeChunkStartChar + activeChunkCharOffset);
+    const charRatio = charPos / totalChars;
+    const chunkEndRatio = Math.min(1, (activeChunkStartChar + activeChunkLength) / totalChars);
+    const timeRatio = Math.min(chunkEndRatio, localElapsedSec / estimatedTotalDurationSec);
+    const blendedRatio = Math.max(charRatio, timeRatio);
+    const pct = Math.max(0, Math.min(100, Math.round(blendedRatio * 100)));
+    const curSec = Math.min(estimatedTotalDurationSec, blendedRatio * estimatedTotalDurationSec);
+
+    emitAudioProgress({
+      currentTime: curSec,
+      duration: estimatedTotalDurationSec,
+      progressPercent: pct,
+      sessionId: currentSession
+    });
+  };
+
+  if (activeProgressTimer) {
+    clearInterval(activeProgressTimer);
+    activeProgressTimer = null;
+  }
+  activeProgressTimer = setInterval(updateLocalProgress, 250);
 
   // NIE używamy pause()/resume() w interwale, bo w Chrome/Edge na Windows i Android
   // powoduje to restart bieżącego zdania od początku co kilka sekund (powtarzanie fragmentów).
@@ -1187,7 +1465,58 @@ function playLocalSpeechFallback(options: LocalSpeechOptions): void {
     chromeKeepAliveInterval = null;
   }
 
-  const speakNextChunk = () => {
+  let speakNextChunk: () => void = () => {};
+
+  localSpeechSeekController = {
+    durationSec: estimatedTotalDurationSec,
+    setPaused: (paused: boolean) => {
+      isLocalPaused = paused;
+      lastProgressTickMs = Date.now();
+      updateLocalProgress();
+      if (!paused && pendingSeekSpeak && isCurrentSession()) {
+        pendingSeekSpeak = false;
+        speakNextChunk();
+      }
+    },
+    seekTo: (targetSec: number) => {
+      if (!isCurrentSession()) return;
+      const clampedSec = Math.max(0, Math.min(estimatedTotalDurationSec - 0.1, targetSec));
+      const targetRatio = clampedSec / estimatedTotalDurationSec;
+      const targetChar = Math.floor(targetRatio * totalChars);
+      let nextIdx = 0;
+      for (let i = 0; i < chunkStartOffsets.length; i++) {
+        if (chunkStartOffsets[i] <= targetChar) {
+          nextIdx = i;
+        } else {
+          break;
+        }
+      }
+      isSeekingLocal = true;
+      chunkIndex = nextIdx;
+      activeChunkStartChar = chunkStartOffsets[nextIdx] || 0;
+      activeChunkLength = textChunks[nextIdx]?.length || 1;
+      activeChunkCharOffset = 0;
+      localElapsedSec = clampedSec;
+      lastProgressTickMs = Date.now();
+      updateLocalProgress();
+
+      try {
+        window.speechSynthesis.cancel();
+      } catch {}
+      setTimeout(() => {
+        isSeekingLocal = false;
+        if (!isCurrentSession()) return;
+        if (!isLocalPaused) {
+          pendingSeekSpeak = false;
+          speakNextChunk();
+        } else {
+          pendingSeekSpeak = true;
+        }
+      }, 60);
+    }
+  };
+
+  speakNextChunk = () => {
     if (!isCurrentSession()) {
       if (chromeKeepAliveInterval) {
         clearInterval(chromeKeepAliveInterval);
@@ -1201,15 +1530,38 @@ function playLocalSpeechFallback(options: LocalSpeechOptions): void {
         clearInterval(chromeKeepAliveInterval);
         chromeKeepAliveInterval = null;
       }
+      if (activeProgressTimer) {
+        clearInterval(activeProgressTimer);
+        activeProgressTimer = null;
+      }
+      localSpeechSeekController = null;
+      emitAudioProgress({
+        currentTime: estimatedTotalDurationSec,
+        duration: estimatedTotalDurationSec,
+        progressPercent: 100,
+        sessionId: currentSession
+      });
       if (onEnd) onEnd();
       return;
     }
 
-    const currentChunkText = textChunks[chunkIndex];
+    const currentIdx = chunkIndex;
+    const currentChunkText = textChunks[currentIdx];
+    activeChunkStartChar = chunkStartOffsets[currentIdx] || 0;
+    activeChunkLength = currentChunkText.length;
+    activeChunkCharOffset = 0;
     chunkIndex++;
 
     const utterance = new SpeechSynthesisUtterance(currentChunkText);
     activeUtterances.add(utterance);
+
+    utterance.onboundary = (ev: any) => {
+      if (!isCurrentSession()) return;
+      if (typeof ev?.charIndex === 'number') {
+        activeChunkCharOffset = Math.max(activeChunkCharOffset, ev.charIndex);
+        updateLocalProgress();
+      }
+    };
 
     // Nie deformujemy sztucznie pitchu dla lokalnych głosów systemowych (co powodowało metaliczne zacinanie w Windows)
     let basePitch = config.pitch ?? 1.0;
@@ -1223,7 +1575,6 @@ function playLocalSpeechFallback(options: LocalSpeechOptions): void {
       }
     }
 
-    const speechRate = Math.max(0.6, Math.min(1.8, config.rate || 1.0));
     utterance.rate = speechRate;
     utterance.pitch = Math.max(0.6, Math.min(1.8, basePitch));
     utterance.volume = Math.max(0, Math.min(1.0, config.volume || 1.0));
@@ -1241,9 +1592,10 @@ function playLocalSpeechFallback(options: LocalSpeechOptions): void {
       utterance.lang = bcp47Map[targetLang] || `${targetLang}-${targetLang.toUpperCase()}`;
     }
 
-    if (chunkIndex === 1 && onStart) {
+    if (currentIdx === 0 && onStart) {
       onStart();
     }
+    updateLocalProgress();
 
     let chunkSettled = false;
     let watchdogTimer: any = null;
@@ -1261,7 +1613,7 @@ function playLocalSpeechFallback(options: LocalSpeechOptions): void {
     // Zapewniamy bezpieczny czas: min. 16 sekund lub 160ms na znak uwzględniając tempo czytania
     const expectedDurationMs = Math.max(16000, Math.round((currentChunkText.length * 160) / speechRate) + 12000);
     watchdogTimer = setTimeout(() => {
-      if (chunkSettled || !isCurrentSession()) return;
+      if (chunkSettled || !isCurrentSession() || isLocalPaused || isSeekingLocal) return;
       cleanupChunk();
       console.warn('Speech chunk watchdog recovered stuck speech, advancing to next chunk...');
       try {
@@ -1270,7 +1622,7 @@ function playLocalSpeechFallback(options: LocalSpeechOptions): void {
         }
       } catch {}
       setTimeout(() => {
-        if (isCurrentSession()) {
+        if (isCurrentSession() && !isSeekingLocal) {
           speakNextChunk();
         }
       }, 70);
@@ -1279,10 +1631,12 @@ function playLocalSpeechFallback(options: LocalSpeechOptions): void {
     utterance.onend = () => {
       if (chunkSettled) return;
       cleanupChunk();
-      if (!isCurrentSession()) return;
+      if (!isCurrentSession() || isSeekingLocal) return;
+      activeChunkCharOffset = activeChunkLength;
+      updateLocalProgress();
       // Drobny odstęp (35ms) umożliwia karcie dźwiękowej / silnikowi mowy czyste domknięcie bufora
       setTimeout(() => {
-        if (isCurrentSession()) {
+        if (isCurrentSession() && !isSeekingLocal) {
           speakNextChunk();
         }
       }, 35);
@@ -1291,14 +1645,14 @@ function playLocalSpeechFallback(options: LocalSpeechOptions): void {
     utterance.onerror = (err: any) => {
       if (chunkSettled) return;
       cleanupChunk();
-      if (!isCurrentSession()) return;
+      if (!isCurrentSession() || isSeekingLocal) return;
       // Jeśli użytkownik świadomie przerwał / zamknął odtwarzacz
       if (err && err.error === 'canceled') {
         return;
       }
       console.warn('Local speech chunk warning, auto-recovering next chunk:', err);
       setTimeout(() => {
-        if (isCurrentSession()) {
+        if (isCurrentSession() && !isSeekingLocal) {
           speakNextChunk();
         }
       }, 50);
@@ -1313,7 +1667,7 @@ function playLocalSpeechFallback(options: LocalSpeechOptions): void {
       console.warn('SpeechSynthesis.speak failed:', e);
       cleanupChunk();
       setTimeout(() => {
-        if (isCurrentSession()) {
+        if (isCurrentSession() && !isSeekingLocal) {
           speakNextChunk();
         }
       }, 60);

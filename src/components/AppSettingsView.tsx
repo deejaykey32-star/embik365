@@ -30,6 +30,14 @@ import {
 import { AppTheme, AppThemeMode } from '../types';
 import { QrImageDisplay } from './QrImageDisplay';
 import { getLectorConfig, saveLectorConfig } from '../utils/audioLectorService';
+import {
+  FONT_SCALE_STEPS,
+  GlobalFontScale,
+  USER_PREFS_EVENT,
+  applyGlobalFontScale,
+  getGlobalFontScale,
+  queueSaveUserPreferences,
+} from '../utils/userPreferencesService';
 
 interface AppSettingsViewProps {
   theme: AppTheme;
@@ -114,6 +122,7 @@ export const AppSettingsView: React.FC<AppSettingsViewProps> = ({
   const [isPersisted, setIsPersisted] = useState<boolean | null>(null);
   const [updateMsg, setUpdateMsg] = useState<string | null>(null);
 
+  const [globalFontScale, setGlobalFontScale] = useState<GlobalFontScale>(() => getGlobalFontScale());
   const [readerFontSize, setReaderFontSize] = useState<'compact' | 'normal' | 'large' | 'xlarge'>(() => {
     try {
       return (localStorage.getItem('drogowskazy_reader_font_size') as any) || 'normal';
@@ -175,11 +184,18 @@ export const AppSettingsView: React.FC<AppSettingsViewProps> = ({
     }
     refreshStorageInfo();
 
+    const onPrefs = (ev: Event) => {
+      const next = (ev as CustomEvent)?.detail?.fontScale;
+      if (next) setGlobalFontScale(next);
+    };
+    window.addEventListener(USER_PREFS_EVENT, onPrefs);
+
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
       window.removeEventListener('appinstalled', handleAppInstalled);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
+      window.removeEventListener(USER_PREFS_EVENT, onPrefs);
     };
   }, []);
 
@@ -195,12 +211,18 @@ export const AppSettingsView: React.FC<AppSettingsViewProps> = ({
     setDeferredPrompt(null);
   };
 
+  const handleGlobalFontScaleChange = (scale: GlobalFontScale) => {
+    const applied = applyGlobalFontScale(scale, true);
+    setGlobalFontScale(applied);
+  };
+
   const handleFontSizeChange = (size: 'compact' | 'normal' | 'large' | 'xlarge') => {
     setReaderFontSize(size);
     try {
       localStorage.setItem('drogowskazy_reader_font_size', size);
       window.dispatchEvent(new CustomEvent('drogowskazy_reader_font_size_changed', { detail: size }));
     } catch {}
+    queueSaveUserPreferences({ readerFontSize: size });
   };
 
   const handleFontFamilyChange = (font: 'serif' | 'sans') => {
@@ -209,6 +231,7 @@ export const AppSettingsView: React.FC<AppSettingsViewProps> = ({
       localStorage.setItem('drogowskazy_reader_font_family', font);
       window.dispatchEvent(new CustomEvent('drogowskazy_reader_font_family_changed', { detail: font }));
     } catch {}
+    queueSaveUserPreferences({ readerFontFamily: font });
   };
 
   const handleLectorSpeedChange = (speed: number) => {
@@ -540,25 +563,47 @@ export const AppSettingsView: React.FC<AppSettingsViewProps> = ({
           </section>
 
           <section className="ui-card p-5 sm:p-6 space-y-4">
-            <SectionTitle icon={Type} title="Czcionka czytnika" subtitle="Rozmiar i krój tekstu we wpisach, modlitwach i czytaniach." />
-            <div className="ui-segment grid-cols-4" role="radiogroup" aria-label="Rozmiar czcionki">
-              {([
-                { id: 'compact', label: 'A', size: 'text-sm', desc: 'Mała' },
-                { id: 'normal', label: 'A', size: 'text-base', desc: 'Średnia' },
-                { id: 'large', label: 'A', size: 'text-lg', desc: 'Duża' },
-                { id: 'xlarge', label: 'A', size: 'text-xl', desc: 'B. duża' }
-              ] as const).map(item => (
-                <button
-                  key={item.id}
-                  role="radio"
-                  aria-checked={readerFontSize === item.id}
-                  onClick={() => handleFontSizeChange(item.id)}
-                  className="ui-option flex flex-col items-center justify-center text-center px-1"
-                >
-                  <span className={`${item.size} font-bold font-serif-book leading-none`}>{item.label}</span>
-                  <span className="text-[11px] ui-muted mt-1">{item.desc}</span>
-                </button>
-              ))}
+            <SectionTitle icon={Type} title="Rozmiar czcionki i czytelność" subtitle="Globalne powiększenie całej strony oraz krój pisma we wpisach i modlitwach (zapisywane w D1)." />
+            <div>
+              <div className="text-xs font-semibold ui-muted mb-1.5">Powiększenie całej platformy</div>
+              <div className="ui-segment grid-cols-4" role="radiogroup" aria-label="Powiększenie całej platformy">
+                {FONT_SCALE_STEPS.map(step => (
+                  <button
+                    key={step.value}
+                    role="radio"
+                    aria-checked={globalFontScale === step.value}
+                    onClick={() => handleGlobalFontScaleChange(step.value)}
+                    className="ui-option flex flex-col items-center justify-center text-center px-1"
+                  >
+                    <span className="text-sm font-bold leading-none">{step.short}</span>
+                    <span className="text-[11px] ui-muted mt-1 truncate max-w-full">
+                      {step.value === 100 ? 'Domyślna' : step.value === 112 ? 'Większa' : step.value === 125 ? 'Duża' : 'B. duża'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs font-semibold ui-muted mb-1.5">Rozmiar tekstu czytnika</div>
+              <div className="ui-segment grid-cols-4" role="radiogroup" aria-label="Rozmiar czcionki czytnika">
+                {([
+                  { id: 'compact', label: 'A', size: 'text-sm', desc: '12 pt' },
+                  { id: 'normal', label: 'A', size: 'text-base', desc: '14 pt' },
+                  { id: 'large', label: 'A', size: 'text-lg', desc: '16 pt' },
+                  { id: 'xlarge', label: 'A', size: 'text-xl', desc: '18 pt' }
+                ] as const).map(item => (
+                  <button
+                    key={item.id}
+                    role="radio"
+                    aria-checked={readerFontSize === item.id}
+                    onClick={() => handleFontSizeChange(item.id)}
+                    className="ui-option flex flex-col items-center justify-center text-center px-1"
+                  >
+                    <span className={`${item.size} font-bold font-serif-book leading-none`}>{item.label}</span>
+                    <span className="text-[11px] ui-muted mt-1">{item.desc}</span>
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="ui-segment grid-cols-2" role="radiogroup" aria-label="Krój pisma">
               <button role="radio" aria-checked={readerFontFamily === 'serif'} onClick={() => handleFontFamilyChange('serif')} className="ui-option">

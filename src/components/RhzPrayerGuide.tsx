@@ -134,6 +134,16 @@ export const RhzPrayerGuide: React.FC<Props> = ({
     }).catch(() => {});
   };
 
+  useEffect(() => {
+    const onLectorState = (e: any) => {
+      if (e.detail?.state === 'idle') {
+        setActiveSpeechId(null);
+      }
+    };
+    window.addEventListener('drogowskazy_lector_state_changed', onLectorState);
+    return () => window.removeEventListener('drogowskazy_lector_state_changed', onLectorState);
+  }, []);
+
   const speakText = async (id: string, text: string) => {
     unlockMobileAudio();
     if (activeSpeechId === id) {
@@ -145,10 +155,28 @@ export const RhzPrayerGuide: React.FC<Props> = ({
     pauseAllCisza33Players();
     setActiveSpeechId(id);
     const config = getLectorConfig();
+    const speechTitle =
+      id.startsWith('bead_')
+        ? `Paciorek ${id.replace('bead_', '')} z 10 · ${rhzEntry.stageTitle}`
+        : id === 'refl_passage'
+        ? `Fragment Pisma · ${rhzEntry.stageTitle}`
+        : id === 'refl_expl'
+        ? `Rozważanie · ${rhzEntry.stageTitle}`
+        : id === 'mystery_pater'
+        ? `Ojcze nasz · ${rhzEntry.stageTitle}`
+        : id === 'concl_glory'
+        ? 'Chwała Ojcu'
+        : id === 'concl_fatima'
+        ? 'Modlitwa Fatimska'
+        : id === 'concl_defense'
+        ? 'Pod Twoją obronę'
+        : rhzEntry.stageTitle || 'RHZ365';
     await playLectorSpeech({
       text,
       config,
       overrideLang: currentLang,
+      title: speechTitle,
+      sectionName: `RHZ365 · Tajemnica ${rhzEntry.mysteryIndex} z 175`,
       onStart: () => setActiveSpeechId(id),
       onEnd: () => setActiveSpeechId(null),
       onError: () => setActiveSpeechId(null)

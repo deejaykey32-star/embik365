@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Check,
   Copy,
+  Download,
   KeyRound,
   LogIn,
   LogOut,
@@ -20,6 +21,8 @@ import {
   recoverPortalProfile,
   registerPortalProfile,
 } from '../utils/portalAuthService';
+import { fetchSectionD1State } from '../utils/sectionD1Service';
+import { exportUserGdprData } from '../utils/userPreferencesService';
 
 interface Props {
   isOpen: boolean;
@@ -51,14 +54,28 @@ export const UserProfileModal: React.FC<Props> = ({
   const [notice, setNotice] = useState<string | null>(null);
   const [issuedRecoveryKey, setIssuedRecoveryKey] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
+  const [d1Stats, setD1Stats] = useState<{ sections: number; completed: number; items: number } | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       setTab(initialTab);
       setError(null);
       setNotice(null);
+      if (auth.authenticated) {
+        void fetchSectionD1State()
+          .then((res) => {
+            if (!res.authenticated) return;
+            const entries = Object.values(res.summary || {});
+            const completed = entries.reduce((sum, e) => sum + (e.completedCount || 0), 0);
+            const items = entries.reduce((sum, e) => sum + (e.itemsCount || 0), 0);
+            setD1Stats({ sections: entries.length, completed, items });
+          })
+          .catch(() => {});
+      } else {
+        setD1Stats(null);
+      }
     }
-  }, [isOpen, initialTab]);
+  }, [isOpen, initialTab, auth.authenticated]);
 
   if (!isOpen) return null;
 
@@ -156,6 +173,21 @@ export const UserProfileModal: React.FC<Props> = ({
       setCurPassword('');
       setNewPassword('');
       setNotice('Hasło zostało bezpiecznie zaktualizowane.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleExportGdpr = async () => {
+    resetMessages();
+    setBusy(true);
+    try {
+      const res = await exportUserGdprData();
+      if (!res.ok) {
+        setError(res.error || 'Nie udało się pobrać eksportu RODO.');
+      } else {
+        setNotice('Pobrano kopię wszystkich danych z bazy D1 (JSON, art. 15 i 20 RODO).');
+      }
     } finally {
       setBusy(false);
     }
@@ -269,17 +301,33 @@ export const UserProfileModal: React.FC<Props> = ({
         ) : auth.authenticated ? (
           /* Logged-in profile panel */
           <div className="space-y-4">
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-600/10 p-3.5 text-xs space-y-1">
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-600/10 p-3.5 text-xs space-y-2">
               <div className="font-semibold text-emerald-800 dark:text-emerald-200">
                 Zalogowano: {auth.alias || 'Profil indywidualny'}
               </div>
               <div className="font-mono text-[11px] opacity-80">
                 ID profilu D1: {auth.profileId}
               </div>
-              <p className="text-[11px] text-[var(--c-text-soft)] pt-1">
-                Twoje zaznaczenia, postęp we wszystkich 5 kategoriach oraz Langusta Plan są widoczne
-                wyłącznie w Twoim profilu.
+              <p className="text-[11px] text-[var(--c-text-soft)]">
+                W bazie Cloudflare D1 zapisujemy wyłącznie Twój postęp we wszystkich 5 kategoriach,
+                zakładki, pozycję e-booków, ustawienia czcionki/motywu/lektora oraz Twoje notatki — zero danych osobowych (RODO).
               </p>
+              {d1Stats && (
+                <div className="grid grid-cols-3 gap-2 pt-1 text-center">
+                  <div className="rounded-lg border border-emerald-500/25 bg-[var(--c-bg)]/80 p-2">
+                    <div className="text-sm font-bold text-[var(--c-text)] tabular-nums">{d1Stats.completed}</div>
+                    <div className="text-[10px] ui-muted">Ukończone</div>
+                  </div>
+                  <div className="rounded-lg border border-emerald-500/25 bg-[var(--c-bg)]/80 p-2">
+                    <div className="text-sm font-bold text-[var(--c-text)] tabular-nums">{d1Stats.items}</div>
+                    <div className="text-[10px] ui-muted">Notatki / cele</div>
+                  </div>
+                  <div className="rounded-lg border border-emerald-500/25 bg-[var(--c-bg)]/80 p-2">
+                    <div className="text-sm font-bold text-[var(--c-text)] tabular-nums">{d1Stats.sections}</div>
+                    <div className="text-[10px] ui-muted">Sekcje w D1</div>
+                  </div>
+                </div>
+              )}
             </div>
 
             {error && (
@@ -325,6 +373,16 @@ export const UserProfileModal: React.FC<Props> = ({
             </form>
 
             <div className="flex flex-col gap-2 border-t border-[var(--c-border)] pt-4">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleExportGdpr()}
+                className="w-full inline-flex items-center justify-center gap-2 py-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg)] hover:border-[var(--c-accent)] text-[var(--c-text)] text-xs font-semibold cursor-pointer transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 ui-accent" />
+                Pobierz kopię moich danych D1 (RODO JSON)
+              </button>
+
               <button
                 type="button"
                 disabled={busy}

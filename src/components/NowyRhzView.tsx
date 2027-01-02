@@ -343,8 +343,11 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
     return q;
   };
 
+  const isTransitioningSeqRef = useRef(false);
+
   const startSequence = async (queue: SequenceItem[], startIndex = 0) => {
     unlockMobileAudio();
+    isTransitioningSeqRef.current = true;
     stopLectorSpeech();
     setSequenceQueue(queue);
     setCurrentQueueIndex(startIndex);
@@ -354,6 +357,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
 
   const playSequenceStep = async (queue: SequenceItem[], index: number) => {
     if (index >= queue.length) {
+      isTransitioningSeqRef.current = false;
       setIsSequencePlaying(false);
       setActiveSpeechId(null);
       return;
@@ -362,19 +366,27 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
     pauseAllCisza33Players();
     setActiveSpeechId(item.id);
     const config = getLectorConfig();
+    isTransitioningSeqRef.current = true;
 
     await playLectorSpeech({
       text: item.text,
       config,
       overrideLang: currentLang,
-      onStart: () => setActiveSpeechId(item.id),
+      title: `${item.title || 'Nowy RHZ365'} (${index + 1}/${queue.length})`,
+      sectionName: item.subtitle ? `Nowy RHZ365 · ${item.subtitle}` : 'Nowy RHZ365',
+      onStart: () => {
+        isTransitioningSeqRef.current = false;
+        setActiveSpeechId(item.id);
+      },
       onEnd: () => {
         setActiveSpeechId(null);
         const next = index + 1;
         if (next < queue.length) {
+          isTransitioningSeqRef.current = true;
           setCurrentQueueIndex(next);
           playSequenceStep(queue, next);
         } else {
+          isTransitioningSeqRef.current = false;
           setIsSequencePlaying(false);
         }
       },
@@ -383,17 +395,34 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
         setTimeout(() => {
           const next = index + 1;
           if (next < queue.length) {
+            isTransitioningSeqRef.current = true;
             setCurrentQueueIndex(next);
             playSequenceStep(queue, next);
           } else {
+            isTransitioningSeqRef.current = false;
             setIsSequencePlaying(false);
           }
         }, 500);
+      },
+      onNext: () => {
+        if (index + 1 < queue.length) {
+          isTransitioningSeqRef.current = true;
+          setCurrentQueueIndex(index + 1);
+          playSequenceStep(queue, index + 1);
+        }
+      },
+      onPrev: () => {
+        if (index > 0) {
+          isTransitioningSeqRef.current = true;
+          setCurrentQueueIndex(index - 1);
+          playSequenceStep(queue, index - 1);
+        }
       }
     });
   };
 
   const stopSequence = () => {
+    isTransitioningSeqRef.current = false;
     stopLectorSpeech();
     setIsSequencePlaying(false);
     setActiveSpeechId(null);
@@ -401,6 +430,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
 
   const skipNextSequence = () => {
     if (currentQueueIndex + 1 < sequenceQueue.length) {
+      isTransitioningSeqRef.current = true;
       stopLectorSpeech();
       const nxt = currentQueueIndex + 1;
       setCurrentQueueIndex(nxt);
@@ -410,6 +440,7 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
 
   const skipPrevSequence = () => {
     if (currentQueueIndex > 0) {
+      isTransitioningSeqRef.current = true;
       stopLectorSpeech();
       const prev = currentQueueIndex - 1;
       setCurrentQueueIndex(prev);
@@ -496,6 +527,17 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
     }).catch(() => { });
   };
 
+  useEffect(() => {
+    const onLectorState = (e: any) => {
+      if (e.detail?.state === 'idle' && !isTransitioningSeqRef.current) {
+        setActiveSpeechId(null);
+        setIsSequencePlaying(false);
+      }
+    };
+    window.addEventListener('drogowskazy_lector_state_changed', onLectorState);
+    return () => window.removeEventListener('drogowskazy_lector_state_changed', onLectorState);
+  }, []);
+
   const speakText = async (id: string, text: string) => {
     unlockMobileAudio();
     if (activeSpeechId === id) {
@@ -507,10 +549,27 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
     pauseAllCisza33Players();
     setActiveSpeechId(id);
     const config = getLectorConfig();
+    const cleanedPreview = (text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    const speechTitle =
+      id.includes('bead_')
+        ? `Paciorek ${id.split('bead_')[1]?.split('_')[0] || ''} · Nowy RHZ365`
+        : id.includes('passage')
+        ? 'Fragment Pisma Świętego'
+        : id.includes('med')
+        ? 'Rozważanie Tajemnicy'
+        : id.includes('pater')
+        ? 'Ojcze nasz'
+        : id.includes('glory')
+        ? 'Chwała Ojcu'
+        : id.includes('fatima')
+        ? 'Modlitwa Fatimska'
+        : cleanedPreview.slice(0, 64) || 'Nowy RHZ365';
     await playLectorSpeech({
       text,
       config,
       overrideLang: currentLang,
+      title: speechTitle,
+      sectionName: `Nowy RHZ365 · Cykl ${selectedCycle} · Dzień ${safeDay}`,
       onStart: () => setActiveSpeechId(id),
       onEnd: () => setActiveSpeechId(null),
       onError: () => setActiveSpeechId(null)
@@ -1612,50 +1671,32 @@ export const NowyRhzView: React.FC<Props> = ({ currentDate, onSelectDate, curren
       {activeTab === 'text_reader' && (
         <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
 
-          {/* Pływający pasek odtwarzacza sekwencyjnego z lektorem */}
+          {/* Inline status sekwencji (główny pływający pasek z Pauzą i postępem czytania wyświetla globalny FloatingAudioPlayer) */}
           {isSequencePlaying && sequenceQueue[currentQueueIndex] && (
-            <div className="fixed bottom-4 left-3 right-3 sm:left-6 sm:right-6 md:max-w-3xl md:mx-auto z-50 bg-[#faf6ef]/95 dark:bg-[#141e2e]/95 backdrop-blur-md text-[#2a2016] dark:text-white border-2 border-amber-600/60 dark:border-amber-500/70 rounded-2xl p-3.5 sm:p-4 shadow-2xl flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom duration-300">
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-10 h-10 rounded-xl bg-amber-600/15 dark:bg-amber-600/30 border border-amber-600/40 dark:border-amber-500/50 flex items-center justify-center text-amber-800 dark:text-amber-300 shrink-0 animate-pulse">
-                  <Volume2 className="w-5 h-5" />
+            <div className="rounded-2xl border border-amber-500/40 bg-amber-50/70 dark:bg-amber-950/25 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="min-w-0 flex-1">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                  Kolejka modlitwy · Krok {currentQueueIndex + 1} z {sequenceQueue.length}
                 </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping" />
-                    <span>Lektor w toku • Krok {currentQueueIndex + 1} z {sequenceQueue.length}</span>
-                  </div>
-                  <div className="text-sm font-bold truncate text-[#1f1710] dark:text-white">
-                    {sequenceQueue[currentQueueIndex].title}
-                  </div>
-                  {sequenceQueue[currentQueueIndex].subtitle && (
-                    <div className="text-xs text-amber-900/80 dark:text-amber-200/80 truncate">
-                      {sequenceQueue[currentQueueIndex].subtitle}
-                    </div>
-                  )}
+                <div className="text-xs sm:text-sm font-semibold truncate text-[#1f1710] dark:text-white">
+                  {sequenceQueue[currentQueueIndex].title}
                 </div>
               </div>
-
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
+                  type="button"
                   onClick={skipPrevSequence}
                   disabled={currentQueueIndex <= 0}
-                  className="p-2 rounded-xl bg-amber-600/10 dark:bg-white/10 hover:bg-amber-600/20 dark:hover:bg-white/20 disabled:opacity-30 text-[#2a2016] dark:text-white transition cursor-pointer"
+                  className="p-2 rounded-xl border border-amber-500/30 bg-white/80 dark:bg-white/10 disabled:opacity-30 text-[#2a2016] dark:text-white transition cursor-pointer"
                   title="Poprzednia modlitwa"
                 >
                   <SkipBack className="w-4 h-4" />
                 </button>
                 <button
-                  onClick={stopSequence}
-                  className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-md"
-                  title="Zatrzymaj odmawianie"
-                >
-                  <Square className="w-3.5 h-3.5 fill-white" />
-                  <span>Zatrzymaj</span>
-                </button>
-                <button
+                  type="button"
                   onClick={skipNextSequence}
                   disabled={currentQueueIndex >= sequenceQueue.length - 1}
-                  className="p-2 rounded-xl bg-amber-600/10 dark:bg-white/10 hover:bg-amber-600/20 dark:hover:bg-white/20 disabled:opacity-30 text-[#2a2016] dark:text-white transition cursor-pointer"
+                  className="p-2 rounded-xl border border-amber-500/30 bg-white/80 dark:bg-white/10 disabled:opacity-30 text-[#2a2016] dark:text-white transition cursor-pointer"
                   title="Następna modlitwa"
                 >
                   <SkipForward className="w-4 h-4" />
