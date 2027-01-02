@@ -143,6 +143,23 @@ Możesz odsłuchać czytania za pomocą lektora online – nasz system automatyc
 Użyj menu wyboru roku, aby przejść przez wieloletni cykl biblijny lub pobierz księgę w formacie e-booka do czytnika.`
   },
 
+  polecane_slowo: {
+    id: 'polecane_slowo',
+    sectionName: 'Polecane • Kaznodzieje i Bibliści',
+    title: 'Przewodnik po sekcji Polecane — kaznodzieje, bibliści i teolodzy',
+    subtitle: 'Zestawienie sprawdzonych głosów komentujących Biblię, liturgię i teologię',
+    badge: 'Kaznodzieje & Bibliści',
+    script: `Witaj w sekcji Polecane w kategorii Słowo i Czytania.
+
+Zebraliśmy tutaj sprawdzonych polskich kaznodziejów, biblistów oraz teologów, którzy w przystępny i rzetelny sposób komentują Pismo Święte, liturgię i duchowość chrześcijańską.
+
+Na początku zestawienia znajdziesz ojca Adama Szustaka, twórcę kanału Langusta na Palmie oraz zintegrowanego z naszym portalem planu czytania Biblii, ojca Remigiusza Recława ze wspólnoty Mocni w Duchu oraz hebraistę i biblistę doktora habilitowanego Marcina Majewskiego.
+
+Obok nich czekają wykłady i komentarze księdza Wojciecha Węgrzyniaka, profesora Waldemara Chrostowskiego, profesora Mariusza Rosika, ojca Tomasza Nowaka, księdza Krzysztofa Porosło, księdza Krzysztofa Wonsa z krakowskiego Centrum Formacji Duchowej, ojca Michała Legana, kardynała Grzegorza Rysia oraz ojca profesora Jacka Salija.
+
+Możesz filtrować listę według kategorii — Kaznodzieje, Bibliści, Teologia lub Duchowość — oraz wyszukiwać konkretne osoby i tematy. Życzymy owocnego spotkania ze Słowem!`
+  },
+
   histada: {
     id: 'histada',
     sectionName: 'Histada • Dzieje i Historia',

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Polecane — Kaznodzieje i Bibliści">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b140d" />
+      <stop offset="52%" stop-color="#2a1e12" />
+      <stop offset="100%" stop-color="#122721" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34" />
+      <stop offset="50%" stop-color="#d97706" stop-opacity="0.11" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcd34d" />
+      <stop offset="55%" stop-color="#d97706" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+    <linearGradient id="emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#065f46" />
+    </linearGradient>
+    <linearGradient id="pageL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="100%" stop-color="#fde68a" />
+    </linearGradient>
+    <linearGradient id="pageR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="100%" stop-color="#fffbeb" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="675" fill="url(#bg)" />
+  <rect width="1200" height="675" fill="url(#glow)" />
+
+  <!-- Subtle radiating arcs -->
+  <g fill="none" stroke="url(#gold)" stroke-opacity="0.18" stroke-width="1.5">
+    <circle cx="600" cy="320" r="190" />
+    <circle cx="600" cy="320" r="265" stroke-dasharray="6 10" />
+    <circle cx="600" cy="320" r="340" stroke-opacity="0.11" />
+    <circle cx="600" cy="320" r="420" stroke-opacity="0.07" />
+  </g>
+
+  <!-- Soft corner accents -->
+  <g opacity="0.14">
+    <path d="M0 0 L240 0 L0 240 Z" fill="url(#gold)" />
+    <path d="M1200 675 L940 675 L1200 415 Z" fill="url(#emerald)" />
+  </g>
+
+  <!-- Light rays above the Word -->
+  <g stroke="url(#gold)" stroke-linecap="round" stroke-opacity="0.55">
+    <line x1="600" y1="108" x2="600" y2="165" stroke-width="3" />
+    <line x1="538" y1="125" x2="562" y2="174" stroke-width="2" stroke-opacity="0.4" />
+    <line x1="662" y1="125" x2="638" y2="174" stroke-width="2" stroke-opacity="0.4" />
+    <line x1="484" y1="162" x2="526" y2="196" stroke-width="1.5" stroke-opacity="0.3" />
+    <line x1="716" y1="162" x2="674" y2="196" stroke-width="1.5" stroke-opacity="0.3" />
+  </g>
+
+  <!-- Stylized microphone / lectern emblem above the open book -->
+  <g transform="translate(600, 215)">
+    <circle r="38" fill="#1c140c" stroke="url(#gold)" stroke-width="2.5" />
+    <rect x="-9" y="-19" width="18" height="27" rx="9" fill="url(#gold)" />
+    <path d="M-16 0 A16 16 0 0 0 16 0" fill="none" stroke="#fef3c7" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="0" y1="16" x2="0" y2="25" stroke="#fef3c7" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="-9" y1="25" x2="9" y2="25" stroke="#fef3c7" stroke-width="2.6" stroke-linecap="round" />
+  </g>
+
+  <!-- Open Illuminated Bible -->
+  <g transform="translate(600, 355)">
+    <!-- Soft shadow -->
+    <ellipse cx="0" cy="76" rx="220" ry="22" fill="#000000" fill-opacity="0.38" />
+    <!-- Outer leather cover -->
+    <path d="M-214 58 L-10 74 L10 74 L214 58 L194 -58 L8 -42 L-8 -42 L-194 -58 Z" fill="#451a03" stroke="url(#gold)" stroke-width="2.5" />
+    <!-- Left page -->
+    <path d="M-196 46 Q-98 28 -4 56 L-4 -46 Q-98 -68 -178 -48 Z" fill="url(#pageL)" />
+    <!-- Right page -->
+    <path d="M196 46 Q98 28 4 56 L4 -46 Q98 -68 178 -48 Z" fill="url(#pageR)" />
+    <!-- Spine -->
+    <line x1="0" y1="-48" x2="0" y2="62" stroke="#92400e" stroke-width="4" stroke-linecap="round" />
+    <!-- Bookmark ribbon -->
+    <path d="M48 -44 L48 82 L58 72 L68 82 L68 -41 Z" fill="url(#emerald)" />
+    <!-- Illuminated text lines left -->
+    <g stroke="#92400e" stroke-opacity="0.45" stroke-width="2.6" stroke-linecap="round">
+      <line x1="-156" y1="-26" x2="-34" y2="-22" />
+      <line x1="-162" y1="-8" x2="-32" y2="-4" />
+      <line x1="-166" y1="10" x2="-30" y2="14" />
+      <line x1="-170" y1="28" x2="-58" y2="31" />
+    </g>
+    <!-- Illuminated text lines right -->
+    <g stroke="#92400e" stroke-opacity="0.45" stroke-width="2.6" stroke-linecap="round">
+      <line x1="34" y1="-22" x2="156" y2="-26" />
+      <line x1="32" y1="-4" x2="162" y2="-8" />
+      <line x1="30" y1="14" x2="166" y2="10" />
+      <line x1="78" y1="30" x2="170" y2="28" />
+    </g>
+  </g>
+
+  <!-- Subtle editorial cross star -->
+  <g transform="translate(600, 145)" fill="#fde68a">
+    <path d="M0 -13 L3 -3 L13 0 L3 3 L0 13 L-3 3 L-13 0 L-3 -3 Z" opacity="0.9" />
+  </g>
+
+  <!-- Typography -->
+  <g text-anchor="middle" font-family="Georgia, 'Times New Roman', serif">
+    <rect x="435" y="486" width="330" height="32" rx="16" fill="#064e3b" fill-opacity="0.72" stroke="#34d399" stroke-opacity="0.45" stroke-width="1" />
+    <text x="600" y="507" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" letter-spacing="2.2" fill="#a7f3d0">SŁOWO &amp; CZYTANIA · WIDOKI NA RAJ</text>
+
+    <text x="600" y="566" font-size="44" font-weight="700" fill="#fef3c7" letter-spacing="0.8">Polecane · Kaznodzieje i Bibliści</text>
+    <text x="600" y="604" font-family="system-ui, -apple-system, sans-serif" font-size="20" fill="#d6d3d1" letter-spacing="0.4">Kompendium sprawdzonych głosów komentujących Biblię i teologię</text>
+  </g>
+</svg>

@@ -9,6 +9,7 @@ export type SectionId =
   | 'biblia365plan' // Plan Czytania Biblii 365 • Komentarz & Lektor AI (biblia365plan.pages.dev)
   | 'langusta_plan' // Langusta Plan — Słowo i Langusta • Plan Czytania Biblii (langusta.pages.dev)
   | 'szlaki_biblijne' // Biblia 365 · Szlaki biblijne — Atlasy, makiety 3D i studium Pisma
+  | 'polecane_slowo' // Polecane — Kaznodzieje, bibliści i teolodzy komentujący Biblię i teologię
   | 'mapa'          // Trójjedyna Pielgrzymka Gwiaździsta i Szlak Orlich Gniazd
   | 'histada'       // Gra Histada - Trylogia dla poszukujących
   | 'ebook_wnr'     // ebook WnR365 w formie przewracanych kartek

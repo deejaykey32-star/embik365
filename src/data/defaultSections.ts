@@ -122,6 +122,18 @@ export const SECTIONS: SectionMeta[] = [
     bgGradient: 'from-emerald-950/25 via-amber-950/15 to-transparent'
   },
   {
+    id: 'polecane_slowo',
+    name: 'Polecane',
+    shortTitle: 'Polecane · Kaznodzieje i Bibliści',
+    subtitle: 'Kaznodzieje, bibliści i teolodzy komentujący Biblię i teologię',
+    type: 'info',
+    description: 'Zestawienie polecanych polskich kaznodziejów, biblistów i teologów komentujących Pismo Święte: m.in. o. Adam Szustak OP, o. Remigiusz Recław SJ, dr hab. Marcin Majewski, ks. Wojciech Węgrzyniak, ks. Waldemar Chrostowski, ks. Mariusz Rosik i inni.',
+    badge: 'Kaznodzieje & Bibliści',
+    icon: 'GraduationCap',
+    accentColor: '#b45309', // amber-700
+    bgGradient: 'from-amber-950/20 via-emerald-950/10 to-transparent'
+  },
+  {
     id: 'ksiazki_amazon',
     name: 'Książki na Amazon',
     shortTitle: 'Książki: Widoki na Raj',

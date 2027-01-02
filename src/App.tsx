@@ -13,6 +13,7 @@ import { HistadaView } from './components/HistadaView';
 import { Biblia365PlanView } from './components/Biblia365PlanView';
 import { LangustaPlanView } from './components/LangustaPlanView';
 import { SzlakiBiblijneView } from './components/SzlakiBiblijneView';
+import { PolecaneSlowoView } from './components/PolecaneSlowoView';
 import { SectionD1Workspace } from './components/SectionD1Workspace';
 import { UserProfileModal } from './components/UserProfileModal';
 import { PORTAL_AUTH_EVENT, PortalAuthState, fetchAuthSession } from './utils/portalAuthService';
@@ -912,6 +913,15 @@ export default function App() {
             theme={theme}
             onToggleTheme={toggleTheme}
             onSetTheme={(next) => setThemeMode(next)}
+          />
+        ) : activeSectionId === 'polecane_slowo' ? (
+          <PolecaneSlowoView
+            key="polecane_slowo"
+            section={activeSection}
+            currentLang={currentLang}
+            theme={theme}
+            onSelectSection={setActiveSectionId}
+            onOpenLectorModal={() => setIsLectorModalOpen(true)}
           />
         ) : activeSectionId === 'ksiazki_amazon' ? (
           <KsiazkiAmazonView

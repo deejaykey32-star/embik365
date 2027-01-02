@@ -126,6 +126,12 @@ const ROUTE_META: Record<string, RouteMeta> = {
     enTitle: 'Biblical Trails — Interactive Atlases, 3D Models & Scripture Study | Views of Paradise',
     enDesc: '11 interactive study modules with biblical maps, 3D models, genealogies, encyclopedia, and Gospel synopsis.',
   },
+  '/polecane': {
+    plTitle: 'Polecane — Kaznodzieje, bibliści i teolodzy komentujący Biblię | Widoki na Raj',
+    plDesc: 'Polecani polscy kaznodzieje, bibliści i teolodzy: o. Adam Szustak OP, o. Remigiusz Recław SJ, dr hab. Marcin Majewski, ks. Wojciech Węgrzyniak, ks. Waldemar Chrostowski, ks. Mariusz Rosik i inni.',
+    enTitle: 'Recommended — Polish Preachers, Biblical Scholars & Theologians | Views of Paradise',
+    enDesc: 'Curated directory of recommended preachers, biblical scholars, and theologians commenting on Scripture and theology.',
+  },
   '/liturgia-online': {
     plTitle: 'Liturgia Online — Transmisje Mszy Świętych i nabożeństw na żywo | Widoki na Raj',
     plDesc: 'Zweryfikowany katalog transmisji Mszy Świętych online oraz 6 kategorii nabożeństw na żywo (Adoracja 24/7, Koronka, Różaniec, Apel Jasnogórski).',

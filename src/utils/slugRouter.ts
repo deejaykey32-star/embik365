@@ -94,6 +94,13 @@ const SECTION_SLUG_MAP: Record<string, SectionId> = {
   'atlas-biblijny': 'szlaki_biblijne',
   'atlasy-biblijne': 'szlaki_biblijne',
 
+  'polecane': 'polecane_slowo',
+  'polecane-slowo': 'polecane_slowo',
+  'polecane_slowo': 'polecane_slowo',
+  'kaznodzieje': 'polecane_slowo',
+  'biblisci': 'polecane_slowo',
+  'teolodzy': 'polecane_slowo',
+
   'peligrim365': 'peligrim365',
   'peligrim-365': 'peligrim365',
   'pieligrim365': 'peligrim365',
@@ -764,6 +771,9 @@ export function buildUrlSlug(route: {
   }
   if (route.sectionId === 'szlaki_biblijne') {
     return '/szlaki-biblijne';
+  }
+  if (route.sectionId === 'polecane_slowo') {
+    return '/polecane';
   }
   if (route.sectionId === 'radio') {
     return route.subview ? `/radio?stacja=${route.subview}` : '/radio';

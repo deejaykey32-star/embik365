@@ -31,7 +31,8 @@ import {
   Home,
   X,
   ExternalLink,
-  LayoutGrid
+  LayoutGrid,
+  GraduationCap
 } from 'lucide-react';
 import { SectionId, AdminUser, SectionMeta } from '../types';
 import { SECTIONS } from '../data/defaultSections';
@@ -72,7 +73,8 @@ const ICONS: Record<string, React.ElementType> = {
   Sun,
   Landmark,
   Tv,
-  Flame
+  Flame,
+  GraduationCap
 };
 
 interface NavGroupDef {
@@ -89,7 +91,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     label: 'Słowo & Czytania',
     shortLabel: 'Słowo',
     icon: BookOpen,
-    sectionIds: ['wnr365', 'biblia365', 'biblia365plan', 'langusta_plan', 'szlaki_biblijne', 'ksiazki_amazon']
+    sectionIds: ['wnr365', 'biblia365', 'biblia365plan', 'langusta_plan', 'szlaki_biblijne', 'polecane_slowo', 'ksiazki_amazon']
   },
   {
     id: 'prayer',
@@ -210,6 +212,8 @@ export const SectionNav: React.FC<Props> = ({
       ? '4 tory'
       : sec.id === 'szlaki_biblijne'
       ? 'Atlasy'
+      : sec.id === 'polecane_slowo'
+      ? 'Polecane'
       : sec.id === 'msza'
       ? 'Mszał'
       : sec.id === 'liturgia'
