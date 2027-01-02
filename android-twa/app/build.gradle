@@ -35,8 +35,8 @@ android {
         applicationId twa.applicationId
         minSdk 21
         targetSdk 35
-        versionCode 5
-        versionName '3.2.0'
+        versionCode 6
+        versionName '3.3.0'
 
         manifestPlaceholders = [
             hostName   : twa.hostName,
@@ -87,7 +87,7 @@ tasks.register('copyWebDist', Copy) {
     onlyIf { webDist.exists() }
     from webDist
     into 'src/main/assets'
-    exclude 'downloads/**', '**/*.apk', '**/*.aab', '**/*.ipa', '**/*.zip', '**/*.mp4', '**/*.webm', '**/*.docx'
+    exclude 'downloads/**', 'uploads/**', 'pdf/**', 'pliki/**', 'assets/**/*.pdf', '**/*.apk', '**/*.aab', '**/*.ipa', '**/*.zip', '**/*.mp4', '**/*.webm', '**/*.docx'
 }
 preBuild.dependsOn copyWebDist
 

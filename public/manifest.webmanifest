@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Droga365 – Widoki na Raj & Biblia365",
   "short_name": "Droga365",
-  "description": "Roczny cykl czytań duchowych, esejów filozoficznych i aforyzmów (365 dni): Widoki na Raj (WnR365), Różaniec Historii Zbawienia (RHZ365 / noweRHZ), Biblia365, Peligrim365 oraz Radio 24/7.",
+  "description": "Pełna aplikacja offline (365 dni): Widoki na Raj (WnR365), Biblia365, Langusta Plan, Szlaki Biblijne, Polecane, RHZ365 / noweRHZ, Pompejanka, Liturgia Online, Mszał, Spowiedź, Peligrim365, Histada oraz Radio 24/7.",
   "lang": "pl",
   "dir": "ltr",
   "start_url": "/?source=pwa",
@@ -84,6 +84,30 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Langusta Plan",
+      "short_name": "Langusta",
+      "url": "/langusta-plan",
+      "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Polecane — Kaznodzieje i Bibliści",
+      "short_name": "Polecane",
+      "url": "/polecane",
+      "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Szlaki Biblijne",
+      "short_name": "Szlaki",
+      "url": "/szlaki-biblijne",
+      "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Nowenna Pompejańska",
+      "short_name": "Pompejanka",
+      "url": "/pompejanka",
+      "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Mszał i Lekcjonarz",

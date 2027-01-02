@@ -68,6 +68,10 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Droga365" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#fdfbf7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#090d15" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
@@ -305,7 +309,7 @@
     <script type="module" src="/src/main.tsx"></script>
     <script>
       if ('serviceWorker' in navigator) {
-        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === 'appassets.androidplatform.net') {
           navigator.serviceWorker.getRegistrations().then(function (registrations) {
             for (var i = 0; i < registrations.length; i++) {
               registrations[i].unregister();

@@ -51,20 +51,28 @@ interface AppSettingsViewProps {
 type Platform = 'android' | 'ios' | 'desktop';
 type TabId = 'install' | 'appearance' | 'offline' | 'about';
 
-// Pakiety instalacyjne publikowane w /public/downloads (Android TWA) oraz GitHub Releases (iOS IPA)
+// Pakiety instalacyjne z pełnym zasobem offline publikowane w GitHub Releases (v3.3.0)
 const APP_PACKAGES = {
-  apk: { href: '/downloads/droga365.apk', name: 'droga365.apk', size: '320 KB' },
-  aab: { href: '/downloads/droga365.aab', name: 'droga365.aab', size: '336 KB' },
+  apk: {
+    href: 'https://github.com/deejaykey32-star/embik365/releases/latest/download/droga365.apk',
+    name: 'droga365.apk',
+    size: 'Pełny offline · Android 5+'
+  },
+  aab: {
+    href: 'https://github.com/deejaykey32-star/embik365/releases/latest/download/droga365.aab',
+    name: 'droga365.aab',
+    size: 'Google Play · offline'
+  },
   ipa: {
     href: 'https://github.com/deejaykey32-star/embik365/releases/latest/download/droga365.ipa',
     name: 'droga365.ipa',
-    size: 'iOS 15+'
+    size: 'Pełny offline · iOS 15+'
   },
   legacyApk: { href: '/downloads/rozaniec-historii-zbawienia.apk', name: 'rozaniec-historii-zbawienia.apk', size: '149 KB' },
   legacyAab: { href: '/downloads/rozaniec-historii-zbawienia.aab', name: 'rozaniec-historii-zbawienia.aab', size: '145 KB' }
 };
 
-const APP_VERSION = '3.2.0';
+const APP_VERSION = '3.3.0';
 
 function detectPlatform(): Platform {
   if (typeof navigator === 'undefined') return 'desktop';
@@ -292,7 +300,7 @@ export const AppSettingsView: React.FC<AppSettingsViewProps> = ({
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://widokinaraj.pl';
   const appUrl = `${origin}/`;
-  const apkUrl = `${origin}${APP_PACKAGES.apk.href}`;
+  const apkUrl = APP_PACKAGES.apk.href;
 
   const tabs: { id: TabId; label: string; icon: React.ElementType }[] = [
     { id: 'install', label: 'Instalacja', icon: MonitorSmartphone },
@@ -433,7 +441,7 @@ export const AppSettingsView: React.FC<AppSettingsViewProps> = ({
                 </div>
                 <div>
                   <h3 className="ui-heading text-base">Android</h3>
-                  <p className="text-sm ui-muted leading-snug mt-1">Natywna aplikacja (Trusted Web Activity) dla telefonów i tabletów z Androidem 5+.</p>
+                  <p className="text-sm ui-muted leading-snug mt-1">Pełna aplikacja z zasobem widokinaraj.pl offline (Android 5+).</p>
                 </div>
                 <div className="mt-auto flex flex-col gap-2">
                   <a href={APP_PACKAGES.apk.href} download={APP_PACKAGES.apk.name} className="ui-btn ui-btn-primary">

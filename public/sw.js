@@ -1,4 +1,4 @@
-const VERSION = 'v14-2027-01-01-header-auth-theme';
+const VERSION = 'v15-2027-01-02-full-pwa-v3.3.0';
 const SHELL_CACHE = `droga365-shell-${VERSION}`;
 const ASSET_CACHE = `droga365-assets-${VERSION}`;
 const RUNTIME_CACHE = `droga365-runtime-${VERSION}`;
@@ -16,7 +16,7 @@ const SHELL_ASSETS = [
 // Never cache: API, installers and large media (they are fetched on demand)
 const BYPASS = /^\/(api|downloads)\/|\.(apk|aab|ipa|zip|mp4|webm|docx)$/i;
 
-async function precacheOfflineSections(cache) {
+async function precacheOfflineSections(shellCache, assetCache) {
   let urls = [];
   try {
     const res = await fetch('/precache-manifest.json', { cache: 'no-cache' });
@@ -27,22 +27,36 @@ async function precacheOfflineSections(cache) {
   } catch {
     urls = [];
   }
-  await Promise.all(urls.map(async (url) => {
-    try {
-      const res = await fetch(url);
-      if (res && res.ok) await cache.put(url, res);
-    } catch {
-      // A single missing section file must not block installation.
-    }
-  }));
+
+  // Fetch in controlled batches of 6 to avoid overwhelming mobile browsers during install
+  const BATCH_SIZE = 6;
+  for (let i = 0; i < urls.length; i += BATCH_SIZE) {
+    const batch = urls.slice(i, i + BATCH_SIZE);
+    await Promise.all(
+      batch.map(async (url) => {
+        try {
+          const res = await fetch(url);
+          if (!res || !res.ok) return;
+          const targetCache = url.startsWith('/assets/') ? assetCache : shellCache;
+          if (url.startsWith('/assets/')) {
+            const ct = (res.headers.get('content-type') || '').toLowerCase();
+            if (ct.includes('text/html')) return;
+          }
+          await targetCache.put(url, res);
+        } catch {
+          // A single missing section file must not block installation.
+        }
+      })
+    );
+  }
 }
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE)
-      .then(async (cache) => {
-        await cache.addAll(SHELL_ASSETS);
-        await precacheOfflineSections(cache);
+    Promise.all([caches.open(SHELL_CACHE), caches.open(ASSET_CACHE)])
+      .then(async ([shellCache, assetCache]) => {
+        await shellCache.addAll(SHELL_ASSETS);
+        await precacheOfflineSections(shellCache, assetCache);
       })
       .then(() => self.skipWaiting())
   );

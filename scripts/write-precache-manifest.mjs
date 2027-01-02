@@ -1,11 +1,24 @@
-/** List offline section files the service worker should precache. */
-import { readdir, writeFile, stat } from 'node:fs/promises';
+/**
+ * List all core offline resources of widokinaraj.pl that the service worker should precache.
+ * Scans dist/ (when built) or falls back to public/, and writes precache-manifest.json
+ * to both dist/ (if present) and public/.
+ */
+import { readdir, writeFile, stat, access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const embedded = path.join(root, 'public', 'embedded');
-const i18n = path.join(root, 'public', 'i18n');
+const distDir = path.join(root, 'dist');
+const publicDir = path.join(root, 'public');
+
+async function exists(dir) {
+  try {
+    await access(dir);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 async function walk(dir, acc = []) {
   let entries = [];
@@ -22,18 +35,98 @@ async function walk(dir, acc = []) {
   return acc;
 }
 
-const urls = ['/universal-translator.js', '/auto-translate.js'];
-for (const file of await walk(embedded)) {
-  if (/\.(zip|ipa|apk|aab|mp4|webm)$/i.test(file)) continue;
-  const info = await stat(file);
-  if (info.size > 8_000_000) continue;
-  const rel = path.relative(path.join(root, 'public'), file).split(path.sep).join('/');
-  urls.push('/' + rel);
-}
-for (const file of await walk(i18n)) {
-  const rel = path.relative(path.join(root, 'public'), file).split(path.sep).join('/');
-  urls.push('/' + rel);
+const hasDist = await exists(distDir);
+const scanRoot = hasDist ? distDir : publicDir;
+
+const urlSet = new Set([
+  '/universal-translator.js',
+  '/auto-translate.js',
+  '/RHZ365-Cisza-33min.html',
+]);
+
+let totalBytes = 0;
+const addedSizes = new Map();
+
+function addUrl(relPath, size) {
+  const url = '/' + relPath.split(path.sep).join('/');
+  if (!urlSet.has(url)) {
+    urlSet.add(url);
+    addedSizes.set(url, size);
+    totalBytes += size;
+  }
 }
 
-await writeFile(path.join(root, 'public', 'precache-manifest.json'), JSON.stringify({ urls }, null, 2));
-console.log('precache urls', urls.length);
+// Track sizes for explicit root files if present
+for (const rootFile of ['universal-translator.js', 'auto-translate.js', 'RHZ365-Cisza-33min.html']) {
+  try {
+    const info = await stat(path.join(scanRoot, rootFile));
+    totalBytes += info.size;
+  } catch {
+    // optional
+  }
+}
+
+// 1. Built Vite assets (JS, CSS, SVG, small/medium images <= 2 MB; exclude pdf/mp4/webm/zip/docx & large gifs)
+if (hasDist) {
+  const assetsDir = path.join(distDir, 'assets');
+  for (const file of await walk(assetsDir)) {
+    if (/\.(pdf|mp4|webm|zip|docx|apk|aab|ipa)$/i.test(file)) continue;
+    const info = await stat(file);
+    if (info.size > 2_000_000) continue;
+    addUrl(path.relative(distDir, file), info.size);
+  }
+}
+
+// 2. Embedded sub-apps (all sections offline)
+const embeddedDir = path.join(scanRoot, 'embedded');
+for (const file of await walk(embeddedDir)) {
+  if (/\.(zip|ipa|apk|aab|mp4|webm|docx)$/i.test(file)) continue;
+  const info = await stat(file);
+  if (info.size > 8_000_000) continue;
+  addUrl(path.relative(scanRoot, file), info.size);
+}
+
+// 3. Interactive Bible atlas (11 modules)
+try {
+  const szlakiPath = path.join(scanRoot, 'materialy', 'szlaki-biblijne.html');
+  const info = await stat(szlakiPath);
+  addUrl(path.join('materialy', 'szlaki-biblijne.html'), info.size);
+} catch {
+  // optional
+}
+
+// 4. Standalone interactive modules, fonts, and data
+const EXTRA_DIRS = [
+  'klepsydra',
+  'klepsydra3D',
+  'piramidy3D',
+  'model-8',
+  'siec',
+  'mapa',
+  'nowyrhz',
+  'fonts',
+  'data',
+  'i18n',
+];
+
+for (const sub of EXTRA_DIRS) {
+  const targetDir = path.join(scanRoot, sub);
+  for (const file of await walk(targetDir)) {
+    if (/\.(zip|ipa|apk|aab|mp4|webm|docx|pdf)$/i.test(file)) continue;
+    const info = await stat(file);
+    if (info.size > 8_000_000) continue;
+    addUrl(path.relative(scanRoot, file), info.size);
+  }
+}
+
+const urls = Array.from(urlSet).sort();
+const payload = JSON.stringify({ urls }, null, 2);
+
+await writeFile(path.join(publicDir, 'precache-manifest.json'), payload);
+if (hasDist) {
+  await writeFile(path.join(distDir, 'precache-manifest.json'), payload);
+}
+
+console.log(
+  `precache-manifest.json written (${hasDist ? 'dist + public' : 'public'}): ${urls.length} urls, ~${(totalBytes / (1024 * 1024)).toFixed(2)} MB`
+);

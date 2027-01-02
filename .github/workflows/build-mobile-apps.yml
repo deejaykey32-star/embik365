@@ -9,7 +9,9 @@ on:
       - 'android-twa/**'
       - 'ios-app/**'
       - 'public/**'
+      - 'scripts/**'
       - 'src/**'
+      - 'index.html'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/build-mobile-apps.yml'
@@ -19,7 +21,7 @@ permissions:
 
 jobs:
   build-android:
-    name: Build Android APK & AAB (v3.2.0)
+    name: Build Android APK & AAB (v3.3.0)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -38,28 +40,58 @@ jobs:
           node-version: '22'
           cache: npm
 
-      - name: Build offline PWA (all sections + language packs)
+      - name: Build full offline PWA (all sections + atlas + language packs)
         run: |
           npm ci
           npm run pages:build
-          node scripts/write-precache-manifest.mjs
-          rm -rf android-twa/app/src/main/assets/index.html android-twa/app/src/main/assets/assets android-twa/app/src/main/assets/embedded android-twa/app/src/main/assets/i18n
+          rm -rf android-twa/app/src/main/assets/*
           cp -a dist/. android-twa/app/src/main/assets/
-          rm -rf android-twa/app/src/main/assets/downloads
-          find android-twa/app/src/main/assets -type f \( -name '*.apk' -o -name '*.aab' -o -name '*.ipa' -o -name '*.zip' -o -name '*.mp4' \) -delete
+          rm -rf \
+            android-twa/app/src/main/assets/downloads \
+            android-twa/app/src/main/assets/uploads \
+            android-twa/app/src/main/assets/pdf \
+            android-twa/app/src/main/assets/pliki
+          find android-twa/app/src/main/assets -type f \( -name '*.apk' -o -name '*.aab' -o -name '*.ipa' -o -name '*.zip' -o -name '*.mp4' -o -name '*.webm' -o -name '*.docx' \) -delete
+          find android-twa/app/src/main/assets/assets -type f -name '*.pdf' -delete 2>/dev/null || true
+          du -sh android-twa/app/src/main/assets
 
-      - name: Decode Android Keystore (if configured in secrets)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
-        run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android-twa/droga365-release.jks
-
-      - name: Build Release APK & AAB
-        working-directory: android-twa
+      - name: Configure Android release signing keystore
         env:
-          ANDROID_KEYSTORE_FILE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && 'droga365-release.jks' || '' }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Using repository release keystore from secrets."
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android-twa/droga365-release.jks
+            cat > android-twa/keystore.properties <<EOF
+          storeFile=droga365-release.jks
+          storePassword=${ANDROID_KEYSTORE_PASSWORD}
+          keyAlias=${ANDROID_KEY_ALIAS}
+          keyPassword=${ANDROID_KEY_PASSWORD}
+          EOF
+          else
+            echo "No secret keystore configured — generating valid release signing keystore for installable APK/AAB."
+            keytool -genkeypair -v \
+              -keystore android-twa/droga365-release.jks \
+              -alias droga365 \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass droga365release \
+              -keypass droga365release \
+              -dname "CN=Droga365, OU=Widoki na Raj, O=Widoki na Raj, L=PL, C=PL"
+            cat > android-twa/keystore.properties <<EOF
+          storeFile=droga365-release.jks
+          storePassword=droga365release
+          keyAlias=droga365
+          keyPassword=droga365release
+          EOF
+          fi
+
+      - name: Build Release APK & AAB
+        working-directory: android-twa
         run: |
           chmod +x ./gradlew
           ./gradlew assembleRelease bundleRelease --no-daemon
@@ -76,13 +108,13 @@ jobs:
       - name: Upload Android APK & AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: droga365-android-v3.2.0
+          name: droga365-android-v3.3.0
           path: |
             mobile-dist/droga365.apk
             mobile-dist/droga365.aab
 
   build-ios-ipa:
-    name: Build iOS IPA (v3.2.0)
+    name: Build iOS IPA (v3.3.0)
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -94,15 +126,21 @@ jobs:
           node-version: '22'
           cache: npm
 
-      - name: Bundle offline PWA into the iOS app
+      - name: Bundle full offline PWA into the iOS app
         run: |
           npm ci
           npm run pages:build
           rm -rf ios-app/Resources/www
           mkdir -p ios-app/Resources/www
           cp -a dist/. ios-app/Resources/www/
-          rm -rf ios-app/Resources/www/downloads
-          find ios-app/Resources/www -type f \( -name '*.apk' -o -name '*.aab' -o -name '*.ipa' -o -name '*.zip' -o -name '*.mp4' \) -delete
+          rm -rf \
+            ios-app/Resources/www/downloads \
+            ios-app/Resources/www/uploads \
+            ios-app/Resources/www/pdf \
+            ios-app/Resources/www/pliki
+          find ios-app/Resources/www -type f \( -name '*.apk' -o -name '*.aab' -o -name '*.ipa' -o -name '*.zip' -o -name '*.mp4' -o -name '*.webm' -o -name '*.docx' \) -delete
+          find ios-app/Resources/www/assets -type f -name '*.pdf' -delete 2>/dev/null || true
+          du -sh ios-app/Resources/www
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -133,37 +171,39 @@ jobs:
       - name: Upload iOS IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: droga365-ios-ipa-v3.2.0
+          name: droga365-ios-ipa-v3.3.0
           path: mobile-dist/droga365.ipa
 
   publish-release:
-    name: Publish Mobile Release (v3.2.0)
+    name: Publish Mobile Release (v3.3.0)
     needs: [build-android, build-ios-ipa]
     runs-on: ubuntu-latest
     steps:
       - name: Download Android artifact
         uses: actions/download-artifact@v4
         with:
-          name: droga365-android-v3.2.0
+          name: droga365-android-v3.3.0
           path: release-files
 
       - name: Download iOS IPA artifact
         uses: actions/download-artifact@v4
         with:
-          name: droga365-ios-ipa-v3.2.0
+          name: droga365-ios-ipa-v3.3.0
           path: release-files
 
-      - name: Create or Update GitHub Release v3.2.0
+      - name: Create or Update GitHub Release v3.3.0
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.0
-          name: "Droga365 v3.2.0 — APK/AAB/IPA/PWA offline (sekcje + tłumaczenia)"
+          tag_name: v3.3.0
+          make_latest: true
+          name: "Droga365 v3.3.0 — Pełne APK/AAB/IPA/PWA offline (widokinaraj.pl)"
           body: |
-            Pakiet **Droga365 v3.2.0**. Aplikacja działa bez internetu: sekcje są w paczce, a tłumaczenia interfejsu i osadzonych sekcji są w plikach `/i18n/dom/`.
-            - **Android APK** (`droga365.apk`)
-            - **Android AAB** (`droga365.aab`)
-            - **iOS IPA** (`droga365.ipa`) — podpis przez AltStore / SideStore / Sideloadly / Xcode
-            - **PWA** — service worker zapisuje sekcje i słowniki przy instalacji (https://widokinaraj.pl/ oraz https://viewsofparadise.pl/)
+            Pakiet **Droga365 v3.3.0** z pełnym zasobem portalu **widokinaraj.pl** w trybie offline (wszystkie sekcje, **Szlaki Biblijne** — 11 modułów, **Polecane** — 24 autorów, **Langusta Plan**, **Biblia365**, **nowyRHZ365**, **Pompejanka**, **Mszał**, **Spowiedź**, **Peligrim365**, **Świątynia 3D**, **Histada**, modele 3D oraz 15 pakietów językowych `/i18n/dom/`).
+
+            - **Android APK** (`droga365.apk`) — podpisany pakiet gotowy do bezpośredniej instalacji (Android 5+)
+            - **Android AAB** (`droga365.aab`) — pakiet dla Google Play
+            - **iOS IPA** (`droga365.ipa`) — do instalacji przez AltStore / SideStore / Sideloadly / Xcode (iOS 15+)
+            - **PWA** — pełny precache w Service Workerze (`https://widokinaraj.pl/` oraz `https://viewsofparadise.pl/`)
           files: |
             release-files/droga365.apk
             release-files/droga365.aab

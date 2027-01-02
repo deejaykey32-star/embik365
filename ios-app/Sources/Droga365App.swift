@@ -136,14 +136,30 @@ struct WebViewContainer: UIViewRepresentable {
             sender.endRefreshing()
         }
 
-        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-            if let url = navigationAction.request.url,
-               let host = url.host?.lowercased(),
-               navigationAction.navigationType == .linkActivated,
-               !allowedHosts.contains(host) {
+        func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+            if let url = navigationAction.request.url {
                 UIApplication.shared.open(url)
-                decisionHandler(.cancel)
-                return
+            }
+            return nil
+        }
+
+        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            if let url = navigationAction.request.url {
+                let scheme = url.scheme?.lowercased() ?? ""
+                if scheme == "mailto" || scheme == "tel" {
+                    UIApplication.shared.open(url)
+                    decisionHandler(.cancel)
+                    return
+                }
+                let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
+                if isMainFrame,
+                   let host = url.host?.lowercased(),
+                   navigationAction.navigationType == .linkActivated,
+                   !allowedHosts.contains(host) {
+                    UIApplication.shared.open(url)
+                    decisionHandler(.cancel)
+                    return
+                }
             }
             decisionHandler(.allow)
         }
